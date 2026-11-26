@@ -23,3 +23,7 @@
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #37: kontrollere i nettleser hvilke farger komponentene pares med og at tilstandsreglene virker, og teste med skjermleser, andre nettlesere enn Edge og uten Segoe UI
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — når steg_2.html er flyttet til de felles klassene: test at malene ikke har egne fargeverdier
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — Miranda og Eli gjennomgår PR #52 (frist for #28 er 27.11)
+- [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — se på PR #48 igjen når Miranda har oppdatert den, og godkjenne eller avvise egen «be om endringer»-gjennomgang
+- [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — #31: kontrollere at opplastede test-PDF-er gir riktig mock-scenario når #31 og #48 kobles sammen (andre blanktegn enn `cv.txt`)
+- [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — lese de 33 storyene i PR #45 (særlig 1.2, 2.2–2.5, 3.1–3.4 og 5.5) og ta stilling til kuttlinjen 3.12 og flyttingen av story 3.5 til Eli
+- [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — avtale med Eli at `bmad-sprint-planning` kjøres etter at PR #45 er merget (#26)
