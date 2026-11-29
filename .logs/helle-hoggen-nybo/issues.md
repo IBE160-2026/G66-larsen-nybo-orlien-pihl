@@ -43,3 +43,5 @@
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — følge opp fra godkjenningen av #51: tekstavvik mot `EXPERIENCE.md`, fokus på `h1` ved stegbytte og demosvarhintet i story 2.8 (hold #33 åpen)
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — gruppa vurderer å samle kravstrukturen i `models/contracts.py` og `gap_analyse.py`; README bør nevne `gap_analyse.py`
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — #31: flytte skriptet for handlingslinjen fra `steg_2.html` til `app/static/`, og bruke det i #31 og #34
+- [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — gruppa må vedta eller avvise kuttlinjen 3.12 og skrive ned vedtaket (PR #45 er merget, `epics.md` kaller den fortsatt et forslag)
+- [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — push og merge logg-commitene kort tid etter hver økt
