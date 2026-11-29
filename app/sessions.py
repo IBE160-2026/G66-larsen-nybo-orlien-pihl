@@ -48,7 +48,9 @@ def csrf_token(request: Request) -> str:
 
 def csrf_gyldig(request: Request, skjemaverdi: str | None) -> bool:
     cookie = request.cookies.get(CSRF_COOKIE)
-    return bool(cookie and skjemaverdi) and secrets.compare_digest(cookie, skjemaverdi)
+    return bool(cookie and skjemaverdi) and secrets.compare_digest(
+        cookie.encode(), skjemaverdi.encode()
+    )
 
 
 def sett_cookie(response: Response, request: Request, navn: str, verdi: str) -> None:

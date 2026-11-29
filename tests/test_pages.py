@@ -46,7 +46,7 @@ def test_innlogget_forside_har_overskrift_og_logg_ut():
         },
     ).text
     assert overskrifter(forside) == ["Supersøker"]
-    assert "Appen er under bygging. Her kommer innlogging og de tre stegene." in forside
+    assert "Appen er under bygging. Her kommer de tre stegene." in forside
     assert "Logg ut" in forside
 
 

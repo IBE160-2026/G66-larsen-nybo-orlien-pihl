@@ -22,7 +22,7 @@ context:
 
 ## Boundaries & Constraints
 
-**Always:** Navn lagres ikke (FR-1). Passord lagres bare som hash, og logges aldri (NFR-5). Samme melding for ukjent e-post og feil passord (FR-2). Ny tilfeldig økt-ID ved hver innlogging; gammel ID gir aldri tilgang igjen. Alle tilstandsendrende forespørsler, også innlogging og registrering, krever CSRF-token. Meldingene står ordrett som i EXPERIENCE.md. Sidene bygger på Helles grunnmal og makroer fra #28 (`base.html`, `tekstfelt`, `melding`, `sideoverskrift`) og lager ingen egne stiler eller farger. Passord har en øvre grense på 256 tegn, siden Argon2 er bevisst treg; grensen meldes som feil og passordet kuttes aldri. Testbrukerens passord står bare i README og `tests/fixtures/testbruker.json` (FR-3), aldri i appkoden. Cookien er HttpOnly, `SameSite=Lax`, `Path=/` og `Secure` bare når forespørselen kom over HTTPS (lokalt over HTTP virker den uten). To nye meldinger føres inn i meldingstabellen i EXPERIENCE.md, merket «ny», i samme PR: «Passordet kan ha høyst 256 tegn. Skriv et kortere passord.» og for CSRF-feil «Forespørselen kunne ikke godkjennes. Last siden på nytt og prøv igjen.» En for lang e-post bruker meldingen «E-postadressen har feil format …». «Testbruker står i README.» vises bare i mock-modus, siden testbrukeren ikke finnes i API-modus.
+**Always:** Navn lagres ikke (FR-1). Passord lagres bare som hash, og logges aldri (NFR-5). Samme melding for ukjent e-post og feil passord (FR-2). Ny tilfeldig økt-ID ved hver innlogging; gammel ID gir aldri tilgang igjen. Alle tilstandsendrende forespørsler, også innlogging og registrering, krever CSRF-token. Meldingene står ordrett som i EXPERIENCE.md. Sidene bygger på Helles grunnmal og makroer fra #28 (`base.html`, `tekstfelt`, `melding`, `sideoverskrift`) og lager ingen egne stiler eller farger. Passord har en øvre grense på 256 tegn, siden Argon2 er bevisst treg; grensen meldes som feil og passordet kuttes aldri. Testbrukerens passord står bare i README og `tests/fixtures/testbruker.json` (FR-3), aldri i appkoden. Cookien er HttpOnly, `SameSite=Lax`, `Path=/` og `Secure` bare når forespørselen kom over HTTPS (lokalt over HTTP virker den uten). To nye meldinger føres inn i meldingstabellen i EXPERIENCE.md, merket «ny», i samme PR: «Passordet kan ha høyst 256 tegn. Skriv et kortere passord.» og for CSRF-feil «Forespørselen kunne ikke godkjennes. Gå til forsiden og prøv igjen.» (endret etter Helles review) En for lang e-post bruker meldingen «E-postadressen har feil format …». «Testbruker står i README.» vises bare i mock-modus, siden testbrukeren ikke finnes i API-modus.
 
 **Never:** Arbeidsområde, 30-minuttersutløp og rydder (#35). Endringer i `base.html`, `stil.css` og makroene (Helles, #28). Mangler en komponent, meldes det til Helle. Steg 1–3. Navn, telefon eller andre kontofelt. Sosial innlogging, glemt passord og e-postbekreftelse. Testbruker i API-modus.
 
@@ -102,6 +102,11 @@ Selvgransking mot diffen (ingen delagenter brukt). Alle funn er egne.
 | `GET /logg-ut` gir standard 405 på engelsk | low | defer: sjeldent, rettes når feilsider samles |
 | Ingen grense for antall innloggingsforsøk | false | Beskrevet i Design Notes og README |
 | Syntaksfeil i testbruker.json stopper oppstart | false | Fila er vår egen testdata, og feilen er tydelig |
+| Testbrukeren virket i API-modus på en database brukt i mock-modus (Helle) | high | patch: slettes ved oppstart i API-modus; test mock → API på samme database |
+| `compare_digest` ga 500 ved tegn utenfor ASCII i CSRF-feltet (Helle) | high | patch: sammenligner bytes; test for `/logg-inn`, `/logg-ut`, `/opprett-konto` |
+| CSRF-siden uten fokus, uten «Logg ut» for innloggede og med råd som ikke hjalp (Helle) | med | patch: `melding` med autofokus, lenke til forsiden, «Logg ut» når innlogget; EXPERIENCE.md oppdatert |
+| Utdatert forsidetekst, manglende korttittel og feil plassering av testbruker-henvisningen (Helle) | low | patch |
+| Felles avhengighet for innlogging/CSRF, `/docs` åpen, CSRF-token i økten vs. dobbel innsending (Helle) | – | avklares i PR-en; innlogging er delvis løst av `krev_arbeidsomrade` i 1.6 |
 
 ## Design Notes
 

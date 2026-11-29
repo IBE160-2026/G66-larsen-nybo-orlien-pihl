@@ -103,6 +103,10 @@ class Kontolager:
         riktig = len(passord) <= MAKS_PASSORD and _hasher.verify(passord, hash_a_sjekke)
         return Konto(id=rad[0], epost=epost) if rad and riktig else None
 
+    def slett(self, epost: str) -> None:
+        with closing(self._koble_til()) as forbindelse, forbindelse:
+            forbindelse.execute("DELETE FROM konto WHERE epost = ?", (normaliser_epost(epost),))
+
     def finnes(self, epost: str) -> bool:
         with closing(self._koble_til()) as forbindelse:
             return (
@@ -111,6 +115,12 @@ class Kontolager:
                 ).fetchone()
                 is not None
             )
+
+
+def fjern_testbruker(lager: Kontolager, fil: Path) -> None:
+    """Sletter testbrukeren fra en database som ble brukt i mock-modus (FR-3)."""
+    if fil.is_file():
+        lager.slett(json.loads(fil.read_text(encoding="utf-8"))["epost"])
 
 
 def opprett_testbruker(lager: Kontolager, fil: Path) -> None:

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "makroer/sideoverskrift.html" import sideoverskrift %}
+{% from "makroer/melding.html" import melding %}
 
 {% block title %}Forespørselen kunne ikke godkjennes – Supersøker{% endblock %}
 
+{% block bruker %}{% if epost %}{% include "logg_ut.html" %}{% endif %}{% endblock %}
+
 {% block content %}
-{{ sideoverskrift("Forespørselen kunne ikke godkjennes.", ingress="Last siden på nytt og prøv igjen.") }}
-<p><a class="lenke" href="/logg-inn">Til innlogging</a></p>
+{% call melding("feil", tittel="Forespørselen kunne ikke godkjennes.", autofokus=true) %}Gå til <a class="lenke" href="/">forsiden</a> og prøv igjen.{% endcall %}
 {% endblock %}

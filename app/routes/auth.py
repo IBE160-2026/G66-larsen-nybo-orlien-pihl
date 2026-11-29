@@ -30,7 +30,17 @@ def _side(request: Request, mal: str, status: int = 200, **kontekst) -> HTMLResp
 
 
 def avvis_csrf(request: Request) -> HTMLResponse:
-    return request.app.state.templates.TemplateResponse(request, "csrf_feil.html", status_code=403)
+    """403. For innloggede vises «Logg ut» i toppfeltet, med nytt token om cookien mangler."""
+    okt = finn_okt(request)
+    token = csrf_token(request)
+    svar = request.app.state.templates.TemplateResponse(
+        request,
+        "csrf_feil.html",
+        {"epost": okt.konto.epost if okt else None, "csrf_token": token},
+        status_code=403,
+    )
+    sett_cookie(svar, request, CSRF_COOKIE, token)
+    return svar
 
 
 @router.get("/logg-inn", response_class=HTMLResponse)

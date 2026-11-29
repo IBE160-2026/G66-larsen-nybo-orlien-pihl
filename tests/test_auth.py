@@ -214,7 +214,9 @@ def test_post_uten_csrf_avvises_uten_endring(klient, sti):
     svar = klient.post(sti, data={"epost": "ida@eksempel.no", "passord": "hemmelig-passord"})
     assert svar.status_code == 403
     assert "Forespørselen kunne ikke godkjennes." in svar.text
-    assert "Last siden på nytt og prøv igjen." in svar.text
+    assert "Gå til" in svar.text
+    assert 'href="/"' in svar.text
+    assert "autofocus" in svar.text
     assert not klient.app.state.kontoer.finnes("ida@eksempel.no")
 
 
@@ -225,6 +227,24 @@ def test_feil_csrf_token_avvises(klient):
         data={"epost": "ida@eksempel.no", "passord": "hemmelig-passord", "csrf": "feil"},
     )
     assert svar.status_code == 403
+
+
+@pytest.mark.parametrize("sti", ["/logg-inn", "/logg-ut", "/opprett-konto"])
+def test_csrf_felt_med_spesialtegn_gir_403_ikke_500(klient, sti):
+    csrf_fra(klient, "/logg-inn")
+    svar = klient.post(sti, data={"epost": "a@b.no", "passord": "hemmelig-passord", "csrf": "æøå"})
+    assert svar.status_code == 403
+
+
+def test_csrf_siden_viser_logg_ut_bare_for_innloggede(klient):
+    assert "Logg ut" not in klient.post("/logg-inn", data={"csrf": "x"}).text
+    registrer(klient)
+    logg_inn(klient)
+    svar = klient.post("/logg-ut", data={"csrf": "feil"})
+    assert svar.status_code == 403
+    assert "Logg ut" in svar.text
+    assert "ida@eksempel.no" in svar.text
+    assert klient.post("/logg-ut", data={"csrf": csrf_fra(klient, "/")}).status_code == 303
 
 
 def test_utlogging_uten_csrf_beholder_okten(klient):
@@ -255,6 +275,29 @@ def test_api_modus_har_ingen_testbruker_og_skjuler_henvisningen():
     klient = lag_klient(mode="api", openai_api_key="test-nokkel")
     assert not klient.app.state.kontoer.finnes(TESTBRUKER["epost"])
     assert "Testbruker står i README." not in klient.get("/logg-inn").text
+
+
+def test_api_modus_fjerner_testbruker_fra_database_brukt_i_mock_modus(tmp_path, monkeypatch):
+    monkeypatch.setenv("SUPERSOKER_DATABASE", str(tmp_path / "delt.db"))
+    assert lag_klient().app.state.kontoer.finnes(TESTBRUKER["epost"])
+    klient = lag_klient(mode="api", openai_api_key="test-nokkel")
+    assert not klient.app.state.kontoer.finnes(TESTBRUKER["epost"])
+    svar = logg_inn(klient, TESTBRUKER["epost"], TESTBRUKER["passord"])
+    assert svar.status_code == 401
+
+
+def test_api_modus_beholder_vanlige_kontoer(tmp_path, monkeypatch):
+    monkeypatch.setenv("SUPERSOKER_DATABASE", str(tmp_path / "delt.db"))
+    registrer(lag_klient())
+    assert lag_klient(mode="api", openai_api_key="test-nokkel").app.state.kontoer.finnes(
+        "ida@eksempel.no"
+    )
+
+
+def test_innloggingskortet_har_overskrift_og_testbrukerhenvisning_under_knappene():
+    side = lag_klient().get("/logg-inn").text
+    assert "Logg inn</h3>" in side
+    assert side.index("Testbruker står i README.") > side.index("Opprett konto</a>")
 
 
 def test_mock_modus_viser_henvisningen_til_testbrukeren():
