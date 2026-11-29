@@ -33,7 +33,7 @@
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges
+- [x] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11)
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: legge til pypdf som avhengighet og fjerne `importorskip` i `tests/test_mock_adapter.py`
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5)
