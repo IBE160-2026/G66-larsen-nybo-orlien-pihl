@@ -23,23 +23,23 @@
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #37: kontrollere i nettleser hvilke farger komponentene pares med og at tilstandsreglene virker, og teste med skjermleser, andre nettlesere enn Edge og uten Segoe UI
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — når steg_2.html er flyttet til de felles klassene: test at malene ikke har egne fargeverdier
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — Miranda og Eli gjennomgår PR #52 (frist for #28 er 27.11) (løst 2026-11-27: PR #52 er merget)
-- [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — se på PR #48 igjen når Miranda har oppdatert den, og godkjenne eller avvise egen «be om endringer»-gjennomgang
+- [x] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — se på PR #48 igjen når Miranda har oppdatert den, og godkjenne eller avvise egen «be om endringer»-gjennomgang (løst 2026-11-29: PR #48 er gjennomgått på nytt og godkjent)
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — #31: kontrollere at opplastede test-PDF-er gir riktig mock-scenario når #31 og #48 kobles sammen (andre blanktegn enn `cv.txt`)
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — lese de 33 storyene i PR #45 (særlig 1.2, 2.2–2.5, 3.1–3.4 og 5.5) og ta stilling til kuttlinjen 3.12 og flyttingen av story 3.5 til Eli
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — avtale med Eli at `bmad-sprint-planning` kjøres etter at PR #45 er merget (#26)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #31: bruke en felles avhengighet for innlogging og CSRF hvis gruppa velger det, ellers kalle begge sjekkene i hver ny rute
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #45: bekrefte at story 3.5 flyttes til Eli, og ta stilling til kuttlinjen 3.12
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
-- [x] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
-- [x] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11) (løst 2026-11-29: gjennomgått og godkjent)
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: legge til pypdf som avhengighet og fjerne `importorskip` i `tests/test_mock_adapter.py`
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5)
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: avklare to ulike merketekster for egen tekst i mock (story 2.1 mot story 2.5 og `EXPERIENCE.md`)
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gruppa avgjør om sitatreglene i #48 og #51 skal samordnes etter merge
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — kjøre `bmad-sprint-planning` når #45 er merget (avtales med Eli, #26)
-- [ ] 2026-11-29 [ny-gjennomgang-pr51](993-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — følge opp fra godkjenningen av #51: tekstavvik mot `EXPERIENCE.md`, fokus på `h1` ved stegbytte og demosvarhintet i story 2.8 (hold #33 åpen)
-- [ ] 2026-11-29 [ny-gjennomgang-pr51](993-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — gruppa vurderer å samle kravstrukturen i `models/contracts.py` og `gap_analyse.py`; README bør nevne `gap_analyse.py`
-- [ ] 2026-11-29 [ny-gjennomgang-pr51](993-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — #31: flytte skriptet for handlingslinjen fra `steg_2.html` til `app/static/`, og bruke det i #31 og #34
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge)
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #31: bruke en felles avhengighet for innlogging og CSRF hvis gruppa velger det, ellers kalle begge sjekkene i hver ny rute
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #45: bekrefte at story 3.5 flyttes til Eli, og ta stilling til kuttlinjen 3.12
+- [x] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang (løst 2026-11-29: begge er gjennomgått og godkjent)
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
+- [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
+- [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11) (løst 2026-11-29: gjennomgått og godkjent)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: legge til pypdf som avhengighet og fjerne `importorskip` i `tests/test_mock_adapter.py`
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: avklare to ulike merketekster for egen tekst i mock (story 2.1 mot story 2.5 og `EXPERIENCE.md`)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gruppa avgjør om sitatreglene i #48 og #51 skal samordnes etter merge
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — kjøre `bmad-sprint-planning` når #45 er merget (avtales med Eli, #26)
+- [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — følge opp fra godkjenningen av #51: tekstavvik mot `EXPERIENCE.md`, fokus på `h1` ved stegbytte og demosvarhintet i story 2.8 (hold #33 åpen)
+- [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — gruppa vurderer å samle kravstrukturen i `models/contracts.py` og `gap_analyse.py`; README bør nevne `gap_analyse.py`
+- [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — #31: flytte skriptet for handlingslinjen fra `steg_2.html` til `app/static/`, og bruke det i #31 og #34
