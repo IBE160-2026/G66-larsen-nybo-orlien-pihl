@@ -9,13 +9,13 @@
 - [x] 2026-11-15 [ux-konsepter](997-2026-11-15-18-03-58-ux-konsepter.md) — vedta knappetekster PRD-en ikke fastsetter: «Forkast og endre», «Send og analyser», «Endre svar eller valg», «Logg ut nå» (løst 2026-11-25: vedtatt i #24; «Logg ut nå» er ikke nødvendig fordi 25-minuttersvarselet er utelatt fra spesifikasjonen)
 - [x] 2026-11-15 [ux-konsepter](997-2026-11-15-18-03-58-ux-konsepter.md) — kjøre `bmad-ux` (Create) på valgt konsept: DESIGN.md, EXPERIENCE.md og memlog i `planning-artifacts`, og fastsette og tegne mellomstore skjermbredder (NFR-2) (løst 2026-11-25: spesifikasjonen er skrevet, med oppsett for 1024–1199 px og skisse av steg 2 ved 1024 px)
 - [ ] 2026-11-15 [ux-konsepter](997-2026-11-15-18-03-58-ux-konsepter.md) — bestemme om `UX/helle/konsept-1/kilde/` (generatorskript) skal beholdes eller slettes
-- [ ] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — gruppa gjennomgår UX-spesifikasjonen i PR #49, også hjelpeteksten ved annonsen (rettet etter godkjenningen av A1–A16)
+- [x] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — gruppa gjennomgår UX-spesifikasjonen i PR #49, også hjelpeteksten ved annonsen (rettet etter godkjenningen av A1–A16) (løst 2026-11-29: PR #49 er merget)
 - [ ] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — oppdatere epics (PR #45): UX-DR1–UX-DR3, UX-DR12 og UX-DR16–UX-DR19
 - [x] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — kontrollere spesifikasjonen på nytt hvis PR #46 eller #47 endres før merge, blant annet utsettelsen av 25-minuttersvarselet (løst 2026-11-25: kontrollert mot de mergede versjonene og oppdatert)
 - [ ] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — tastatur- og skjermlesertest gjenstår (T-7, #37); sterk zoom gir sideveis rulling (WCAG 1.4.10) på grunn av vedtak 15
 - [ ] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — gruppa avgjør om .impeccable/config.json skal versjoneres
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — bygge #28 etter den godkjente spesifikasjonen `spec-gh-28-felles-mal-og-css.md` (frist 27.11) (løst 2026-11-26: bygget og gransket i commit 59d0fb6–eec21f5)
-- [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — avtale hvem som flytter `steg_2.html` (PR #51) over til de felles stilene og steglisten, og når (forslag: Miranda, etter at #28 er merget)
+- [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — avtale hvem som flytter `steg_2.html` (PR #51) over til de felles stilene og steglisten, og når (forslag: Miranda, etter at #28 er merget) (løst 2026-11-29: avtalt at Miranda gjør det etter merge av #52, se kommentar i PR #51)
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34 må dekke fokusflytting ved feil som oppdages i nettleseren, og slå på `autofokus` ved sidelasting
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34: handlingslinjen skal ikke dekke flerlinjefelt med fokus (JavaScript), se deferred-work.md
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — gruppa velger skjermlesertekst for åpne punkter i huskelisten som ikke er krav, og EXPERIENCE.md oppdateres før #31 og #34
@@ -33,3 +33,10 @@
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](994-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: legge til pypdf som avhengighet og fjerne `importorskip` i `tests/test_mock_adapter.py`
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: avklare to ulike merketekster for egen tekst i mock (story 2.1 mot story 2.5 og `EXPERIENCE.md`)
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gruppa avgjør om sitatreglene i #48 og #51 skal samordnes etter merge
+- [ ] 2026-11-29 [ny-gjennomgang-pr48](994-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — kjøre `bmad-sprint-planning` når #45 er merget (avtales med Eli, #26)
