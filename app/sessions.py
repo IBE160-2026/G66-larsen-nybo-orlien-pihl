@@ -1,7 +1,10 @@
-"""Økter i RAM og CSRF-vern. Arbeidsområde og utløp bygges videre i #35."""
+"""Økter i RAM med arbeidsområde og utløp (story 1.6-1.7), og CSRF-vern."""
 
 import secrets
-from dataclasses import dataclass
+import time
+from collections import OrderedDict
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 from fastapi import Request, Response
 
@@ -9,31 +12,82 @@ from app.accounts import Konto
 
 OKT_COOKIE = "okt"
 CSRF_COOKIE = "csrf"
+UTLOPSTID = 30 * 60  # sekunder uten aktivitet (FR-23)
+_HUSKER_UTLOPTE = 1000  # bare økt-ID-ene, aldri data
+
+
+@dataclass
+class Arbeidsomrade:
+    """Brukerens data i økten. Bare i RAM, aldri på disk eller i SQLite (FR-22)."""
+
+    cv: str = ""
+    annonse: str = ""
+    svar: dict[str, str] = field(default_factory=dict)
+    tekst: str = ""
 
 
 @dataclass
 class Okt:
     id: str
     konto: Konto
+    sist_aktiv: float
+    arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
 
 
 class Okter:
-    """Alle aktive økter. Serveren starter tomt, så en omstart logger alle ut."""
+    """Alle aktive økter. Serveren starter tomt, så en omstart logger alle ut.
 
-    def __init__(self) -> None:
+    Klokken er injisert, slik at testene styrer tiden uten å vente. Bare `registrer_aktivitet`
+    forlenger en økt: oppslag, sideoppdatering og ferdige modellsvar gjør det aldri.
+    """
+
+    def __init__(self, klokke: Callable[[], float] = time.monotonic) -> None:
+        self._klokke = klokke
         self._okter: dict[str, Okt] = {}
+        self._utlopte: OrderedDict[str, None] = OrderedDict()
 
     def ny(self, konto: Konto) -> Okt:
-        okt = Okt(id=secrets.token_urlsafe(32), konto=konto)
+        okt = Okt(id=secrets.token_urlsafe(32), konto=konto, sist_aktiv=self._klokke())
         self._okter[okt.id] = okt
         return okt
 
     def hent(self, okt_id: str | None) -> Okt | None:
-        return self._okter.get(okt_id) if okt_id else None
+        """Økten hvis den er aktiv. En utløpt økt slettes før noe returneres."""
+        okt = self._okter.get(okt_id) if okt_id else None
+        if okt is not None and self._klokke() - okt.sist_aktiv >= UTLOPSTID:
+            self._fjern(okt.id, utlopt=True)
+            return None
+        return okt
+
+    def registrer_aktivitet(self, okt: Okt) -> None:
+        """Kalles av brukerutløste endringer og stegbytte, ikke av sideoppdatering."""
+        if self.hent(okt.id) is not None:
+            okt.sist_aktiv = self._klokke()
+
+    def er_utlopt(self, okt_id: str | None) -> bool:
+        return bool(okt_id) and okt_id in self._utlopte
+
+    def rydd(self) -> int:
+        """Sletter alle utløpte økter, også uten åpen fane. Gir antallet som ble slettet."""
+        naa = self._klokke()
+        utlopte = [id_ for id_, okt in self._okter.items() if naa - okt.sist_aktiv >= UTLOPSTID]
+        for okt_id in utlopte:
+            self._fjern(okt_id, utlopt=True)
+        return len(utlopte)
 
     def slett(self, okt_id: str | None) -> None:
         if okt_id:
-            self._okter.pop(okt_id, None)
+            self._fjern(okt_id, utlopt=False)
+
+    def _fjern(self, okt_id: str, *, utlopt: bool) -> None:
+        okt = self._okter.pop(okt_id, None)
+        if okt is None:
+            return
+        okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
+        if utlopt:
+            self._utlopte[okt_id] = None
+            while len(self._utlopte) > _HUSKER_UTLOPTE:
+                self._utlopte.popitem(last=False)
 
 
 def finn_okt(request: Request) -> Okt | None:

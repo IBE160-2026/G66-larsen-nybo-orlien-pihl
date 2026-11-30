@@ -48,10 +48,12 @@ def avvis_csrf(request: Request) -> HTMLResponse:
 
 
 @router.get("/logg-inn", response_class=HTMLResponse)
-def logg_inn_side(request: Request) -> Response:
+def logg_inn_side(request: Request, utlopt: int = 0) -> Response:
     if finn_okt(request):
         return RedirectResponse("/", status_code=303)
-    return _side(request, "logg_inn.html", epost="")
+    svar = _side(request, "logg_inn.html", epost="", utlopt=bool(utlopt))
+    svar.delete_cookie(OKT_COOKIE, path="/")  # en utløpt økt-ID gir aldri en ny økt
+    return svar
 
 
 @router.post("/logg-inn", response_class=HTMLResponse)

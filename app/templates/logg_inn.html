@@ -10,6 +10,9 @@
     {% with overskrift="Søknaden din,", aksent="med dine ord." %}{% include "innledning.html" %}{% endwith %}
   </div>
   <section class="skjemakort" aria-label="Logg inn">
+    {%- if utlopt %}
+    {% call melding("info", tittel="Du ble logget ut etter 30 minutter uten aktivitet.", id="utlopsmelding", rolle="status") %}CV, annonse, svar og tekst er slettet.{% endcall %}
+    {%- endif %}
     {%- if innloggingsfeil %}
     {% call melding("feil", tittel="Feil e-post eller passord.", id="innloggingsfeil", autofokus=true) %}Sjekk skrivemåten og prøv igjen.{% endcall %}
     {%- endif %}
