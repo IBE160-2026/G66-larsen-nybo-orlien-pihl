@@ -43,7 +43,7 @@
   evidence: Medium, ikke verifisert (G2). Edge sender ingenting. Sender en annen nettleser skjemaet, får brukeren engelsk 405-JSON. En deaktivert innsendingsknapp i skjemaet vil hindre det.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: `test_steg_2_overskriftsfokus_…` og andre tester i `tests/test_gap_analyse.py` kaller `create_app()` uten innstillinger og leser lokal `.env`.
-  evidence: Kommer fra PR #51 og #59. En utvikler med `SUPERSOKER_MODE=api` kan få feilende tester, og testene bruker den vanlige databasestien (G10, B16).
+  evidence: Kommer fra PR #51 og #59. Prøvd 2026-11-30: med `SUPERSOKER_MODE=api` uten nøkkel i `.env` feiler 12 tester. `tests/conftest.py` peker databasen til en midlertidig fil, så den vanlige databasen røres ikke (G10, B16).
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Avvik fra AD-2 og NFR-1: lenkene mellom stegene teller ikke som aktivitet og flytter ikke fokus til `h1`. Skriving uten innsending teller heller ikke.
   evidence: `GET` kan ikke skilles fra sideoppdatering. Økten kan utløpe mens brukeren leser eller skriver. Vurderes med story 1.8 (G11, B11).
