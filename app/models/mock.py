@@ -67,6 +67,11 @@ _DEMOSVAR = {
 }
 
 
+def demosvar_for_krav(krav_id: str) -> tuple[str, ...]:
+    """De faste svarene mock bruker for dette kompetansekravet."""
+    return _DEMOSVAR.get(krav_id, ())
+
+
 class _Fasitkrav(TypedDict):
     id: str
     krav: str
@@ -149,7 +154,7 @@ class MockAdapter:
             if krav["status"] != "mangler":
                 continue
             svartekst = _normaliser_svar(svar.get(krav["id"], ""))
-            for demosvar in _DEMOSVAR.get(krav["id"], ()):
+            for demosvar in demosvar_for_krav(krav["id"]):
                 if svartekst == _normaliser_svar(demosvar):
                     formuleringer.append(f"{demosvar}.")
                     break

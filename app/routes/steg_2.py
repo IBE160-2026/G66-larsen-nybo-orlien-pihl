@@ -13,6 +13,7 @@ from app.gap_analyse import (
     UgyldigSvar,
     normaliser_svarlinjer,
 )
+from app.models.mock import demosvar_for_krav
 
 
 def vis_steg_2(
@@ -25,16 +26,23 @@ def vis_steg_2(
     tekstvalg: str = "helt_soknadsutkast",
     eksempelmerknad: str | None = None,
     svarfeil: UgyldigSvar | None = None,
+    fokuser_overskrift: bool = False,
 ) -> HTMLResponse:
     """Vis bare en godkjent analyse. Handlingsadresser kommer fra søknadsflyten."""
+    normaliserte_svar = {
+        krav_id: normaliser_svarlinjer(tekst) for krav_id, tekst in (svar or {}).items()
+    }
+    har_feltfeil = any(
+        len(normaliserte_svar.get(krav.id, "")) > SVARGRENSE for krav in analyse.mangler
+    )
     return request.app.state.templates.TemplateResponse(
         request,
         "steg_2.html",
         {
             "analyse": analyse,
-            "svar": {
-                krav_id: normaliser_svarlinjer(tekst) for krav_id, tekst in (svar or {}).items()
-            },
+            "svar": normaliserte_svar,
+            "demosvar": {krav.id: demosvar_for_krav(krav.id) for krav in analyse.mangler},
+            "fokuser_overskrift": fokuser_overskrift and svarfeil is None and not har_feltfeil,
             "svargrense": SVARGRENSE,
             "svargrense_visning": SVARGRENSE_VISNING,
             "varselgrense": (SVARGRENSE * 9 + 9) // 10,
