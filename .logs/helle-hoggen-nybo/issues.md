@@ -27,11 +27,11 @@
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — #31: kontrollere at opplastede test-PDF-er gir riktig mock-scenario når #31 og #48 kobles sammen (andre blanktegn enn `cv.txt`)
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — lese de 33 storyene i PR #45 (særlig 1.2, 2.2–2.5, 3.1–3.4 og 5.5) og ta stilling til kuttlinjen 3.12 og flyttingen av story 3.5 til Eli
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — avtale med Eli at `bmad-sprint-planning` kjøres etter at PR #45 er merget (#26)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge)
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge) (løst 2026-11-30: endringene er rettet, gjennomgått på nytt og godkjent)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #31: bruke en felles avhengighet for innlogging og CSRF hvis gruppa velger det, ellers kalle begge sjekkene i hver ny rute
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #45: bekrefte at story 3.5 flyttes til Eli, og ta stilling til kuttlinjen 3.12
 - [x] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang (løst 2026-11-29: begge er gjennomgått og godkjent)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
+- [x] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil) (løst 2026-11-30: rettet i PR #57, begge går uten feil)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11) (løst 2026-11-29: gjennomgått og godkjent)
@@ -45,3 +45,9 @@
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — #31: flytte skriptet for handlingslinjen fra `steg_2.html` til `app/static/`, og bruke det i #31 og #34
 - [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — gruppa må vedta eller avvise kuttlinjen 3.12 og skrive ned vedtaket (PR #45 er merget, `epics.md` kaller den fortsatt et forslag)
 - [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — push og merge logg-commitene kort tid etter hver økt
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #35: kontrollere at Eli legger CSRF-oppfølgingen inn i issuet (token i serverøkten, rotasjon ved innlogging, test av 403)
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — etter merge av #53: `/docs`, `/redoc` og `/openapi.json` er åpne uten innlogging, i strid med README
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — etter merge av #53: `spec-gh-30-konto.md` sier fortsatt at testbrukerløsningen «avventer gruppas godkjenning»
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #37: sjekke med skjermleser at CSRF-siden fungerer uten sideoverskrift
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — gjennomgå PR #59 (oppfølging av steg 2)
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — bygge #31 (frist 30.11) og deretter #34 (frist 02.12); si fra til gruppa om fristen for #31
