@@ -3,6 +3,7 @@
 Filnavn og innhold er brukerens data. De logges aldri, og feil fra parseren sendes ikke videre.
 """
 
+import codecs
 import io
 import logging
 import re
@@ -113,7 +114,7 @@ def les_cv_fil(innhold: bytes, filnavn: str) -> LestFil:
         raise for_stor(filnavn)
     if not innhold:
         raise _uleselig(filnavn)
-    er_pdf = innhold.lstrip().startswith(b"%PDF-")
+    er_pdf = innhold.removeprefix(codecs.BOM_UTF8).lstrip().startswith(b"%PDF-")
     tekst = normaliser_linjeskift((_les_pdf if er_pdf else _les_txt)(innhold, filnavn))
     if not tekst.strip():
         raise _skannet(filnavn)  # bare en PDF kommer hit uten tekst
@@ -137,16 +138,11 @@ class Stilling:
     arbeidsgiver: str | None
 
 
-def _er_arbeidsgiver(navn: str, resten: str) -> bool:
-    gar_igjen = re.search(rf"(?<!\w){re.escape(navn)}(?!\w)", resten)
-    return bool(gar_igjen or _VIRKSOMHETSORD.search(navn))
-
-
 def finn_stilling(annonse: str) -> Stilling:
     """Finner stillingsfeltene lokalt, uten modellkall. Appen gjetter aldri (FR-9).
 
     Merkede linjer («Stillingstittel:», «Arbeidsgiver:») går foran. Ellers deles første
-    linje ved siste « – », og siste ledd må gå igjen i annonsen eller ligne en virksomhet.
+    linje ved siste « – », og siste ledd må ha stor forbokstav og et virksomhetsord.
     """
     linjer = [linje.strip() for linje in annonse.splitlines() if linje.strip()]
     merket: dict[str, set[str]] = {"stillingstittel": set(), "arbeidsgiver": set()}
@@ -158,8 +154,9 @@ def finn_stilling(annonse: str) -> Stilling:
     funn: dict[str, str | None] = {"stillingstittel": None, "arbeidsgiver": None}
     if linjer and not _MERKET_LINJE.match(linjer[0]):
         tittel, skille, sist = linjer[0].rpartition(" – ")
-        if skille and _er_arbeidsgiver(sist.strip(), "\n".join(linjer[1:])):
-            funn = {"stillingstittel": tittel.strip(), "arbeidsgiver": sist.strip()}
+        sist = sist.strip()
+        if skille and sist[:1].isupper() and _VIRKSOMHETSORD.search(sist):
+            funn = {"stillingstittel": tittel.strip(), "arbeidsgiver": sist}
     for felt, verdier in merket.items():
         if verdier:
             funn[felt] = next(iter(verdier)) if len(verdier) == 1 else None

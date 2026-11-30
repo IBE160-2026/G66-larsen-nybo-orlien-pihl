@@ -15,7 +15,9 @@
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}
-{% call melding("info") %}{{ eksempelmerknad }}{% endcall %}
+{# Første setning utheves #}
+{% set forste, skille, resten = eksempelmerknad.partition(". ") %}
+{% call melding("info", tittel=forste ~ skille|trim) %}{{ resten }}{% endcall %}
 {% endif %}
 <p class="opptelling">{{ analyse.melding }}</p>
 {% if analyse.mangler %}
@@ -87,7 +89,7 @@
       <article class="dok-flis">
         <span class="chip chip-dokumentert"><span aria-hidden="true">✓</span> Dokumentert</span>
         <h3 class="flistittel">{{ krav.krav }}</h3>
-        <blockquote class="bevis-klistremerke"><span class="bevis-merkelapp">Fra CV-en din</span>«{{ krav.kilde }}»</blockquote>
+        <blockquote class="bevis-klistremerke"><span class="bevis-merkelapp">{{ "Fra eksempel-CV-en" if eksempelmerknad else "Fra CV-en din" }}</span>«{{ krav.kilde }}»</blockquote>
       </article>
       {% endfor %}
     </div>

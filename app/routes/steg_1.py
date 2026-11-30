@@ -15,6 +15,7 @@ from app.sessions import CSRF_COOKIE, Okt, csrf_gyldig, csrf_token, finn_okt, se
 router = APIRouter()
 
 VELG_FIL = "Velg en fil før du leser den inn."
+IKKE_LEST_INN = ("Du har valgt en fil, men ikke lest den inn.", "Trykk «Les inn filen» først.")
 _EKSEMPELHANDLINGER = {"eksempel", "bruk-eksempel"}  # bare i mock-modus
 _HANDLINGER = {"analyser", "les-fil", "behold"} | _EKSEMPELHANDLINGER
 
@@ -73,6 +74,7 @@ def _vis(
             "fokus": next(iter(feil)) if feil else fokus,
             "filgrense": documents.FILGRENSE,
             "for_stor_mal": documents.for_stor("{fil}"),  # nettleseren setter inn filnavnet
+            "ikke_lest_mal": documents.Filfeil(*IKKE_LEST_INN),
         },
         status_code=status,
     )
@@ -134,20 +136,28 @@ async def _utfor(request: Request, skjema: FormData) -> Response:
     mock = request.app.state.settings.mode == "mock"
     if handling not in _HANDLINGER or (handling in _EKSEMPELHANDLINGER and not mock):
         return avvis_csrf(request)
-    felter = ("cv", "annonse", "tittel", "arbeidsgiver")
+    # Stillingsfeltene tas bare med når siden hadde dem, så de ikke leses som tomme
+    felter = ["cv", "annonse"] + [navn for navn in ("tittel", "arbeidsgiver") if navn in skjema]
     application.lagre_grunnlag(
         okt.arbeid, application.Innsending(**{navn: _felt(skjema, navn) for navn in felter})
     )
 
     match handling:
         case "analyser":
+            if _valgt_fil(skjema.get("fil")):  # ellers ville fila blitt forkastet uten beskjed
+                filfeil = documents.Filfeil(*IKKE_LEST_INN)
+                return _vis(request, okt, status=422, filfeil=filfeil)
             try:
-                feil = application.analyser_kravene(okt.arbeid, request.app.state.modell)
+                feil = application.analyser_kravene(
+                    okt.arbeid,
+                    request.app.state.modell,
+                    stilling_sendt="tittel" in skjema and "arbeidsgiver" in skjema,
+                )
             except application.Modellfeil as avvist:
                 return _vis(request, okt, status=502, modellfeil=str(avvist))
             if feil:
                 return _vis(request, okt, status=422, feil=feil)
-            if okt.arbeid.analysert:
+            if okt.arbeid.fokus == application.STEGBYTTE:
                 return RedirectResponse("/gap-analyse", status_code=303)
         case "les-fil":
             return await _les_fil(request, okt, skjema.get("fil"))
@@ -156,8 +166,13 @@ async def _utfor(request: Request, skjema: FormData) -> Response:
     return RedirectResponse("/", status_code=303)
 
 
+def _valgt_fil(fil: UploadFile | str | None) -> bool:
+    """Et tomt filfelt sendes også, men uten filnavn."""
+    return isinstance(fil, UploadFile) and bool(fil.filename)
+
+
 async def _les_fil(request: Request, okt: Okt, fil: UploadFile | str | None) -> Response:
-    if not isinstance(fil, UploadFile) or not fil.filename:
+    if not _valgt_fil(fil):
         return _vis(request, okt, status=422, filfeil=documents.Filfeil(VELG_FIL))
     innhold = await fil.read(documents.FILGRENSE + 1)  # nok til å se at fila er for stor
     lest, filfeil = None, None

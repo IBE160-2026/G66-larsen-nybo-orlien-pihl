@@ -188,8 +188,9 @@ def test_steg_1_uten_feil(klient):
     assert "CV og annonse" in aktivt.tekst
     assert not side.en("nav").finn("a")
     assert fokusert(side) == []
-    # Den eneste feilboksen i HTML-en er malen JavaScript bruker for en for stor fil
-    assert side.finn(klasse="melding-feil") == side.en("template").finn(klasse="melding-feil")
+    # De eneste feilboksene i HTML-en er malene JavaScript bruker
+    i_maler = [boks for mal in side.finn("template") for boks in mal.finn(klasse="melding-feil")]
+    assert side.finn(klasse="melding-feil") == i_maler
     assert [h.tekst for h in side.finn("h2")] == [
         "CV",
         "Stillingsannonse",
@@ -320,6 +321,74 @@ def test_les_inn_uten_valgt_fil(klient, filnavn):
     boks = les(html).med_id("cv-filmelding").en(klasse="melding-feil")
     assert boks.en(klasse="melding-tekst").tekst == "Velg en fil før du leser den inn."
     assert arbeid(klient).cv == "Beholdes"
+
+
+IKKE_LEST = "Du har valgt en fil, men ikke lest den inn. Trykk «Les inn filen» først."
+
+
+@pytest.mark.parametrize("stilling_vist", [False, True], ids=["forste-gang", "stillingen-vist"])
+def test_analyser_med_valgt_fil_stopper_uten_analyse(klient, modell, stilling_vist):
+    felter = {}
+    if stilling_vist:
+        analyser(klient)
+        felter = stilling(klient)
+    for_ = arbeid(klient).stilling_fra
+    skrevet = "Skrevet, ikke fra fila"
+    svar = send(
+        klient, "analyser", fil=("cv.txt", b"Fra fila"), cv=skrevet, annonse=ANNONSE, **felter
+    )
+    assert svar.status_code == 422
+    side = les(svar.text)
+    boks = side.med_id("cv-filmelding").en(klasse="melding-feil")
+    assert boks.en(klasse="melding-tekst").tekst == IKKE_LEST
+    assert boks.attributter["role"] == "alert"
+    assert fokusert(side) == [boks.tekst]
+    valgt = [i for i in side.en("fieldset", "veksler").finn("input") if "checked" in i.attributter]
+    assert [i.attributter["value"] for i in valgt] == ["fil"]
+    assert feltverdi(side, "cv") == arbeid(klient).cv == skrevet
+    assert arbeid(klient).stilling_fra == for_  # ingen stillingskontroll
+    assert modell.kall == []
+    assert_ingen_analyse(klient)
+
+
+def test_analyser_med_tomt_filfelt_gar_videre(klient):
+    """Slik sender nettleseren skjemaet når ingen fil er valgt."""
+    data = kropp(
+        ("csrf", None, csrf(klient).encode()),
+        ("handling", None, b"analyser"),
+        ("cv", None, b"Min CV"),
+        ("annonse", None, b"Annonsen"),
+        ("fil", "", b""),
+    )
+    assert send_asgi(klient, [data])[0] == 303
+    assert arbeid(klient).stilling_fra == "Annonsen"
+
+
+@pytest.mark.parametrize(
+    ("mal", "tittel", "tekst"),
+    [
+        pytest.param(
+            "cv-for-stor",
+            "«{fil}» er større enn 2 MB.",
+            "Velg en mindre fil, eller lim inn teksten.",
+            id="for-stor",
+        ),
+        pytest.param(
+            "cv-ikke-lest",
+            "Du har valgt en fil, men ikke lest den inn.",
+            "Trykk «Les inn filen» først.",
+            id="ikke-lest",
+        ),
+    ],
+)
+def test_malene_skriptet_bruker_for_filfeil(klient, mal, tittel, tekst):
+    side = vis(klient)
+    element = side.med_id(mal)
+    assert element.tag == "template"
+    boks = element.en(klasse="melding-feil")
+    assert boks.en("strong").tekst == tittel
+    assert tekst in boks.tekst
+    assert f'kopi("{mal}")' in side.finn("script")[-1].raatekst
 
 
 def test_filnavnet_escapes(klient):
@@ -525,9 +594,44 @@ def test_huskelisten_folger_gyldige_felt(klient):
     assert huskeliste(vis(klient)) == {"CV lagt inn": "Gjort", "Annonse lagt inn": "Gjenstår"}
     analyser(klient)
     assert huskeliste(vis(klient)) == {"CV lagt inn": "Gjort", "Annonse lagt inn": "Gjort"}
+    analyser(klient, cv="a" * 10_001)
+    assert huskeliste(vis(klient)) == {"CV lagt inn": "Gjenstår", "Annonse lagt inn": "Gjort"}
 
 
 # ---------- Stillingstittel og arbeidsgiver ----------
+
+
+def test_dobbelttrykk_pa_forste_analyse_viser_funnene_igjen(klient, modell):
+    token = csrf(klient)
+    for _ in range(2):  # det andre trykket kommer fra siden uten stillingsdelen
+        svar = analyser(klient, token=token)
+        assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    side = vis(klient)
+    assert feltverdi(side, "tittel") == "Sommervikar i hjemmetjenesten"
+    assert feltverdi(side, "arbeidsgiver") == "Testvik kommune"
+    assert fokusert(side) == ["tittel"]
+    assert modell.kall == []
+
+
+@pytest.mark.parametrize("rettet", [False, True], ids=["som-funnet", "rettet-tittel"])
+def test_analyse_uten_stillingsfelt_er_en_forste_kontroll_ogsa_etter_analysen(
+    klient, modell, rettet
+):
+    til_steg_2(klient, **({"tittel": "Kontorvikar"} if rettet else {}))
+    analysen = arbeid(klient).analysert
+    svar = analyser(klient)
+    assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    assert feltverdi(vis(klient), "tittel") == "Sommervikar i hjemmetjenesten"
+    assert len(modell.kall) == 1
+    # Analysen står bare så lenge grunnlaget er det samme
+    assert arbeid(klient).analysert is (None if rettet else analysen)
+
+
+def test_handling_uten_stillingsfelt_sletter_dem_ikke(klient):
+    analyser(klient)
+    for_ = stilling(klient)
+    assert send(klient, "behold", cv=CV, annonse=ANNONSE).status_code == 303
+    assert stilling(klient) == for_
 
 
 @pytest.mark.parametrize("variant", T9_FASIT["varianter"], ids=lambda v: v["id"])
@@ -759,6 +863,15 @@ def test_okt_som_utloper_mens_skjemaet_mottas_lagrer_ingenting(klient, klokke):
     assert klient.app.state.okter.er_utlopt(gammel.id)
 
 
+def test_okt_som_utloper_mens_en_for_stor_foresporsel_mottas(klient, klokke):
+    biter = i_biter(kropp(("fil", "stor.txt", b"a" * (documents.MOTTAKSGRENSE + 1))))
+    status, html, _ = send_asgi(
+        klient, biter, ved_bit=lambda n: klokke.gaa(UTLOPSTID) if n == 2 else None
+    )
+    assert status == 303
+    assert html == ""
+
+
 @pytest.mark.parametrize("lykkes", [True, False])
 def test_okt_som_utloper_under_uttrekket_far_ikke_teksten(klient, klokke, monkeypatch, lykkes):
     def tregt_uttrekk(innhold, filnavn):
@@ -772,6 +885,13 @@ def test_okt_som_utloper_under_uttrekket_far_ikke_teksten(klient, klokke, monkey
     svar = send(klient, "les-fil", fil=("cv.txt", b"x"))
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn?utlopt=1")
     assert gammel.arbeid.cv == ""
+
+
+def test_forsiden_setter_csrf_cookien_skjemaet_trenger(klient):
+    klient.cookies.delete("csrf")  # innloggingen satte den, så siden må sette den på nytt
+    token = csrf(klient)
+    assert klient.cookies["csrf"]
+    assert send(klient, "behold", token=token).status_code == 303
 
 
 @pytest.mark.parametrize("token", ["feil-token", " "])
@@ -885,6 +1005,7 @@ def assert_viser_testpar(klient: TestClient, scenario_id: str) -> None:
     forventet = f"{fasit['stilling']['tittel']} · {fasit['stilling']['arbeidsgiver']}"
     assert forventet in side.en("h1").tekst
     assert EKSEMPELMERKNAD not in side.tekst
+    assert {m.tekst for m in side.finn("span", "bevis-merkelapp")} == {"Fra CV-en din"}
     assert arbeid(klient).analysert.scenario == Mockscenario(scenario_id, fixtureversjon=1)
 
 
@@ -977,6 +1098,8 @@ def test_egen_tekst_gir_merket_eksempel_med_eksempelets_stilling(klient, modell)
     hoved = side.en("main")
     merknad = hoved.en("div", "melding-info")
     assert merknad.en(klasse="melding-tekst").tekst == EKSEMPELMERKNAD
+    assert merknad.en("strong").tekst == "Teksten din er ikke analysert."
+    assert {m.tekst for m in side.finn("span", "bevis-merkelapp")} == {"Fra eksempel-CV-en"}
     assert hoved.barn.index(merknad) < hoved.barn.index(hoved.en("p", "opptelling"))
     overskrift = side.en("h1").tekst
     assert "Sommervikar i hjemmetjenesten · Testvik kommune" in overskrift

@@ -63,7 +63,6 @@ def vis_steg_2(
             "svarfeil": svarfeil,
         },
         status_code=422 if svarfeil else 200,
-        headers={"Cache-Control": "no-store"},
     )
     sett_cookie(respons, request, CSRF_COOKIE, token)
     return respons

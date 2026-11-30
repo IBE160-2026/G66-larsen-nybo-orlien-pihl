@@ -88,6 +88,9 @@
 <template id="cv-for-stor">
   {% call melding("feil", tittel=for_stor_mal.tittel) %}{{ for_stor_mal.tekst }}{% endcall %}
 </template>
+<template id="cv-ikke-lest">
+  {% call melding("feil", tittel=ikke_lest_mal.tittel) %}{{ ikke_lest_mal.tekst }}{% endcall %}
+</template>
 {% endblock %}
 
 {% block sidekolonne %}
@@ -135,26 +138,45 @@
       const valgt = veksler.querySelector("input:checked").value;
       for (const panel of paneler) panel.hidden = panel.dataset.cvPanel !== valgt;
     }
+    const filvelger = document.getElementById("cv-fil");
+    const filmelding = document.getElementById("cv-filmelding");
+    const kopi = (mal) => document.getElementById(mal).content.firstElementChild.cloneNode(true);
+    function visFilfeil(melding) {
+      filmelding.replaceChildren(melding);
+      melding.focus();
+    }
+
     veksler.hidden = false;
-    veksler.addEventListener("change", visValgtPanel);
+    veksler.addEventListener("change", () => {
+      visValgtPanel();
+      if (veksler.querySelector("input:checked").value === "tekst") {
+        // Brukeren går bort fra fila, så den skal ikke stoppe analysen
+        filvelger.value = "";
+        filmelding.replaceChildren();
+      }
+    });
     visValgtPanel();
 
-    const filvelger = document.getElementById("cv-fil");
     document.getElementById("steg-1").addEventListener("submit", (hendelse) => {
-      // Bare «Les inn filen» sender fila. Ellers kunne en stor, valgt fil stoppet skjemaet.
-      if (!hendelse.submitter || hendelse.submitter.value !== "les-fil") {
-        filvelger.value = "";
-        return;
-      }
+      const handling = hendelse.submitter && hendelse.submitter.value;
       const fil = filvelger.files[0];
-      if (!fil || fil.size <= {{ filgrense|tojson }}) return;
-      // Sjekket her får meldingen filnavnet. Serveren har samme grense.
-      hendelse.preventDefault();
-      const melding = document.getElementById("cv-for-stor").content.firstElementChild.cloneNode(true);
-      const tittel = melding.querySelector("strong");
-      tittel.textContent = tittel.textContent.replace("{fil}", () => fil.name);
-      document.getElementById("cv-filmelding").replaceChildren(melding);
-      melding.focus();
+      if (handling === "analyser" && fil) {
+        // Fila beholdes, så «Les inn filen» virker
+        hendelse.preventDefault();
+        veksler.querySelector('input[value="fil"]').checked = true;
+        visValgtPanel();
+        visFilfeil(kopi("cv-ikke-lest"));
+      } else if (handling !== "les-fil") {
+        // Bare «Les inn filen» sender fila. Ellers kunne en stor, valgt fil stoppet skjemaet.
+        filvelger.value = "";
+      } else if (fil && fil.size > {{ filgrense|tojson }}) {
+        // Sjekket her får meldingen filnavnet. Serveren har samme grense.
+        hendelse.preventDefault();
+        const melding = kopi("cv-for-stor");
+        const tittel = melding.querySelector("strong");
+        tittel.textContent = tittel.textContent.replace("{fil}", () => fil.name);
+        visFilfeil(melding);
+      }
     });
   })();
 </script>

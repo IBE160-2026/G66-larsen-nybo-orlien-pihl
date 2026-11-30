@@ -101,6 +101,14 @@ def test_pdf_leses_etter_innholdet_og_husker_navnet(filnavn):
     assert lest.pdf_navn == filnavn
 
 
+def test_pdf_etter_en_bom_leses_ikke_som_tekst():
+    """Uten ikke-ASCII-tegn i fila ville PDF-kildekoden ellers blitt godtatt som TXT."""
+    # Testsiden har ingen tekst, så en PDF gir meldingen om skanning
+    innhold = b"\xef\xbb\xbf" + tom_pdf().replace(b"%\xe2\xe3\xcf\xd3\n", b"")
+    assert innhold[3:].isascii()
+    assert feilmelding(innhold, "cv.pdf") == skannet("cv.pdf")
+
+
 def test_tekst_pa_grensen_godtas_og_ett_tegn_over_avvises():
     # Et linjeskift fra Windows teller som ett tegn
     paa_grensen = "a" * (TEKSTGRENSE - 2) + "\r\nb"
@@ -225,16 +233,23 @@ def test_stilling_i_testparene_samsvarer_med_fasit(mappe):
 @pytest.mark.parametrize(
     ("annonse", "ventet"),
     [
+        # At navnet går igjen i annonsen, er ikke nok: det gjelder også steder og årstall
         pytest.param(
             "Lagermedarbeider – Fabelfrakt\nFabelfrakt søker folk.",
-            Stilling("Lagermedarbeider", "Fabelfrakt"),
-            id="navnet-gar-igjen",
+            Stilling(None, None),
+            id="uten-virksomhetsord",
+        ),
+        pytest.param("Sommerjobb – Oslo\nVi holder til i Oslo.", Stilling(None, None), id="sted"),
+        pytest.param("Sommerjobb – 2027\nSommeren 2027.", Stilling(None, None), id="arstall"),
+        pytest.param(
+            "Utvikler – hjemmekontor\nDu kan ha hjemmekontor.",
+            Stilling(None, None),
+            id="hjemmekontor",
         ),
         pytest.param(
-            "Lagermedarbeider – Fabelfrakt\nVi søker folk.", Stilling(None, None), id="ukjent-ledd"
-        ),
-        pytest.param(
-            "Sommerjobb – Oslo\nOslofjorden ligger nær.", Stilling(None, None), id="del-av-ord"
+            "Lærervikar – ungdomsskole\nVi er en ungdomsskole.",
+            Stilling(None, None),
+            id="ungdomsskole",
         ),
         pytest.param("Vikar – Fabel ASA", Stilling("Vikar", "Fabel ASA"), id="virksomhetsord-asa"),
         pytest.param("Vikar – Fabel as", Stilling(None, None), id="as-med-sma-bokstaver"),

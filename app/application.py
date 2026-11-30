@@ -5,7 +5,13 @@ Bare «Analyser kravene» med et bekreftet grunnlag kaller modellen. Brukerens t
 
 from dataclasses import dataclass
 
-from app.documents import TEKSTGRENSE, TEKSTGRENSE_VISNING, LestFil, finn_stilling
+from app.documents import (
+    CV_FOR_LANG,
+    TEKSTGRENSE,
+    TEKSTGRENSE_VISNING,
+    LestFil,
+    finn_stilling,
+)
 from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_analyse
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
@@ -14,7 +20,6 @@ from app.sessions import Analysert, Arbeidsomrade
 
 CV_TOMT = "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."
 ANNONSE_TOMT = "Annonsefeltet er tomt. Lim inn teksten fra stillingsannonsen."
-CV_FOR_LANG = f"CV-teksten er over {TEKSTGRENSE_VISNING} tegn. Kort den ned."
 ANNONSE_FOR_LANG = f"Annonseteksten er over {TEKSTGRENSE_VISNING} tegn. Kort den ned."
 TITTEL_TOM = "Fyll inn stillingstittelen. Vi gjetter den ikke."
 ARBEIDSGIVER_TOM = "Fyll inn arbeidsgiveren. Vi gjetter den ikke."
@@ -41,8 +46,8 @@ class Innsending:
 
     cv: str = ""
     annonse: str = ""
-    tittel: str = ""
-    arbeidsgiver: str = ""
+    tittel: str | None = None  # None: feltet sto ikke på siden som ble sendt
+    arbeidsgiver: str | None = None
 
 
 def _sett_annonse(arbeid: Arbeidsomrade, annonse: str) -> None:
@@ -70,8 +75,10 @@ def lagre_grunnlag(arbeid: Arbeidsomrade, innsendt: Innsending) -> None:
     arbeid.cv = normaliser_linjeskift(innsendt.cv)
     _sett_annonse(arbeid, normaliser_linjeskift(innsendt.annonse))
     if arbeid.stilling_fra is not None:  # ellers vises ikke stillingsfeltene
-        arbeid.tittel = innsendt.tittel.strip()
-        arbeid.arbeidsgiver = innsendt.arbeidsgiver.strip()
+        if innsendt.tittel is not None:
+            arbeid.tittel = innsendt.tittel.strip()
+        if innsendt.arbeidsgiver is not None:
+            arbeid.arbeidsgiver = innsendt.arbeidsgiver.strip()
     arbeid.pdf_navn = arbeid.eksempelstatus = arbeid.fokus = ""
     _forkast_utdatert_analyse(arbeid)
 
@@ -84,7 +91,7 @@ def _tekstfeil(tekst: str, tom: str, for_lang: str) -> str | None:
 
 def _dokumentfeil(arbeid: Arbeidsomrade) -> dict[str, str]:
     feil = {
-        "cv": _tekstfeil(arbeid.cv, CV_TOMT, CV_FOR_LANG),
+        "cv": _tekstfeil(arbeid.cv, CV_TOMT, " ".join(CV_FOR_LANG)),
         "annonse": _tekstfeil(arbeid.annonse, ANNONSE_TOMT, ANNONSE_FOR_LANG),
     }
     return {felt: melding for felt, melding in feil.items() if melding}
@@ -130,14 +137,19 @@ def _analyser(arbeid: Arbeidsomrade, modell: Modelladapter | None) -> None:
     arbeid.analysert = Analysert(grunnlag, resultat.scenario, analyse)
 
 
-def analyser_kravene(arbeid: Arbeidsomrade, modell: Modelladapter | None) -> dict[str, str]:
+def analyser_kravene(
+    arbeid: Arbeidsomrade, modell: Modelladapter | None, *, stilling_sendt: bool
+) -> dict[str, str]:
     """«Analyser kravene». Gir feilene per felt, og kaster `Modellfeil`.
 
     Uten feil vises stillingsdelen første gang. Neste gang analyseres grunnlaget, og da
-    har arbeidsområdet en analyse etterpå. Uendret grunnlag gir ikke nytt kall.
+    flyttes fokus til neste steg. Uendret grunnlag gir ikke nytt kall.
     """
+    if not stilling_sendt:  # f.eks. dobbelttrykk: siden hadde ikke stillingsdelen ennå
+        arbeid.stilling_fra = None
     forste_gang = arbeid.stilling_fra is None
     feil = _kontroller(arbeid)
+    _forkast_utdatert_analyse(arbeid)
     if feil or forste_gang:
         return feil
     if arbeid.analysert is None:
