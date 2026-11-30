@@ -38,7 +38,7 @@ Kravene under er en kortversjon. PRD-en er kilden, og ved uenighet gjelder PRD-e
 
 **Konto og innlogging (PRD 4.1)**
 
-- **FR-1 Opprette konto:** Konto med e-post og passord. E-posten må ha gyldig format og er unik. Passordet har minst 8 tegn og ingen andre regler. Navn lagres ikke. Passordet lagres bare som sikker hash. Ugyldig inndata gir melding om hva som er feil; e-posten beholdes, passordet tømmes.
+- **FR-1 Opprette konto:** Konto med e-post og passord. E-posten må ha gyldig format og er unik. Passordet har minst 8 og høyst 256 tegn og ingen andre regler (vedtak 17). Navn lagres ikke. Passordet lagres bare som sikker hash. Ugyldig inndata gir melding om hva som er feil; e-posten beholdes, passordet tømmes.
 - **FR-2 Logge inn og ut:** Feil e-post eller passord gir samme melding. Sider etter innlogging sender uinnloggede til innloggingssiden. Utlogging fra alle sider sletter midlertidige data (FR-23).
 - **FR-3 Testbruker:** Finnes etter installasjon og oppstart etter README, uten ekstra steg. Passordet står bare i README og testoppsett.
 
@@ -366,11 +366,11 @@ slik at jeg kan bruke Supersøker.
 **Så** kommer jeg til «Opprett konto», og derfra kan jeg gå tilbake med lenken «Logg inn»
 
 **Gitt** siden «Opprett konto»
-**Når** jeg sender gyldig e-post og et passord på minst 8 tegn
+**Når** jeg sender gyldig e-post og et passord på 8–256 tegn
 **Så** opprettes kontoen med Argon2id-hash i SQLite, og jeg sendes til innlogging
 **Og** passordet lagres aldri i klartekst, og navn lagres ikke
 
-**Gitt** en e-post med feil format, en e-post som er i bruk, eller et passord under 8 tegn
+**Gitt** en e-post med feil format, en e-post som er i bruk, eller et passord under 8 eller over 256 tegn
 **Når** jeg sender skjemaet
 **Så** vises meldingen fra meldingstabellen ved feltet, feltet merkes `aria-invalid`, og fokus flyttes til første ugyldige felt
 **Og** e-posten beholdes, mens passordet tømmes
