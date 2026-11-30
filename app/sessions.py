@@ -5,6 +5,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from fastapi import Request, Response
 
@@ -22,6 +23,12 @@ class Arbeidsomrade:
 
     cv: str = ""
     annonse: str = ""
+    tittel: str = ""
+    arbeidsgiver: str = ""
+    stilling_fra: str | None = None  # annonsen stillingsfeltene ble lest fra; None: ikke vist
+    pdf_navn: str = ""  # PDF-påminnelsen vises til neste handling
+    eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
+    fokus: str = ""  # feltet som får fokus ved neste visning, én gang
     svar: dict[str, str] = field(default_factory=dict)
     tekst: str = ""
 

@@ -45,9 +45,16 @@ def test_innlogget_forside_har_overskrift_og_logg_ut():
             "csrf": token,
         },
     ).text
-    assert overskrifter(forside) == ["Supersøker"]
-    assert "Appen er under bygging. Her kommer de tre stegene." in forside
+    assert overskrifter(forside) == ["Steg 1 av 3 Legg inn CV-en og annonsen."]
     assert "Logg ut" in forside
+
+
+def test_no_store_gjelder_alle_sider_men_ikke_statiske_filer():
+    klient = TestClient(create_app(Settings(_env_file=None)), follow_redirects=False)
+    for adresse in ("/", "/logg-inn", "/opprett-konto", "/finnes-ikke"):
+        assert klient.get(adresse).headers["cache-control"] == "no-store", adresse
+    for adresse in ("/static/stil.css", "/static/handlingslinje.js"):
+        assert klient.get(adresse).headers.get("cache-control") != "no-store", adresse
 
 
 def test_forsiden_viser_mock_stripen():

@@ -1,0 +1,837 @@
+"""Tester av steg 1 gjennom HTTP (story 2.2–2.5, issue #31).
+
+Fokus og handlingslinje i nettleseren dekkes ikke her. Testene ser bare på HTML-en
+serveren sender.
+"""
+
+import asyncio
+import logging
+import tempfile
+from collections.abc import Iterable
+from dataclasses import replace
+from tempfile import SpooledTemporaryFile
+
+import pytest
+import starlette.formparsers
+from fastapi.testclient import TestClient
+from pypdf import PdfWriter
+
+from app import documents
+from app.config import Settings
+from app.main import create_app
+from app.models.contracts import Mockscenario, Modellgrunnlag
+from app.models.mock import MockAdapter
+from app.sessions import UTLOPSTID
+from tests.test_documents import (
+    PDF_MAPPE,
+    T9,
+    T9_FASIT,
+    TESTPAR,
+    feil_format,
+    kryptert_pdf,
+    pdf_bytes,
+    skannet,
+    tom_pdf,
+    uleselig,
+)
+from tests.test_maler import Element, les
+from tests.test_okter import MINUTT, TESTBRUKER, Klokke, logg_inn_som, logg_inn_som_testbruker
+
+CV, ANNONSE = (
+    (TESTPAR / "01-mangler-sertifikat" / fil).read_text(encoding="utf-8")
+    for fil in ("cv.txt", "annonse.txt")
+)
+SCENARIOER = sorted(mappe.name for mappe in TESTPAR.glob("0*"))
+GRENSE = "multipart-grense"
+
+
+@pytest.fixture
+def klokke() -> Klokke:
+    return Klokke()
+
+
+@pytest.fixture
+def klient(klokke) -> TestClient:
+    app = create_app(Settings(mode="mock", _env_file=None), klokke)
+    klient = TestClient(app, follow_redirects=False)
+    logg_inn_som_testbruker(klient)
+    return klient
+
+
+def okt(klient: TestClient):
+    return klient.app.state.okter.hent(klient.cookies["okt"])
+
+
+def arbeid(klient: TestClient):
+    return okt(klient).arbeid
+
+
+def vis(klient: TestClient) -> Element:
+    svar = klient.get("/")
+    assert svar.status_code == 200
+    return les(svar.text)
+
+
+def csrf(klient: TestClient) -> str:
+    return next(
+        felt.attributter["value"]
+        for felt in vis(klient).finn("input")
+        if felt.attributter.get("name") == "csrf"
+    )
+
+
+def send(klient: TestClient, handling: str, *, fil: tuple | None = None, token=None, **felter):
+    data = {"csrf": token or csrf(klient), "handling": handling, **felter}
+    return klient.post("/steg-1", data=data, files={"fil": fil} if fil else None)
+
+
+def analyser(klient: TestClient, cv: str = CV, annonse: str = ANNONSE, **felter):
+    return send(klient, "analyser", cv=cv, annonse=annonse, **felter)
+
+
+def fokusert(side: Element) -> list[str]:
+    """ID-en eller teksten til alt som har autofocus."""
+    return [e.attributter.get("id") or e.tekst for e in side.alle() if "autofocus" in e.attributter]
+
+
+def feltverdi(side: Element, id_: str) -> str:
+    felt = side.med_id(id_)
+    return felt.raatekst.removeprefix("\n") if felt.tag == "textarea" else felt.attributter["value"]
+
+
+def knapper(side: Element) -> dict[str, Element]:
+    return {knapp.tekst: knapp for knapp in side.finn("button")}
+
+
+def huskeliste(side: Element) -> dict[str, str]:
+    return {
+        punkt.en("span", "huskeliste-tekst").tekst: punkt.en("span", "skjult").tekst
+        for punkt in side.en("ul", "huskeliste").barn
+    }
+
+
+def kropp(*deler: tuple[str, str | None, bytes]) -> bytes:
+    """En multipart-kropp skrevet for hånd, til tilfellene httpx ikke kan lage."""
+    ut = b""
+    for navn, filnavn, innhold in deler:
+        disposisjon = f'form-data; name="{navn}"'
+        if filnavn is not None:
+            disposisjon += f'; filename="{filnavn}"'
+        ut += f"--{GRENSE}\r\nContent-Disposition: {disposisjon}\r\n\r\n".encode()
+        ut += innhold + b"\r\n"
+    return ut + f"--{GRENSE}--\r\n".encode()
+
+
+def send_asgi(klient: TestClient, biter: Iterable[bytes], *, avbryt=False, ved_bit=None) -> tuple:
+    """Sender kroppen bit for bit, uten Content-Length. Gir status, innhold og antall leste biter.
+
+    Med avbryt kobler klienten fra etter siste bit, midt i opplastingen.
+    """
+    cookies = "; ".join(f"{navn}={verdi}" for navn, verdi in klient.cookies.items())
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/steg-1",
+        "raw_path": b"/steg-1",
+        "root_path": "",
+        "query_string": b"",
+        "headers": [
+            (b"host", b"testserver"),
+            (b"cookie", cookies.encode()),
+            (b"content-type", f"multipart/form-data; boundary={GRENSE}".encode()),
+        ],
+        "client": ("127.0.0.1", 50000),
+        "server": ("testserver", 80),
+    }
+    kilde = iter(biter)
+    neste = next(kilde, None)
+    lest = 0
+    sendt = []
+
+    async def receive():
+        nonlocal neste, lest
+        if neste is None:
+            return {"type": "http.disconnect"}
+        bit, neste = neste, next(kilde, None)
+        lest += 1
+        if ved_bit:
+            ved_bit(lest)
+        return {"type": "http.request", "body": bit, "more_body": neste is not None or avbryt}
+
+    async def send_svar(melding):
+        sendt.append(melding)
+
+    asyncio.run(klient.app(scope, receive, send_svar))
+    status = next(m["status"] for m in sendt if m["type"] == "http.response.start")
+    innhold = b"".join(m.get("body", b"") for m in sendt if m["type"] == "http.response.body")
+    return status, innhold.decode(), lest
+
+
+def i_biter(data: bytes, storrelse: int = 100_000) -> list[bytes]:
+    return [data[i : i + storrelse] for i in range(0, len(data), storrelse)]
+
+
+# ---------- Siden ----------
+
+
+def test_steg_1_uten_feil(klient):
+    side = vis(klient)
+    assert side.en("title").tekst == "CV og annonse – Supersøker"
+    assert side.en("h1").tekst == "Steg 1 av 3 Legg inn CV-en og annonsen."
+    assert "Lim inn teksten eller last opp en fil." in side.en("p", "ingress").tekst
+    (aktivt,) = [e for e in side.finn("li") if e.attributter.get("aria-current") == "step"]
+    assert "CV og annonse" in aktivt.tekst
+    assert not side.en("nav").finn("a")
+    assert fokusert(side) == []
+    # Den eneste feilboksen i HTML-en er malen JavaScript bruker for en for stor fil
+    assert side.finn(klasse="melding-feil") == side.en("template").finn(klasse="melding-feil")
+    assert [h.tekst for h in side.finn("h2")] == [
+        "CV",
+        "Stillingsannonse",
+        "Før du analyserer",
+        "Godt å vite",
+    ]
+    assert "Lim inn hele CV-en." in side.med_id("cv-hjelp").tekst
+    assert side.med_id("annonse-hjelp").tekst == (
+        "Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene."
+    )
+    assert huskeliste(side) == {"CV lagt inn": "Gjenstår", "Annonse lagt inn": "Gjenstår"}
+    assert "slettes når du logger ut" in side.en("aside").en(klasse="melding-info").tekst
+    adresser = [s.attributter.get("src") for s in side.finn("script")]
+    assert "/static/handlingslinje.js" in adresser
+    assert klient.get("/static/handlingslinje.js").status_code == 200
+
+
+def test_skjemaet_virker_uten_javascript(klient):
+    side = vis(klient)
+    skjema = next(f for f in side.finn("form") if f.attributter.get("id") == "steg-1")
+    assert skjema.attributter["action"] == "/steg-1"
+    assert skjema.attributter["method"] == "post"
+    assert skjema.attributter["enctype"] == "multipart/form-data"
+    # Veksleren er skjult uten JavaScript, så tekstfeltet og filvelgeren vises begge
+    veksler = side.en("fieldset", "veksler")
+    assert "hidden" in veksler.attributter
+    assert veksler.attributter["role"] == "radiogroup"
+    assert [e.tekst for e in veksler.finn("label")] == ["Lim inn tekst", "Last opp fil"]
+    assert not [p for p in side.finn("div") if "hidden" in p.attributter]
+    etiketter = {e.attributter.get("for"): e.tekst for e in skjema.finn("label")}
+    assert etiketter["cv-fil"] == "Velg CV-fil (TXT eller PDF)"
+    assert side.med_id("cv-fil").attributter["type"] == "file"
+    # Enter i et enlinjefelt bruker skjemaets første knapp
+    forste = skjema.finn("button")[0]
+    assert forste.attributter["value"] == "analyser"
+    assert "hidden" in forste.attributter
+    linje = side.en("div", "handlingslinje").finn("button")
+    assert [k.tekst for k in linje] == ["Last inn eksempel (testpar 1)", "Analyser kravene →"]
+    assert all(k.attributter["form"] == "steg-1" for k in linje)
+    assert "knapp-primar" in linje[-1].klasser and "disabled" not in linje[-1].attributter
+
+
+# ---------- Filinnlesing ----------
+
+
+@pytest.mark.parametrize(
+    ("filnavn", "innhold"),
+    [
+        ("cv.txt", b"\xef\xbb\xbf" + "Åse Øvre\r\nLærling".encode()),
+        ("feil-endelse.pdf", "Åse Øvre\nLærling".encode()),
+    ],
+)
+def test_txt_havner_redigerbar_i_cv_feltet(klient, filnavn, innhold):
+    svar = send(klient, "les-fil", fil=(filnavn, innhold), cv="gammel", annonse="Annonsen")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    side = vis(klient)
+    assert feltverdi(side, "cv") == "Åse Øvre\nLærling"
+    assert "readonly" not in side.med_id("cv").attributter
+    assert feltverdi(side, "annonse") == "Annonsen"  # resten av skjemaet følger med
+    assert "rekkefølge" not in side.en("main").tekst
+    assert fokusert(side) == []
+
+
+@pytest.mark.parametrize("filnavn", ["cv.pdf", "feil-endelse.txt"])
+def test_pdf_gir_pamindelse_om_rekkefolgen_til_neste_handling(klient, filnavn):
+    innhold = (PDF_MAPPE / "01-mangler-sertifikat.pdf").read_bytes()
+    assert send(klient, "les-fil", fil=(filnavn, innhold)).status_code == 303
+    paminnelse = (
+        f"Sjekk at kolonner og overskrifter fra «{filnavn}» har kommet i riktig rekkefølge."
+    )
+    for _ in range(2):  # sideoppdatering beholder den
+        assert paminnelse in vis(klient).en("main").tekst
+    cv = arbeid(klient).cv
+    send(klient, "behold", cv=cv)
+    assert paminnelse not in vis(klient).en("main").tekst
+    assert arbeid(klient).cv == cv
+
+
+@pytest.mark.parametrize(
+    ("filnavn", "innhold", "melding"),
+    [
+        pytest.param(
+            "lang.txt",
+            b"a" * 10_001,
+            "CV-teksten er over 10 000 tegn. Kort den ned.",
+            id="lang",
+        ),
+        pytest.param("cv.docx", b"PK\x03\x04\x00\x00", feil_format("cv.docx"), id="format"),
+        pytest.param("korrupt.pdf", b"%PDF-1.7\nrot", uleselig("korrupt.pdf"), id="korrupt"),
+        pytest.param("hemmelig.pdf", kryptert_pdf("x"), uleselig("hemmelig.pdf"), id="kryptert"),
+        pytest.param("tom.txt", b"", uleselig("tom.txt"), id="tom"),
+        pytest.param("latin.txt", "æ".encode("latin-1"), uleselig("latin.txt"), id="latin-1"),
+        pytest.param("sider.pdf", tom_pdf(21), uleselig("sider.pdf"), id="parsergrense"),
+        pytest.param("skann.pdf", tom_pdf(), skannet("skann.pdf"), id="skannet"),
+        pytest.param(
+            "stor.txt",
+            b"a" * (documents.FILGRENSE + 1),
+            "«stor.txt» er større enn 2 MB. Velg en mindre fil, eller lim inn teksten.",
+            id="for-stor",
+        ),
+    ],
+)
+def test_avvist_fil_gir_melding_i_cv_kortet_og_beholder_teksten(klient, filnavn, innhold, melding):
+    svar = send(klient, "les-fil", fil=(filnavn, innhold), cv="Gammel CV-tekst")
+    assert svar.status_code == 422
+    side = les(svar.text)
+    boks = side.med_id("cv-filmelding").en(klasse="melding-feil")
+    assert boks.en(klasse="melding-tekst").tekst == melding
+    assert boks.attributter["role"] == "alert"
+    assert fokusert(side) == [boks.tekst]
+    assert feltverdi(side, "cv") == arbeid(klient).cv == "Gammel CV-tekst"
+    valgt = [i for i in side.en("fieldset", "veksler").finn("input") if "checked" in i.attributter]
+    assert [i.attributter["value"] for i in valgt] == ["fil"]
+    assert "Traceback" not in svar.text and "Error" not in svar.text
+
+
+@pytest.mark.parametrize("filnavn", [None, ""], ids=["uten-felt", "tomt-filfelt"])
+def test_les_inn_uten_valgt_fil(klient, filnavn):
+    deler = [
+        ("csrf", None, csrf(klient).encode()),
+        ("handling", None, b"les-fil"),
+        ("cv", None, b"Beholdes"),
+    ]
+    if filnavn is not None:
+        deler.append(("fil", filnavn, b""))  # slik sender nettleseren et tomt filfelt
+    status, html, _ = send_asgi(klient, [kropp(*deler)])
+    assert status == 422
+    boks = les(html).med_id("cv-filmelding").en(klasse="melding-feil")
+    assert boks.en(klasse="melding-tekst").tekst == "Velg en fil før du leser den inn."
+    assert arbeid(klient).cv == "Beholdes"
+
+
+def test_filnavnet_escapes(klient):
+    svar = send(klient, "les-fil", fil=("<img src=x onerror=alert(1)>.docx", b"PK\x00"))
+    assert "<img" not in svar.text
+    assert "&lt;img" in svar.text
+
+
+@pytest.mark.parametrize("scenario_id", SCENARIOER)
+def test_testparenes_pdf_gjennom_appen_treffer_hvert_sitt_scenario(klient, scenario_id):
+    annonse = (TESTPAR / scenario_id / "annonse.txt").read_text(encoding="utf-8")
+    pdf = (PDF_MAPPE / f"{scenario_id}.pdf").read_bytes()
+    assert send(klient, "les-fil", fil=("cv.pdf", pdf), annonse=annonse).status_code == 303
+    assert analyser(klient, cv=arbeid(klient).cv, annonse=annonse).status_code == 303
+    data = arbeid(klient)
+    resultat = MockAdapter().analyser(
+        Modellgrunnlag(data.cv, data.annonse, data.tittel, data.arbeidsgiver)
+    )
+    assert resultat.scenario == Mockscenario(scenario_id, fixtureversjon=1)
+
+
+# ---------- Mottaksgrensen og midlertidige filer ----------
+
+FOR_STOR_UTEN_NAVN = "Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten."
+
+
+def test_for_stor_foresporsel_gir_norsk_side_og_uendret_okt(klient):
+    arbeid(klient).cv = "Lagret før"
+    stor = b"a" * (documents.MOTTAKSGRENSE + 1)
+    svar = send(klient, "les-fil", fil=("stor.txt", stor), cv="ny tekst")
+    assert svar.status_code == 413
+    assert svar.headers["content-type"].startswith("text/html")
+    side = les(svar.text)
+    boks = side.med_id("cv-filmelding").en(klasse="melding-feil")
+    assert boks.en(klasse="melding-tekst").tekst == FOR_STOR_UTEN_NAVN
+    assert fokusert(side) == [boks.tekst]
+    assert feltverdi(side, "cv") == arbeid(klient).cv == "Lagret før"
+
+
+def test_mottaket_stoppes_underveis_uten_content_length(klient):
+    biter = i_biter(kropp(("fil", "stor.txt", b"a" * 10_000_000)))
+    status, html, lest = send_asgi(klient, biter)
+    assert status == 413
+    assert FOR_STOR_UTEN_NAVN in les(html).en("main").tekst
+    # Bare til grensen er passert, ikke hele kroppen
+    assert lest == documents.MOTTAKSGRENSE // 100_000 + 1 < len(biter)
+
+
+def test_innlimt_tekst_over_1_mb_gir_feltfeil_og_beholdes(klient):
+    """Starlette ville ellers svart med engelsk JSON for tekstdeler over 1 MB."""
+    lang = "a" * 1_500_000
+    svar = analyser(klient, cv=lang)
+    assert svar.status_code == 422
+    assert feltverdi(les(svar.text), "cv") == lang
+
+
+@pytest.fixture
+def midlertidige_filer(monkeypatch, tmp_path):
+    """Samler filene skjemaleseren lager, og legger dem i en egen mappe på disk."""
+    mappe = tmp_path / "opplasting"
+    mappe.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(mappe))
+    filer = []
+
+    class Registrert(SpooledTemporaryFile):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            filer.append(self)
+
+    monkeypatch.setattr(starlette.formparsers, "SpooledTemporaryFile", Registrert)
+    return mappe, filer
+
+
+def alt_er_slettet(midlertidige_filer) -> None:
+    mappe, filer = midlertidige_filer
+    assert filer, "ingen midlertidig fil ble laget"
+    assert all(fil._rolled for fil in filer), "fila ble aldri skrevet til disk"
+    assert all(fil.closed for fil in filer)
+    assert list(mappe.iterdir()) == []
+
+
+def stor_pdf_med_tekst() -> bytes:
+    skriver = PdfWriter(clone_from=PDF_MAPPE / "01-mangler-sertifikat.pdf")
+    skriver.add_attachment("fyll.bin", bytes(1_200_000))
+    return pdf_bytes(skriver)
+
+
+@pytest.mark.parametrize(
+    ("innhold", "status"),
+    [
+        pytest.param(stor_pdf_med_tekst(), 303, id="lykkes"),
+        pytest.param(b"%PDF-1.7\n" + b"x" * 1_500_000, 422, id="parserfeil"),
+    ],
+)
+def test_midlertidige_filer_slettes(klient, midlertidige_filer, innhold, status):
+    assert len(innhold) > 1_048_576
+    assert send(klient, "les-fil", fil=("cv.pdf", innhold)).status_code == status
+    alt_er_slettet(midlertidige_filer)
+
+
+def test_midlertidige_filer_slettes_nar_mottaket_stoppes(klient, midlertidige_filer):
+    biter = i_biter(kropp(("fil", "cv.pdf", b"x" * 4_000_000)))
+    assert send_asgi(klient, biter)[0] == 413
+    alt_er_slettet(midlertidige_filer)
+
+
+def test_midlertidige_filer_slettes_nar_opplastingen_avbrytes(klient, midlertidige_filer):
+    halv = kropp(("fil", "cv.pdf", b"x" * 2_000_000))[:1_600_000]
+    status, _, _ = send_asgi(klient, i_biter(halv), avbryt=True)
+    assert status == 400
+    alt_er_slettet(midlertidige_filer)
+
+
+@pytest.mark.parametrize("token", ["feil", None], ids=["feil-csrf", "ugyldig-handling"])
+def test_midlertidige_filer_slettes_nar_foresporselen_avvises(klient, midlertidige_filer, token):
+    fil = ("cv.txt", b"a" * 1_500_000)
+    assert send(klient, "ukjent", fil=fil, token=token).status_code == 403
+    alt_er_slettet(midlertidige_filer)
+
+
+def test_cv_tekst_havner_aldri_i_loggene(klient, caplog, capfd):
+    markor = "HEMMELIGCVMARKOR"
+    caplog.set_level(logging.DEBUG)
+    assert analyser(klient, cv=f"Ida {markor}").status_code == 303
+    assert send(klient, "les-fil", fil=(f"{markor}.txt", markor.encode())).status_code == 303
+    korrupte = [
+        # Her siterer pypdf teksten fra fila i en advarsel: «Expecting a NameObject for key …»
+        (PDF_MAPPE / "01-mangler-sertifikat.pdf")
+        .read_bytes()
+        .replace(b"/Type /Catalog", f"/Type /Catalog ({markor}) 1".encode()),
+        f"%PDF-1.7\n1 0 obj\n<< /Type /{markor} >> {markor}\nendobj\n%%EOF".encode(),
+        f"%PDF-1.7\n{markor}".encode(),
+    ]
+    for innhold in korrupte:
+        send(klient, "les-fil", fil=(f"{markor}.pdf", innhold), cv=markor)
+    utskrift = capfd.readouterr()
+    assert markor not in caplog.text + utskrift.out + utskrift.err
+
+
+# ---------- Kontroll av CV og annonse ----------
+
+
+@pytest.mark.parametrize(
+    ("felter", "feil"),
+    [
+        pytest.param(
+            {"cv": ""},
+            {"cv": "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."},
+            id="tom-cv",
+        ),
+        pytest.param(
+            {"annonse": " \r\n\t "},
+            {"annonse": "Annonsefeltet er tomt. Lim inn teksten fra stillingsannonsen."},
+            id="blank-annonse",
+        ),
+        pytest.param(
+            {"cv": " ", "annonse": ""},
+            {
+                "cv": "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil.",
+                "annonse": "Annonsefeltet er tomt. Lim inn teksten fra stillingsannonsen.",
+            },
+            id="begge-tomme",
+        ),
+        pytest.param(
+            {"cv": "ø" * 10_001},
+            {"cv": "CV-teksten er over 10 000 tegn. Kort den ned."},
+            id="lang-cv",
+        ),
+        pytest.param(
+            {"annonse": "a" * 10_001},
+            {"annonse": "Annonseteksten er over 10 000 tegn. Kort den ned."},
+            id="lang-annonse",
+        ),
+    ],
+)
+def test_ugyldige_felt_stopper_med_feltfeil_og_beholder_innholdet(klient, felter, feil):
+    sendt = {"cv": CV, "annonse": ANNONSE, **felter}
+    svar = analyser(klient, **sendt)
+    assert svar.status_code == 422
+    side = les(svar.text)
+    for navn, verdi in sendt.items():
+        felt = side.med_id(navn)
+        assert feltverdi(side, navn) == verdi.replace("\r\n", "\n")  # aldri kuttet
+        if navn in feil:
+            assert felt.attributter["aria-invalid"] == "true"
+            assert f"{navn}-feil" in felt.attributter["aria-describedby"].split()
+            assert side.med_id(f"{navn}-feil").tekst == f"! {feil[navn]}"
+        else:
+            assert "aria-invalid" not in felt.attributter
+    assert fokusert(side) == [next(iter(feil))]
+    assert arbeid(klient).stilling_fra is None
+    assert "Stilling og arbeidsgiver" not in side.en("main").tekst
+
+
+def test_10_000_tegn_godtas_og_crlf_teller_ett(klient):
+    cv = "a" * 9_998 + "\r\nb"
+    annonse = "b" * 10_000
+    assert analyser(klient, cv=cv, annonse=annonse).status_code == 303
+    assert len(arbeid(klient).cv) == len(arbeid(klient).annonse) == 10_000
+
+
+def test_huskelisten_folger_gyldige_felt(klient):
+    analyser(klient, cv=CV, annonse="")
+    assert huskeliste(vis(klient)) == {"CV lagt inn": "Gjort", "Annonse lagt inn": "Gjenstår"}
+    analyser(klient)
+    assert huskeliste(vis(klient)) == {"CV lagt inn": "Gjort", "Annonse lagt inn": "Gjort"}
+
+
+# ---------- Stillingstittel og arbeidsgiver ----------
+
+
+@pytest.mark.parametrize("variant", T9_FASIT["varianter"], ids=lambda v: v["id"])
+def test_forste_kontroll_viser_stillingsfeltene_med_funnene(klient, variant):
+    annonse = (T9 / variant["annonsefil"]).read_text(encoding="utf-8")
+    assert analyser(klient, annonse=annonse).status_code == 303
+    side = vis(klient)
+    forklaringer = {
+        "tittel": "Vi fant ikke én tydelig stillingstittel i annonsen. "
+        "Den trengs i overskriften og i teksten.",
+        "arbeidsgiver": "Vi fant ikke én tydelig arbeidsgiver i annonsen. "
+        "Den trengs i overskriften og i teksten.",
+    }
+    for navn, funn in variant["funnet_stilling"].items():
+        felt = side.med_id(navn)
+        assert felt.attributter["value"] == (funn or "")
+        assert felt.attributter["aria-required"] == "true"
+        if funn is None:
+            assert side.med_id(f"{navn}-hjelp").tekst == forklaringer[navn]
+        else:
+            assert "aria-describedby" not in felt.attributter
+    etiketter = {e.attributter.get("for"): e.tekst for e in side.finn("label")}
+    assert (etiketter["tittel"], etiketter["arbeidsgiver"]) == ("Stillingstittel", "Arbeidsgiver")
+    tomme = [navn for navn, funn in variant["funnet_stilling"].items() if funn is None]
+    assert fokusert(side) == [tomme[0] if tomme else "tittel"]
+    assert "Kontroller at det stemmer, og trykk «Analyser kravene» igjen." in side.tekst
+    assert fokusert(vis(klient)) == []  # fokus flyttes bare én gang
+
+
+def test_stillingsdelen_star_under_annonsen(klient):
+    analyser(klient)
+    side = vis(klient)
+    assert [h.tekst for h in side.en("main").finn("h2")] == [
+        "CV",
+        "Stillingsannonse",
+        "Stilling og arbeidsgiver",
+    ]
+
+
+def test_endret_annonse_leser_stillingsfeltene_pa_nytt(klient):
+    analyser(klient)
+    ny = "Vert – Fabel AS\nVi søker folk."
+    svar = analyser(klient, annonse=ny, tittel="Rettet", arbeidsgiver="Rettet AS")
+    assert svar.status_code == 303
+    side = vis(klient)
+    assert (feltverdi(side, "tittel"), feltverdi(side, "arbeidsgiver")) == ("Vert", "Fabel AS")
+    assert fokusert(side) == ["tittel"]
+
+
+@pytest.mark.parametrize(
+    ("tittel", "arbeidsgiver", "feil"),
+    [
+        ("  ", "Fabel AS", {"tittel": "Fyll inn stillingstittelen. Vi gjetter den ikke."}),
+        ("Vert", "", {"arbeidsgiver": "Fyll inn arbeidsgiveren. Vi gjetter den ikke."}),
+        (
+            "",
+            "\t",
+            {
+                "tittel": "Fyll inn stillingstittelen. Vi gjetter den ikke.",
+                "arbeidsgiver": "Fyll inn arbeidsgiveren. Vi gjetter den ikke.",
+            },
+        ),
+    ],
+)
+def test_blanke_stillingsfelt_stopper(klient, tittel, arbeidsgiver, feil):
+    analyser(klient)
+    svar = analyser(klient, tittel=tittel, arbeidsgiver=arbeidsgiver)
+    assert svar.status_code == 422
+    side = les(svar.text)
+    for navn, melding in feil.items():
+        assert side.med_id(navn).attributter["aria-invalid"] == "true"
+        assert side.med_id(f"{navn}-feil").tekst == f"! {melding}"
+    assert fokusert(side) == [next(iter(feil))]
+    assert feltverdi(side, "tittel") == tittel.strip()
+    assert feltverdi(side, "arbeidsgiver") == arbeidsgiver.strip()
+
+
+def test_feil_i_alle_felt_vises_samtidig_nar_delen_er_vist(klient):
+    analyser(klient)
+    svar = analyser(klient, cv="", tittel="", arbeidsgiver="Fabel AS")
+    side = les(svar.text)
+    assert fokusert(side) == ["cv"]
+    assert side.med_id("tittel-feil")
+    assert feltverdi(side, "arbeidsgiver") == "Fabel AS"
+
+
+def test_bekreftede_og_rettede_stillingsfelt_beholdes(klient):
+    analyser(klient)
+    svar = analyser(klient, tittel=" Kontorvikar ", arbeidsgiver="Fabelvik Øvingskontor")
+    assert svar.status_code == 303
+    side = vis(klient)
+    assert feltverdi(side, "tittel") == "Kontorvikar"
+    assert feltverdi(side, "arbeidsgiver") == "Fabelvik Øvingskontor"
+    assert fokusert(side) == []
+
+
+def test_stillingsfelt_godtas_ikke_for_delen_er_vist(klient):
+    """Delen vises alltid først, så feltene kan ikke bekreftes uten at brukeren har sett dem."""
+    assert analyser(klient, tittel="Smuglet", arbeidsgiver="Smuglet AS").status_code == 303
+    assert arbeid(klient).tittel == "Sommervikar i hjemmetjenesten"
+
+
+def test_steg_1_kaller_aldri_modellen(klient, monkeypatch):
+    def forbudt(*args, **kwargs):
+        pytest.fail("Steg 1 kalte modellen")
+
+    monkeypatch.setattr(MockAdapter, "analyser", forbudt)
+    monkeypatch.setattr(MockAdapter, "lag_tekst", forbudt)
+    send(klient, "eksempel")
+    send(klient, "les-fil", fil=("cv.txt", CV.encode()), annonse=ANNONSE)
+    analyser(klient)
+    assert vis(klient)
+
+
+# ---------- Eksempelet ----------
+
+EKSEMPELSTATUS = "Eksempelet er lagt inn. Du kan trykke «Analyser kravene»."
+SPORSMAL = "Feltene har allerede tekst. Eksempelet erstatter den."
+
+
+@pytest.mark.parametrize(
+    "felter",
+    [
+        {},
+        {"cv": "  \r\n", "annonse": ""},
+        {"cv": CV.replace("\n", "\r\n"), "annonse": ANNONSE.strip()},
+        {"cv": "", "annonse": ANNONSE},
+    ],
+    ids=["tomme", "blanke", "eksempeltekst", "delvis-eksempel"],
+)
+def test_eksempelet_lastes_rett_inn_i_tomme_felt_og_over_seg_selv(klient, felter):
+    assert send(klient, "eksempel", **felter).status_code == 303
+    side = vis(klient)
+    assert (feltverdi(side, "cv"), feltverdi(side, "annonse")) == (CV, ANNONSE)
+    (status,) = [e for e in side.finn(klasse="melding") if e.attributter.get("role") == "status"]
+    assert status.en(klasse="melding-tekst").tekst == EKSEMPELSTATUS
+    assert SPORSMAL not in side.tekst
+
+
+@pytest.mark.parametrize(
+    "felter", [{"cv": "Min egen CV", "annonse": ""}, {"cv": CV, "annonse": "Min annonse"}]
+)
+def test_eksempelet_sporr_for_det_erstatter_egen_tekst(klient, felter):
+    assert send(klient, "eksempel", **felter).status_code == 303
+    for _ in range(2):  # også etter sideoppdatering
+        side = vis(klient)
+        assert SPORSMAL in side.en("main").tekst
+        assert feltverdi(side, "cv") == felter["cv"]
+        assert feltverdi(side, "annonse") == felter["annonse"]
+        assert fokusert(side) == ["Behold teksten"]
+    valg = knapper(side)
+    skjema = next(f for f in side.finn("form") if f.attributter.get("id") == "steg-1")
+    assert valg["Behold teksten"] in skjema.finn("button")
+    assert valg["Behold teksten"].attributter["value"] == "behold"
+    assert valg["Last inn eksempelet"].attributter["value"] == "bruk-eksempel"
+    assert EKSEMPELSTATUS not in side.tekst
+
+
+def test_behold_teksten_og_last_inn_eksempelet(klient):
+    egne = {"cv": "Min egen CV", "annonse": "Min annonse"}
+    send(klient, "eksempel", **egne)
+    assert send(klient, "behold", **egne).status_code == 303
+    assert (arbeid(klient).cv, arbeid(klient).annonse) == tuple(egne.values())
+    assert SPORSMAL not in vis(klient).tekst
+    send(klient, "eksempel", **egne)
+    assert send(klient, "bruk-eksempel", **egne).status_code == 303
+    side = vis(klient)
+    assert (feltverdi(side, "cv"), feltverdi(side, "annonse")) == (CV, ANNONSE)
+    assert EKSEMPELSTATUS in side.tekst
+
+
+def test_eksempelet_skjuler_stillingsfelt_fra_en_annen_annonse(klient):
+    analyser(klient, annonse="Vert – Fabel AS")
+    send(klient, "bruk-eksempel", cv=CV, annonse="Vert – Fabel AS", tittel="Vert")
+    assert arbeid(klient).stilling_fra is None
+    assert "Stilling og arbeidsgiver" not in vis(klient).en("main").tekst
+
+
+def test_eksempelet_finnes_ikke_i_api_modus(klokke):
+    app = create_app(Settings(mode="api", openai_api_key="test", _env_file=None), klokke)
+    app.state.kontoer.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
+    klient = TestClient(app, follow_redirects=False)
+    logg_inn_som_testbruker(klient)
+    side = vis(klient)
+    assert "testpar" not in side.tekst
+    assert [k.tekst for k in side.en("div", "handlingslinje").finn("button")] == [
+        "Analyser kravene →"
+    ]
+    for handling in ("eksempel", "bruk-eksempel"):
+        assert send(klient, handling, cv="Min CV").status_code == 403
+        assert (arbeid(klient).cv, arbeid(klient).annonse) == ("", "")
+
+
+# ---------- Økt, CSRF, aktivitet og eierskap ----------
+
+
+@pytest.mark.parametrize("metode", ["get", "post"])
+def test_uten_innlogging_sendes_man_til_innlogging(klokke, metode):
+    klient = TestClient(create_app(Settings(_env_file=None), klokke), follow_redirects=False)
+    svar = getattr(klient, metode)("/" if metode == "get" else "/steg-1")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
+
+
+@pytest.mark.parametrize("metode", ["get", "post"])
+def test_utlopt_okt_gir_utlopsmeldingen_og_lagrer_ingenting(klient, klokke, metode):
+    token = csrf(klient)
+    gammel = okt(klient)
+    klokke.gaa(UTLOPSTID)
+    if metode == "get":
+        svar = klient.get("/")
+    else:
+        svar = send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE)
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn?utlopt=1")
+    assert gammel.arbeid.cv == ""
+
+
+def test_okt_som_utloper_mens_skjemaet_mottas_lagrer_ingenting(klient, klokke):
+    data = kropp(
+        ("csrf", None, csrf(klient).encode()),
+        ("handling", None, b"analyser"),
+        ("cv", None, b"a" * 300_000),
+    )
+    gammel = okt(klient)
+    status, _, _ = send_asgi(
+        klient, i_biter(data), ved_bit=lambda n: klokke.gaa(UTLOPSTID) if n == 2 else None
+    )
+    assert status == 303
+    assert gammel.arbeid.cv == ""
+    assert klient.app.state.okter.er_utlopt(gammel.id)
+
+
+@pytest.mark.parametrize("lykkes", [True, False])
+def test_okt_som_utloper_under_uttrekket_far_ikke_teksten(klient, klokke, monkeypatch, lykkes):
+    def tregt_uttrekk(innhold, filnavn):
+        klokke.gaa(UTLOPSTID)
+        if lykkes:
+            return documents.LestFil("Sent uttrekk")
+        raise documents.Filfeil("Avvist.")
+
+    monkeypatch.setattr(documents, "les_cv_fil", tregt_uttrekk)
+    gammel = okt(klient)
+    svar = send(klient, "les-fil", fil=("cv.txt", b"x"))
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn?utlopt=1")
+    assert gammel.arbeid.cv == ""
+
+
+@pytest.mark.parametrize("token", ["feil-token", " "])
+def test_feil_csrf_gir_403_uten_lagring_og_uten_aktivitet(klient, klokke, token):
+    sist_aktiv = okt(klient).sist_aktiv
+    csrf(klient)
+    klokke.gaa(29 * MINUTT)
+    svar = send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE)
+    assert svar.status_code == 403
+    assert "Forespørselen kunne ikke godkjennes." in svar.text
+    assert okt(klient).sist_aktiv == sist_aktiv
+    assert okt(klient).arbeid.cv == ""
+
+
+@pytest.mark.parametrize(
+    ("innhold", "type_"),
+    [
+        (b"ikke multipart", f"multipart/form-data; boundary={GRENSE}"),
+        (b"x", "multipart/form-data"),
+        (kropp(("a", "1", b""), ("b", "2", b"")), f"multipart/form-data; boundary={GRENSE}"),
+        (b'{"cv": "x"}', "application/json"),
+    ],
+    ids=["rot", "uten-grense", "to-filer", "json"],
+)
+def test_ugyldig_skjema_gir_norsk_side_og_ikke_json(klient, innhold, type_):
+    svar = klient.post("/steg-1", content=innhold, headers={"content-type": type_})
+    assert svar.status_code == 403
+    assert "Forespørselen kunne ikke godkjennes." in svar.text
+
+
+@pytest.mark.parametrize("cv", [CV, ""], ids=["gyldig", "med-feltfeil"])
+def test_gyldig_post_teller_som_aktivitet(klient, klokke, cv):
+    token = csrf(klient)
+    klokke.gaa(29 * MINUTT)
+    assert send(klient, "analyser", token=token, cv=cv, annonse=ANNONSE).status_code != 403
+    klokke.gaa(29 * MINUTT)
+    assert klient.get("/").status_code == 200
+
+
+def test_get_teller_ikke_som_aktivitet(klient, klokke):
+    klokke.gaa(29 * MINUTT)
+    assert klient.get("/").status_code == 200
+    klokke.gaa(1 * MINUTT)
+    assert klient.get("/").status_code == 303
+
+
+def test_en_bruker_leser_og_endrer_bare_sitt_eget_arbeidsomrade(klient):
+    klient.app.state.kontoer.opprett("b@eksempel.no", "passord-for-b")
+    b = TestClient(klient.app, follow_redirects=False)
+    logg_inn_som(b, "b@eksempel.no", "passord-for-b")
+    assert send(b, "analyser", cv="B-HEMMELIG", annonse="B-annonse").status_code == 303
+    for_a = replace(arbeid(b))
+    pek_pa_b = {
+        "okt": b.cookies["okt"],
+        "okt_id": b.cookies["okt"],
+        "bruker": "b@eksempel.no",
+        "konto_id": str(okt(b).konto.id),
+    }
+    assert "B-HEMMELIG" not in klient.get("/", params=pek_pa_b).text
+    svar = send(klient, "analyser", cv="A-tekst", annonse="A-annonse", **pek_pa_b)
+    assert svar.status_code == 303
+    assert "B-HEMMELIG" not in klient.get("/", params=pek_pa_b).text
+    assert arbeid(b) == for_a
+    assert arbeid(klient).cv == "A-tekst"

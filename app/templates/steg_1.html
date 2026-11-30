@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% from "makroer/sideoverskrift.html" import sideoverskrift %}
+{% from "makroer/tekstfelt.html" import tekstfelt %}
+{% from "makroer/melding.html" import melding %}
+
+{% set aktivt_steg = 1 %}
+
+{% block title %}CV og annonse – Supersøker{% endblock %}
+
+{% block bruker %}{% include "logg_ut.html" %}{% endblock %}
+
+{% block content %}
+{{ sideoverskrift("Legg inn CV-en", "og annonsen.", overtittel="Steg 1 av 3",
+     ingress="Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en.") }}
+{% if eksempelstatus == "lagt-inn" %}
+{% call melding("info", rolle="status") %}Eksempelet er lagt inn. Du kan trykke «Analyser kravene».{% endcall %}
+{% endif %}
+
+<form id="steg-1" method="post" action="/steg-1" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil #}
+  <button type="submit" name="handling" value="analyser" hidden></button>
+
+  <div class="to-kolonner">
+    <section class="inndata-kort" aria-labelledby="cv-tittel">
+      <h2 class="seksjonstittel" id="cv-tittel">CV</h2>
+      {# Vises bare med JavaScript. Radioknappene hører ikke til skjemaet, så Enter sender ikke. #}
+      <fieldset class="veksler" role="radiogroup" aria-labelledby="cv-tittel" hidden>
+        <label><input class="skjult" type="radio" name="cv-visning" value="tekst" form=""{% if not filfeil %} checked{% endif %}>Lim inn tekst</label>
+        <label><input class="skjult" type="radio" name="cv-visning" value="fil" form=""{% if filfeil %} checked{% endif %}>Last opp fil</label>
+      </fieldset>
+      <div id="cv-filmelding">
+        {% if filfeil %}
+        {% call melding("feil", tittel=filfeil.tittel, autofokus=true) %}{{ filfeil.tekst }}{% endcall %}
+        {% endif %}
+      </div>
+      {% if pdf_navn %}
+      {% call melding("info", rolle="status") %}Sjekk at kolonner og overskrifter fra «{{ pdf_navn }}» har kommet i riktig rekkefølge.{% endcall %}
+      {% endif %}
+      <div data-cv-panel="tekst">
+        {{ tekstfelt("cv", "CV-tekst", "cv", flerlinje=true, verdi=cv, hjelpetekst="Lim inn hele CV-en.",
+             feil=feil.cv, autofokus=fokus == "cv", attributter={"rows": 14}) }}
+      </div>
+      <div data-cv-panel="fil">
+        <div class="felt">
+          <label class="felt-etikett" for="cv-fil">Velg CV-fil (TXT eller PDF)</label>
+          <input class="felt-inndata" id="cv-fil" type="file" name="fil">
+        </div>
+        <button class="knapp-sekundar" type="submit" name="handling" value="les-fil">Les inn filen</button>
+      </div>
+    </section>
+
+    <div>
+      <section class="inndata-kort" aria-labelledby="annonse-tittel">
+        <h2 class="seksjonstittel" id="annonse-tittel">Stillingsannonse</h2>
+        {{ tekstfelt("annonse", "Annonsetekst", "annonse", flerlinje=true, verdi=annonse,
+             hjelpetekst="Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.",
+             feil=feil.annonse, autofokus=fokus == "annonse", attributter={"rows": 14}) }}
+      </section>
+      {% if vis_stilling %}
+      <section class="inndata-kort" aria-labelledby="stilling-tittel">
+        <h2 class="seksjonstittel" id="stilling-tittel">Stilling og arbeidsgiver</h2>
+        <p class="felt-hjelp">Kontroller at det stemmer, og trykk «Analyser kravene» igjen.</p>
+        {{ tekstfelt("tittel", "Stillingstittel", "tittel", verdi=tittel, hjelpetekst=stillingshjelp.tittel,
+             feil=feil.tittel, autofokus=fokus == "tittel", attributter={"aria-required": "true"}) }}
+        {{ tekstfelt("arbeidsgiver", "Arbeidsgiver", "arbeidsgiver", verdi=arbeidsgiver,
+             hjelpetekst=stillingshjelp.arbeidsgiver, feil=feil.arbeidsgiver,
+             autofokus=fokus == "arbeidsgiver", attributter={"aria-required": "true"}) }}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if eksempelstatus == "spor" %}
+  {% call melding("info") %}
+  <p id="eksempelsporsmal">Feltene har allerede tekst. Eksempelet erstatter den.</p>
+  <p class="valgknapper">
+    <button class="knapp-sekundar" type="submit" name="handling" value="behold"
+      aria-describedby="eksempelsporsmal"{% if fokus == "eksempel" %} autofocus{% endif %}>Behold teksten</button>
+    <button class="knapp-sekundar" type="submit" name="handling" value="bruk-eksempel"
+      aria-describedby="eksempelsporsmal">Last inn eksempelet</button>
+  </p>
+  {% endcall %}
+  {% endif %}
+</form>
+
+<template id="cv-for-stor">
+  {% call melding("feil", tittel=for_stor_mal.tittel) %}{{ for_stor_mal.tekst }}{% endcall %}
+</template>
+{% endblock %}
+
+{% block sidekolonne %}
+<section class="sideboks">
+  <h2 class="overtittel">Før du analyserer</h2>
+  <ul class="huskeliste">
+    {% for punkt, gjort in huskeliste %}
+    <li>
+      {% if gjort %}
+      <span class="merke merke-gjort"><span aria-hidden="true">✓</span><span class="skjult">Gjort</span></span>
+      {% else %}
+      <span class="merke merke-apen"><span class="skjult">Gjenstår</span></span>
+      {% endif %}
+      <span class="huskeliste-tekst">{{ punkt }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% call melding("info") %}
+<h2 class="overtittel">Godt å vite</h2>
+<p>CV-en og annonsen brukes bare i denne økten og slettes når du logger ut.</p>
+{% endcall %}
+{% endblock %}
+
+{% block handlingslinje %}
+{% if settings.mode == "mock" %}
+<button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="eksempel">Last inn eksempel (testpar 1)</button>
+{% endif %}
+<button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser">Analyser kravene →</button>
+{% endblock %}
+
+{% block skript %}
+<script src="/static/handlingslinje.js"></script>
+<script>
+  (() => {
+    const veksler = document.querySelector(".veksler");
+    const paneler = document.querySelectorAll("[data-cv-panel]");
+    function visValgtPanel() {
+      const valgt = veksler.querySelector("input:checked").value;
+      for (const panel of paneler) panel.hidden = panel.dataset.cvPanel !== valgt;
+    }
+    veksler.hidden = false;
+    veksler.addEventListener("change", visValgtPanel);
+    visValgtPanel();
+
+    const filvelger = document.getElementById("cv-fil");
+    document.getElementById("steg-1").addEventListener("submit", (hendelse) => {
+      // Bare «Les inn filen» sender fila. Ellers kunne en stor, valgt fil stoppet skjemaet.
+      if (!hendelse.submitter || hendelse.submitter.value !== "les-fil") {
+        filvelger.value = "";
+        return;
+      }
+      const fil = filvelger.files[0];
+      if (!fil || fil.size <= {{ filgrense|tojson }}) return;
+      // Sjekket her får meldingen filnavnet. Serveren har samme grense.
+      hendelse.preventDefault();
+      const melding = document.getElementById("cv-for-stor").content.firstElementChild.cloneNode(true);
+      const tittel = melding.querySelector("strong");
+      tittel.textContent = tittel.textContent.replace("{fil}", () => fil.name);
+      document.getElementById("cv-filmelding").replaceChildren(melding);
+      melding.focus();
+    });
+  })();
+</script>
+{% endblock %}

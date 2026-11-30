@@ -149,13 +149,14 @@ def klient(klokke) -> TestClient:
     return TestClient(app, follow_redirects=False)
 
 
-def logg_inn_som_testbruker(klient: TestClient) -> None:
+def logg_inn_som(klient: TestClient, epost: str, passord: str) -> None:
     token = re.search(r'name="csrf" value="([^"]+)"', klient.get("/logg-inn").text).group(1)
-    svar = klient.post(
-        "/logg-inn",
-        data={"epost": TESTBRUKER["epost"], "passord": TESTBRUKER["passord"], "csrf": token},
-    )
+    svar = klient.post("/logg-inn", data={"epost": epost, "passord": passord, "csrf": token})
     assert svar.status_code == 303
+
+
+def logg_inn_som_testbruker(klient: TestClient) -> None:
+    logg_inn_som(klient, TESTBRUKER["epost"], TESTBRUKER["passord"])
 
 
 def test_forsiden_har_no_store(klient):

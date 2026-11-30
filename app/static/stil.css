@@ -255,6 +255,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Avstanden i sidekolonnen kommer fra gap */
+.sidekolonne > .melding {
+  margin: 0;
+}
+
 .modellfeil {
   margin-top: 24px;
 }
@@ -529,6 +534,40 @@ textarea.felt-inndata {
   text-align: right;
 }
 
+/* «Lim inn tekst» / «Last opp fil». Radioknappene er skjult, men beholder tastaturet. */
+.veksler {
+  display: inline-flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--rounded-full);
+  background: var(--papir);
+}
+
+.veksler[hidden] {
+  display: none;
+}
+
+.veksler label {
+  position: relative;
+  padding: 4px 16px;
+  border-radius: var(--rounded-full);
+  cursor: pointer;
+}
+
+.veksler label:has(:checked) {
+  background: var(--aksent);
+  color: var(--hvit);
+  font-weight: 600;
+}
+
+.veksler label:has(:focus-visible) {
+  outline: var(--fokusring);
+  outline-offset: 3px;
+}
+
 .valggruppe {
   min-width: 0;
   margin: 32px 0 0;
@@ -605,6 +644,22 @@ textarea.felt-inndata {
 
 .inndata-kort > :last-child {
   margin-bottom: 0;
+}
+
+/* «Stilling og arbeidsgiver» under annonsen, i samme kolonne */
+.to-kolonner > div > .inndata-kort + .inndata-kort {
+  margin-top: 16px;
+}
+
+/* Eksempelspørsmålet under kortene, med luft mellom valgene så fokusringen får plass */
+.to-kolonner + .melding {
+  margin-top: 16px;
+}
+
+.valgknapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* Ingen overflow: hidden. Det ville klippet innhold og fokusring. */
