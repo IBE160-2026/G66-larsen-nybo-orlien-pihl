@@ -1,0 +1,145 @@
+---
+title: 'Steg 1: CV og annonse, filinnlesing, tittel og arbeidsgiver (issue #31, story 2.2–2.5)'
+type: 'feature'
+created: '2026-11-30'
+status: 'in-progress'
+baseline_commit: '9b67a3338f5f116930d9105badd703d4e9cdf941'
+route: 'dispatch'
+review_loop_iteration: 0
+context:
+  - '{project-root}/_bmad-output/implementation-artifacts/epic-2-context.md'
+  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md'
+  - '{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/DESIGN.md'
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** Forsiden sier bare «Appen er under bygging». Brukeren kan ikke legge inn CV eller annonse, så ingen del av kjerneflyten kan prøves i appen.
+
+**Approach:** Bygg steg 1 på `/` etter story 2.2–2.5: CV limt inn eller lest fra TXT/PDF, innlimt annonse, kontroll med meldinger ved feltene, bekreftet stillingstittel og arbeidsgiver, og «Last inn eksempel (testpar 1)» i mock. Andre «Analyser kravene» kobles minimalt til mock-analysen og steg 2. Alt lagres bare i RAM-økten, og de nye rutene kaller `registrer_aktivitet`.
+
+## Boundaries & Constraints
+
+**Always:** PRD går foran EXPERIENCE.md og DESIGN.md, som går foran epics. Meldinger brukes ordrett. Bare eksisterende tokens, ingen nye farger, skrifter eller knappestiler. Alt valideres på serveren og virker uten JavaScript. Grenser: fil 2 000 000 byte, CV og annonse 10 000 tegn hver (linjeskift teller ett). Brukerens tekst kuttes aldri. Appen gjetter aldri tittel eller arbeidsgiver. CV-tekst, annonse og filinnhold havner aldri i logger, URL-er, nettleserlagring eller på disk etter forespørselen. Hver ny rute sjekker først økt, så CSRF (`csrf_token`/`csrf_gyldig`, kompatibelt med PR #63). Ingen modellkall ved GET, filinnlesing, eksempel eller første «Analyser kravene».
+
+**Vedtak (Helle 2026-11-30):**
+1. **Kobling til steg 2:** neste «Analyser kravene» med bekreftet grunnlag kjører mock-analysen, validerer med `valider_analyse` (mot testpar 1-CV-en ved eksempelmerknad, og med stillingsfelt etter AD-5) og viser `vis_steg_2` på `GET /gap-analyse`. `fokuser_overskrift` sendes bare ved selve stegbyttet, og demosvarene går gjennom brukstilfellene (AD-1). PR #59 må være merget først. Midlertidig avvik fra AD-4: steg 1 låses ikke, og til story 3.5 forkastes analysen når CV, annonse eller stilling faktisk endres. Uendret grunnlag gir ikke nytt kall.
+2. **Huskeliste:** et åpent punkt uten krav leses opp som «Gjenstår».
+3. **Nye tekster** (merkes «ny» i EXPERIENCE.md): «Vi fant ikke én tydelig stillingstittel i annonsen. Den trengs i overskriften og i teksten.» og «Vi fant ikke én tydelig arbeidsgiver i annonsen. Den trengs i overskriften og i teksten.»; etikettene «Stillingstittel» og «Arbeidsgiver»; «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.»; filvelgeren «Velg CV-fil (TXT eller PDF)»; knappen «Les inn filen»; «Velg en fil før du leser den inn.»; «Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten.» (ukjent filnavn).
+4. **Opplastet tekst over 10 000 tegn** avvises med «For lang tekst» i CV-kortet, og tidligere CV-tekst beholdes (FR-4). Innlimt tekst over grensen beholdes i feltet med feltfeil.
+5. **Eksempel over egen tekst:** har CV- eller annonsefeltet annen tekst enn eksemplet, spør siden først, også uten JavaScript: «Feltene har allerede tekst. Eksempelet erstatter den.» med «Behold teksten» og «Last inn eksempelet».
+
+**Never:** Rette funn 1–4 i PR #62 eller andre #35-punkter (utløpsparameter, `rydd`, bakgrunnsjobb, `repr`). Autolagring og `lagringsstatus` (story 1.8). Duplikatsperre og «Prøv igjen» (PR #64). Lagring av svar, «Lag tekst», steg 3, låst steg 1 og «Endre CV eller annonse»-dialogen. OCR og DOC/DOCX. Filopplasting av annonsen.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|---|---|---|---|
+| Fil leses | TXT (UTF-8, med/uten BOM) eller tekstbasert PDF, også med feil endelse | Teksten i redigerbart CV-felt; PDF gir påminnelsen | Innholdet avgjør |
+| Lang fil | Uttrekk over 10 000 tegn | «For lang tekst» i CV-kortet | Gammel CV-tekst beholdes |
+| Feil format | Binærfil som ikke er PDF | «Feil filformat» med filnavn i CV-kortet | Gammel CV-tekst beholdes |
+| Uleselig | Korrupt/kryptert PDF, tom fil, ikke-UTF-8 `.txt`, over parsergrensene | «Uleselig fil» | Ingen feildump |
+| Skannet | PDF uten tekst | «Skannet PDF» | Beholdes |
+| For stor | Fil over 2 000 000 byte; samlet forespørsel over mottaksgrensen | «For stor fil», eller teksten for ukjent filnavn (vedtak 3); norsk side, aldri rå JSON | Stoppes under mottak, også uten `Content-Length` |
+| Tomt/blankt | CV eller annonse | Feltfeil, fokus på første ugyldige felt, 422 | Innholdet beholdes |
+| For lang | Over 10 000 tegn (10 000 godtas) | «For lang tekst» ved feltet | Kuttes ikke |
+| Første kontroll | Gyldig CV og annonse | «Stilling og arbeidsgiver» under annonsen; funne verdier utfylt; fokus på første tomme felt, ellers tittel | Ingen analyse |
+| Annonse endret | Delen vist, annonsen endret | Feltene leses på nytt, delen vises igjen | Ingen analyse |
+| Blank stilling | Tom tittel/arbeidsgiver ved neste trykk | «Tom tittel / arbeidsgiver» ved feltet | Ingen analyse |
+| Tvetydig | De seks T-9-variantene og grunnannonsen | Funn som i `fasit.json`; `null` gir tomt felt | N/A |
+| Eksempel | Mock, tomme felt eller bare eksempeltekst | CV og annonse fra testpar 1, status «Eksempel lastet inn» | API-modus: ingen knapp, direkte POST avvises |
+| Eksempel over egen tekst | Annen tekst i et felt | Spørsmålet i vedtak 5; ingenting erstattes før «Last inn eksempelet» | Det innsendte beholdes |
+| Analyse | Bekreftet, uendret grunnlag | 303 til steg 2, `h1` får fokus én gang; testpar gir sitt resultat | N/A |
+| Egen tekst | Mock, ukjent grunnlag | «Egen tekst i mock» øverst i steg 2 | N/A |
+| Ugyldig analyse | Valideringen avviser | «Ugyldig analyse» over handlingslinjen, med fokus | Inndata beholdes, ingen delresultat |
+| Tilbake og uendret | Analyse finnes, samme grunnlag | Til steg 2 uten nytt kall; stegindikatoren lenker dit | N/A |
+| Tilbake og endret | CV, annonse eller stilling endret | Analysen forkastes; endret annonse gir ny stillingskontroll | N/A |
+| Direkte steg 2 | `GET /gap-analyse` uten analyse | 303 til `/` | N/A |
+| Ikke innlogget/utløpt | GET eller POST | 303 til innlogging, utløpsmelding som før | Ingenting lagres |
+| CSRF feil | POST | 403-siden | Ingenting lagres, ingen aktivitet |
+| Aktivitet | Gyldig POST etter 29 min / GET etter 29 min | POST forlenger økten; GET gjør ikke | N/A |
+
+</frozen-after-approval>
+
+## Code Map
+
+- `app/main.py` -- `create_app`; kobler på ruter og middleware
+- `app/sessions.py` -- `Arbeidsomrade` (har `cv`, `annonse`; mangler stillingsfelt), `finn_okt`, `Okter.registrer_aktivitet`, `er_utlopt`, `csrf_token`, `csrf_gyldig`, `sett_cookie`. Hold endringen liten: #63 og #64 endrer samme fil
+- `app/routes/auth.py` -- `avvis_csrf` gjenbrukes
+- `app/routes/pages.py`, `app/templates/index.html` -- dagens forside; erstattes av steg 1. Utløpsredirecten legges i en felles hjelper, så rettingen av #62 punkt 2 bare treffer ett sted
+- `app/routes/steg_2.py`, `templates/steg_2.html` -- skriptet for handlingslinjen flyttes herfra. PR #59 (godkjent, umerget) endrer begge og legger til `fokuser_overskrift`
+- `app/templates/base.html`, `makroer/` -- gjenbruk `tekstfelt`, `melding`, `sideoverskrift`, blokkene `sidekolonne` og `handlingslinje`
+- `app/static/stil.css` -- har `inndata-kort`, `to-kolonner`, `sideboks`, `huskeliste`, `merke-*`; mangler `veksler`
+- `app/models/mock.py` -- `TESTPAR`, `EKSEMPELMERKNAD`, `_velg_scenario` (Mirandas fil; små endringer)
+- `app/gap_analyse.py` -- `valider_analyse`, ferdig; endres ikke
+- `tests/test_maler.py` -- `les`/`Element` for strukturtester. `tests/test_okter.py` -- `Klokke`, innloggingshjelper. `tests/test_pages.py` -- forventer dagens forside
+- `tests/testgrunnlag/pdf/`, `scenarioer/t9-uten-krav/` -- testdata; endres ikke
+- Starlette 1.10.0 lukker spolede filer ved parserfeil og avbrutt mottak, FastAPI etter ruten. Ingen total grense for filer; tekstdeler over 1 MB gir 400 med engelsk JSON
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] Grenen -- merge `origin/main` med PR #59 før koblingen til steg 2; stopp og si fra hvis den ikke er merget
+- [x] `pyproject.toml`, `uv.lock`, `tests/test_mock_adapter.py` -- legg til pypdf, fjern `importorskip`
+- [x] `app/documents.py` -- grenser, TXT/PDF-uttrekk med parsergrenser, gjenkjenning av tittel og arbeidsgiver
+- [ ] `app/application.py` -- brukstilfellene: lagre grunnlag, lese fil, laste eksempel, kontrollere, analysere og forkaste utdatert analyse (AD-1)
+- [x] `app/models/mock.py` -- offentlig funksjon for testpar 1 som eksempel; `EKSEMPELMERKNAD` lik teksten i EXPERIENCE.md
+- [ ] `app/sessions.py` -- stillingsfelt, stegtilstand og analyse i `Arbeidsomrade`
+- [x] `app/routes/steg_1.py`, `pages.py`, `main.py` -- GET `/`, POST `/steg-1`, `registrer_aktivitet`, mottaksgrense, felles `no-store` utenom `/static`; slett `index.html`
+- [ ] `app/routes/steg_2.py` -- `GET /gap-analyse` med `no-store`; demosvarene kommer som argument, ikke fra mock-importen
+- [x] `app/templates/steg_1.html`, `static/stil.css` -- kort, veksler, sidekolonne, stillingsdel, handlingslinje
+- [ ] `app/static/handlingslinje.js`, `steg_2.html` -- felles skript som holder fokusert flerlinjefelt synlig
+- [ ] `tests/test_documents.py`, `tests/test_steg_1.py`, `tests/test_pages.py` -- hver rad i matrisen, og testene under
+- [x] `README.md`, `EXPERIENCE.md`, `epics.md`, `deferred-work.md` -- scenarioer for alle fire testpar, mappetabell, nye tekster og «Gjenstår», én merketekst i story 2.1, avviket fra AD-4 og at huskelistevalget er løst
+
+**Acceptance Criteria:**
+- Gitt de fire test-PDF-ene lest av appen sammen med testparets annonse, når mock velger scenario, så treffer hver sitt testpar uten eksempelmerknad.
+- Gitt en vellykket, feilet eller avbrutt opplasting over 1 MB, når forespørselen er ferdig, så er alle midlertidige filer lukket og slettet.
+- Gitt en CV-markør som limes inn, lastes opp og feiler i parseren, når loggene leses, så finnes den ikke.
+- Gitt brukerne A og B, når A sender GET og POST, også med ekstra felt som peker på B, så leses og endres bare As arbeidsområde.
+- Gitt steg 1, når det vises uten feil, så har bare riktige elementer `autofocus`, og siden har én `h1`, egen `<title>` og aktivt steg 1.
+- Gitt vinduer på 1024 og 1440 px i nettleser, når man tabber gjennom siden, så dekker handlingslinjen aldri fokusert felt, og siden ruller ikke sideveis.
+
+## Implementation Notes
+
+**Koblingen venter på PR #59 (2026-11-30).** PR-en var godkjent, men umerget og i konflikt. Alt som ikke trenger den, er bygget. Dette gjenstår: brukstilfellene for å analysere og forkaste, analysen i `Arbeidsomrade`, `GET /gap-analyse`, matriseradene «Analyse» til og med «Direkte steg 2» med tester, og flytting av skriptet ut av `steg_2.html`. Fram til da lagrer et gyldig andre «Analyser kravene» bare inndataene. Ingen ny tekst er lagt inn for den mellomtilstanden. PR-en for #31 bør ikke merges før koblingen er på plass.
+
+**Valg underveis:**
+- Skjemaet leses i ruten med `max_part_size` lik mottaksgrensen, så lang innlimt tekst gir feltfeil og ikke Starlettes engelske JSON.
+- Når mottaksgrensen passeres, er CSRF-tokenet ikke lest. Svaret (413) lagrer ingenting og teller ikke som aktivitet.
+- `no-store` settes av en mellomvare på alt utenom `/static`.
+- Steg 1 har ingen tegntellere. Skissen har ingen, og en teller uten skript ville vist gammelt tall.
+
+**Funn underveis:**
+- Testen for pypdfs dekomprimeringsgrense feilet først, fordi testsiden manglet skrift, så pypdf aldri pakket ut innholdet. Feilen lå i testen, ikke i appen.
+- Den første testen av loggene besto også uten loggsperren, så den viste ingenting. Den fikk en PDF der pypdf siterer innhold fra fila i en advarsel, og feiler nå uten sperren.
+- Nettleserkontrollen viste at knappene i eksempelspørsmålet sto inntil hverandre, så fokusringen overlappet. Rettet i `stil.css`. Testene fanget det ikke.
+
+**Kontroll i nettleser:** Edge uten vindu, styrt av et engangsskript med Playwright (ikke lagt i repoet), ved 1024×700, 1024×560, 1440×900 og uten JavaScript: Tab og Shift+Tab, fokus ved feil, stillingsdel og eksempelspørsmål, Enter, veksler, opplasting, for store filer (også 30 MB mot uvicorn) og ingen sidelengs rulling. Skjermleser og andre nettlesere er ikke testet.
+
+## Spec Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+- **Ett skjema** (`multipart/form-data`) med knappenavnet `handling`, så all tekst følger med ved hver handling. Enter i tittel- og arbeidsgiverfeltet skal utløse analyseknappen, ikke filknappen. Vellykkede handlinger gir 303 (oppdatering sender ikke på nytt); valideringsfeil gir 422 og lagrer teksten.
+- **Aktivitet:** hver CSRF-gyldig POST fra en aktiv økt teller, også med feltfeil. GET teller aldri. En GET-lenke i stegindikatoren kan ikke skilles fra oppdatering og teller derfor ikke.
+- **Veksleren** gjelder bare CV (FR-7) og vises bare med JavaScript; uten vises tekstfelt og filvelger samtidig. Lest fil erstatter CV-teksten.
+- **Stillingsfelt:** merkede linjer (`Stillingstittel:`, `Arbeidsgiver:`), ellers første linje delt ved siste « – ». Siste ledd godtas bare hvis navnet går igjen i annonsen eller inneholder et virksomhetsord (AS, ASA, SA, kommune, kontor, barnehage, skole, hotell). Tittel med « / » er tvetydig. Ellers tomt.
+- **PDF-grenser:** høyst 20 sider, tidsbudsjett sjekket mellom sidene, og pypdfs egne dekomprimeringsgrenser. Én tung side kan ikke avbrytes; det dokumenteres.
+- **For store filer:** nettleseren sjekker størrelsen først, så meldingen får filnavnet og fokus. Serveren har samme grense, og mottaksgrensen er omtrent 2,5 MB.
+- **Merketekst:** story 2.1 og 2.5 er uenige; EXPERIENCE.md går foran.
+- **Felles avhengighet** for innlogging og CSRF er ikke valgt av gruppa, så rutene kaller begge sjekkene.
+- **Grenen** bygger på #62, der funn 1–4 ikke er rettet. PR-en for #31 merges etter #62.
+
+## Verification
+
+**Commands:**
+- `uv run pytest` -- expected: alle består, ingen hoppet over på grunn av pypdf
+- `uv run ruff check .` og `uv run ruff format --check .` -- expected: ingen funn
+
+**Manual checks:**
+- Nettleser ved 1024 og 1440 px: tastatur, fokus ved feil og stillingsdel, veksler, huskeliste, opplasting med og uten JavaScript.
