@@ -1,10 +1,11 @@
-"""Gjenbrukbar steg 2-visning for den kommende søknadsflyten."""
+"""Steg 2: gap-analysen (story 2.6–2.8)."""
 
 from collections.abc import Mapping
 
-from fastapi import Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from app import application
 from app.gap_analyse import (
     SVAR_FOR_LANGT,
     SVARGRENSE,
@@ -13,13 +14,18 @@ from app.gap_analyse import (
     UgyldigSvar,
     normaliser_svarlinjer,
 )
-from app.models.mock import demosvar_for_krav
+from app.routes.pages import til_innlogging
+from app.sessions import CSRF_COOKIE, Okt, csrf_token, finn_okt, sett_cookie
+
+router = APIRouter()
 
 
 def vis_steg_2(
     request: Request,
     analyse: GapAnalyse,
     *,
+    okt: Okt | None = None,
+    demosvar: Mapping[str, tuple[str, ...]] | None = None,
     svar: Mapping[str, str] | None = None,
     endre_url: str | None = None,
     lag_tekst_url: str | None = None,
@@ -35,13 +41,16 @@ def vis_steg_2(
     har_feltfeil = any(
         len(normaliserte_svar.get(krav.id, "")) > SVARGRENSE for krav in analyse.mangler
     )
-    return request.app.state.templates.TemplateResponse(
+    token = csrf_token(request)
+    respons = request.app.state.templates.TemplateResponse(
         request,
         "steg_2.html",
         {
             "analyse": analyse,
+            "epost": okt.konto.epost if okt else None,
+            "csrf_token": token,
             "svar": normaliserte_svar,
-            "demosvar": {krav.id: demosvar_for_krav(krav.id) for krav in analyse.mangler},
+            "demosvar": demosvar or {},
             "fokuser_overskrift": fokuser_overskrift and svarfeil is None and not har_feltfeil,
             "svargrense": SVARGRENSE,
             "svargrense_visning": SVARGRENSE_VISNING,
@@ -55,4 +64,29 @@ def vis_steg_2(
         },
         status_code=422 if svarfeil else 200,
         headers={"Cache-Control": "no-store"},
+    )
+    sett_cookie(respons, request, CSRF_COOKIE, token)
+    return respons
+
+
+@router.get("/gap-analyse", response_class=HTMLResponse)
+def gap_analyse_side(request: Request) -> Response:
+    """Analysen som ligger i økten. Ingen modellkall, og visningen teller ikke som aktivitet."""
+    okt = finn_okt(request)
+    if okt is None:
+        return til_innlogging(request)
+    analysert = okt.arbeid.analysert
+    if analysert is None:
+        return RedirectResponse("/", status_code=303)
+    # Overskriften får fokus bare i visningen rett etter stegbyttet, ikke ved sideoppdatering
+    stegbytte = okt.arbeid.fokus == application.STEGBYTTE
+    okt.arbeid.fokus = ""
+    return vis_steg_2(
+        request,
+        analysert.analyse,
+        okt=okt,
+        demosvar=application.demosvar(analysert.analyse),
+        endre_url="/",
+        eksempelmerknad=analysert.scenario.merknad if analysert.scenario else None,
+        fokuser_overskrift=stegbytte,
     )

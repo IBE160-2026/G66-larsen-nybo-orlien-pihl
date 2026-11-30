@@ -4,6 +4,7 @@
 {% from "makroer/melding.html" import melding %}
 
 {% set aktivt_steg = 1 %}
+{% set steg_lenker = {2: steg_2_url} if steg_2_url else {} %}
 
 {% block title %}CV og annonse – Supersøker{% endblock %}
 
@@ -109,6 +110,12 @@
 <h2 class="overtittel">Godt å vite</h2>
 <p>CV-en og annonsen brukes bare i denne økten og slettes når du logger ut.</p>
 {% endcall %}
+{% endblock %}
+
+{% block modellfeil %}
+{% if modellfeil %}
+{% call melding("feil", autofokus=true) %}{{ modellfeil }}{% endcall %}
+{% endif %}
 {% endblock %}
 
 {% block handlingslinje %}

@@ -45,6 +45,7 @@ def _vis(
     status: int = 200,
     feil: dict[str, str] | None = None,
     filfeil: documents.Filfeil | None = None,
+    modellfeil: str = "",
     fokus: str = "",
 ) -> HTMLResponse:
     arbeid = okt.arbeid
@@ -66,6 +67,8 @@ def _vis(
             "eksempelstatus": arbeid.eksempelstatus,
             "feil": feil or {},
             "filfeil": filfeil,
+            "modellfeil": modellfeil,
+            "steg_2_url": "/gap-analyse" if arbeid.analysert else None,
             # Ved feltfeil får det første ugyldige feltet fokus
             "fokus": next(iter(feil)) if feil else fokus,
             "filgrense": documents.FILGRENSE,
@@ -138,8 +141,14 @@ async def _utfor(request: Request, skjema: FormData) -> Response:
 
     match handling:
         case "analyser":
-            if feil := application.kontroller(okt.arbeid):
+            try:
+                feil = application.analyser_kravene(okt.arbeid, request.app.state.modell)
+            except application.Modellfeil as avvist:
+                return _vis(request, okt, status=502, modellfeil=str(avvist))
+            if feil:
                 return _vis(request, okt, status=422, feil=feil)
+            if okt.arbeid.analysert:
+                return RedirectResponse("/gap-analyse", status_code=303)
         case "les-fil":
             return await _les_fil(request, okt, skjema.get("fil"))
         case "eksempel" | "bruk-eksempel":

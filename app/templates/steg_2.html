@@ -7,6 +7,8 @@
 
 {% block title %}Gap-analyse – Supersøker{% endblock %}
 
+{% block bruker %}{% if epost %}{% include "logg_ut.html" %}{% endif %}{% endblock %}
+
 {% block content %}
 {{ sideoverskrift("Se hva du kan", "bygge på.",
      overtittel="Steg 2 av 3 · " ~ analyse.tittel ~ " · " ~ analyse.arbeidsgiver,
@@ -155,39 +157,13 @@
 {% endblock %}
 
 {% block skript %}
+<script src="/static/handlingslinje.js"></script>
 <script>
   function oppdaterTekst(element, tekst) {
     if (element.textContent !== tekst) element.textContent = tekst;
   }
 
-  const handlingslinje = document.querySelector(".handlingslinje");
-  const svarfelt = document.querySelectorAll("#gap-svar textarea[data-svargrense]");
-
-  function holdSvarfeltSynlig(felt) {
-    requestAnimationFrame(() => {
-      if (document.activeElement !== felt) return;
-      const linjekant = handlingslinje.getBoundingClientRect();
-      // Et manuelt forstørret felt må også få plass over handlingslinjen.
-      felt.style.maxHeight = Math.max(96, window.innerHeight - linjekant.height - 16) + "px";
-      const feltkant = felt.getBoundingClientRect();
-      const nedreGrense = Math.min(window.innerHeight, linjekant.top);
-      const overlapp = Math.ceil(feltkant.bottom + 8 - nedreGrense);
-      const rulling = Math.min(overlapp, Math.floor(feltkant.top - 8));
-      if (rulling > 0) window.scrollBy(0, rulling);
-    });
-  }
-
-  function sjekkFokusertSvarfelt() {
-    if (document.activeElement.matches("#gap-svar textarea[data-svargrense]")) {
-      holdSvarfeltSynlig(document.activeElement);
-    }
-  }
-
-  const storrelsesvakt = new ResizeObserver(sjekkFokusertSvarfelt);
-  storrelsesvakt.observe(handlingslinje);
-  window.addEventListener("resize", sjekkFokusertSvarfelt);
-
-  for (const felt of svarfelt) {
+  for (const felt of document.querySelectorAll("#gap-svar textarea[data-svargrense]")) {
     const grense = Number(felt.dataset.svargrense);
     const grenseVisning = {{ svargrense_visning|tojson }};
     const varselgrense = {{ varselgrense|tojson }};
@@ -201,8 +177,6 @@
     let harSvar = !statuser[0].hidden;
     if (feil.textContent) felt.setCustomValidity(feil.textContent);
 
-    storrelsesvakt.observe(felt);
-    felt.addEventListener("focus", () => holdSvarfeltSynlig(felt));
     felt.addEventListener("input", () => {
       const lengde = Array.from(felt.value).length;
       const forLangt = lengde > grense;
@@ -220,7 +194,6 @@
         for (const status of statuser) status.hidden = !harSvar;
         statusmelding.textContent = harSvar ? "Svar lagt til" : "";
       }
-      holdSvarfeltSynlig(felt);
     });
   }
 </script>

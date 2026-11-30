@@ -107,11 +107,12 @@ def _les_fasit(scenario: Mockscenario) -> _Fasit:
     return json.loads((TESTPAR / scenario.scenario_id / "fasit.json").read_text(encoding="utf-8"))
 
 
-def eksempel() -> tuple[str, str]:
-    """CV og annonse fra testpar 1, til «Last inn eksempel» (FR-27)."""
+def eksempel() -> Modellgrunnlag:
+    """Testpar 1: eksempelet brukeren kan laste inn (FR-27), og grunnlaget for egen tekst."""
     mappe = TESTPAR / _EKSEMPELSCENARIO
     cv, annonse = ((mappe / fil).read_text(encoding="utf-8") for fil in ("cv.txt", "annonse.txt"))
-    return cv, annonse
+    stilling = _les_fasit(Mockscenario(_EKSEMPELSCENARIO, FIXTUREVERSJON))["stilling"]
+    return Modellgrunnlag(cv, annonse, stilling["tittel"], stilling["arbeidsgiver"])
 
 
 def _normaliser_svar(svar: str) -> str:

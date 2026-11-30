@@ -10,11 +10,22 @@ from typing import Literal
 from fastapi import Request, Response
 
 from app.accounts import Konto
+from app.gap_analyse import GapAnalyse
+from app.models.contracts import Mockscenario, Modellgrunnlag
 
 OKT_COOKIE = "okt"
 CSRF_COOKIE = "csrf"
 UTLOPSTID = 30 * 60  # sekunder uten aktivitet (FR-23)
 _HUSKER_UTLOPTE = 1000  # bare økt-ID-ene, aldri data
+
+
+@dataclass(frozen=True)
+class Analysert:
+    """En godkjent gap-analyse og grunnlaget den ble laget av."""
+
+    grunnlag: Modellgrunnlag
+    scenario: Mockscenario | None  # eksempelgrunnlaget i mock, med merknaden (AD-5)
+    analyse: GapAnalyse
 
 
 @dataclass
@@ -28,7 +39,8 @@ class Arbeidsomrade:
     stilling_fra: str | None = None  # annonsen stillingsfeltene ble lest fra; None: ikke vist
     pdf_navn: str = ""  # PDF-påminnelsen vises til neste handling
     eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
-    fokus: str = ""  # feltet som får fokus ved neste visning, én gang
+    fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
+    analysert: Analysert | None = None
     svar: dict[str, str] = field(default_factory=dict)
     tekst: str = ""
 

@@ -1,10 +1,11 @@
-"""Tester av steg 1 gjennom HTTP (story 2.2–2.5, issue #31).
+"""Tester av steg 1 og koblingen til steg 2 gjennom HTTP (story 2.2–2.6, issue #31).
 
 Fokus og handlingslinje i nettleseren dekkes ikke her. Testene ser bare på HTML-en
 serveren sender.
 """
 
 import asyncio
+import json
 import logging
 import tempfile
 from collections.abc import Iterable
@@ -16,11 +17,12 @@ import starlette.formparsers
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from app import documents
+from app import application, documents
 from app.config import Settings
+from app.gap_analyse import ANALYSEFEIL
 from app.main import create_app
-from app.models.contracts import Mockscenario, Modellgrunnlag
-from app.models.mock import MockAdapter
+from app.models.contracts import Mockscenario, Modellresultat
+from app.models.mock import EKSEMPELMERKNAD, MockAdapter
 from app.sessions import UTLOPSTID
 from tests.test_documents import (
     PDF_MAPPE,
@@ -331,12 +333,8 @@ def test_testparenes_pdf_gjennom_appen_treffer_hvert_sitt_scenario(klient, scena
     annonse = (TESTPAR / scenario_id / "annonse.txt").read_text(encoding="utf-8")
     pdf = (PDF_MAPPE / f"{scenario_id}.pdf").read_bytes()
     assert send(klient, "les-fil", fil=("cv.pdf", pdf), annonse=annonse).status_code == 303
-    assert analyser(klient, cv=arbeid(klient).cv, annonse=annonse).status_code == 303
-    data = arbeid(klient)
-    resultat = MockAdapter().analyser(
-        Modellgrunnlag(data.cv, data.annonse, data.tittel, data.arbeidsgiver)
-    )
-    assert resultat.scenario == Mockscenario(scenario_id, fixtureversjon=1)
+    til_steg_2(klient, cv=arbeid(klient).cv, annonse=annonse)
+    assert_viser_testpar(klient, scenario_id)
 
 
 # ---------- Mottaksgrensen og midlertidige filer ----------
@@ -441,7 +439,10 @@ def test_midlertidige_filer_slettes_nar_foresporselen_avvises(klient, midlertidi
 def test_cv_tekst_havner_aldri_i_loggene(klient, caplog, capfd):
     markor = "HEMMELIGCVMARKOR"
     caplog.set_level(logging.DEBUG)
-    assert analyser(klient, cv=f"Ida {markor}").status_code == 303
+    til_steg_2(klient, cv=f"Ida {markor}")
+    assert klient.get("/gap-analyse").status_code == 200
+    klient.app.state.modell = Fastmodell(ugyldig_analyse(f"Sitat {markor}"))
+    assert analyser(klient, cv=f"Kari {markor}", **stilling(klient)).status_code == 502
     assert send(klient, "les-fil", fil=(f"{markor}.txt", markor.encode())).status_code == 303
     korrupte = [
         # Her siterer pypdf teksten fra fila i en advarsel: «Expecting a NameObject for key …»
@@ -616,7 +617,7 @@ def test_feil_i_alle_felt_vises_samtidig_nar_delen_er_vist(klient):
 def test_bekreftede_og_rettede_stillingsfelt_beholdes(klient):
     analyser(klient)
     svar = analyser(klient, tittel=" Kontorvikar ", arbeidsgiver="Fabelvik Øvingskontor")
-    assert svar.status_code == 303
+    assert (svar.status_code, svar.headers["location"]) == (303, "/gap-analyse")
     side = vis(klient)
     assert feltverdi(side, "tittel") == "Kontorvikar"
     assert feltverdi(side, "arbeidsgiver") == "Fabelvik Øvingskontor"
@@ -821,7 +822,7 @@ def test_en_bruker_leser_og_endrer_bare_sitt_eget_arbeidsomrade(klient):
     klient.app.state.kontoer.opprett("b@eksempel.no", "passord-for-b")
     b = TestClient(klient.app, follow_redirects=False)
     logg_inn_som(b, "b@eksempel.no", "passord-for-b")
-    assert send(b, "analyser", cv="B-HEMMELIG", annonse="B-annonse").status_code == 303
+    til_steg_2(b, cv="B-HEMMELIG", annonse="Vert – Bsen AS")
     for_a = replace(arbeid(b))
     pek_pa_b = {
         "okt": b.cookies["okt"],
@@ -830,8 +831,308 @@ def test_en_bruker_leser_og_endrer_bare_sitt_eget_arbeidsomrade(klient):
         "konto_id": str(okt(b).konto.id),
     }
     assert "B-HEMMELIG" not in klient.get("/", params=pek_pa_b).text
+    uten_analyse = klient.get("/gap-analyse", params=pek_pa_b)
+    assert (uten_analyse.status_code, uten_analyse.headers["location"]) == (303, "/")
     svar = send(klient, "analyser", cv="A-tekst", annonse="A-annonse", **pek_pa_b)
     assert svar.status_code == 303
     assert "B-HEMMELIG" not in klient.get("/", params=pek_pa_b).text
     assert arbeid(b) == for_a
     assert arbeid(klient).cv == "A-tekst"
+    egne = {"cv": "A-tekst", "annonse": "A-annonse", "tittel": "A-tittel", "arbeidsgiver": "A-ASA"}
+    assert send(klient, "analyser", **egne, **pek_pa_b).headers["location"] == "/gap-analyse"
+    side_a = klient.get("/gap-analyse", params=pek_pa_b).text
+    assert "A-tittel" not in side_a  # egen tekst gir eksempelets stilling
+    assert "b@eksempel.no" not in side_a and "Bsen" not in side_a
+    assert arbeid(b) == for_a
+
+
+# ---------- Koblingen til steg 2 ----------
+
+
+def stilling(klient: TestClient) -> dict[str, str]:
+    """Stillingsfeltene slik skjemaet viser dem etter første kontroll."""
+    return {"tittel": arbeid(klient).tittel, "arbeidsgiver": arbeid(klient).arbeidsgiver}
+
+
+def til_steg_2(klient: TestClient, cv: str = CV, annonse: str = ANNONSE, **felter) -> None:
+    """Begge trykkene på «Analyser kravene». Tomme stillingsfelt fylles ut."""
+    forste = analyser(klient, cv=cv, annonse=annonse)
+    assert (forste.status_code, forste.headers["location"]) == (303, "/")
+    funnet = {navn: verdi or f"Utfylt {navn}" for navn, verdi in stilling(klient).items()}
+    andre = analyser(klient, cv=cv, annonse=annonse, **{**funnet, **felter})
+    assert (andre.status_code, andre.headers["location"]) == (303, "/gap-analyse")
+
+
+def steg_2(klient: TestClient) -> Element:
+    svar = klient.get("/gap-analyse")
+    assert svar.status_code == 200
+    assert svar.headers["cache-control"] == "no-store"
+    return les(svar.text)
+
+
+def assert_ingen_analyse(klient: TestClient) -> None:
+    svar = klient.get("/gap-analyse")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    assert not vis(klient).en("nav").finn("a")
+
+
+def assert_viser_testpar(klient: TestClient, scenario_id: str) -> None:
+    fasit = json.loads((TESTPAR / scenario_id / "fasit.json").read_text(encoding="utf-8"))
+    side = steg_2(klient)
+    for klasse, status in (("kravtittel", "mangler"), ("flistittel", "dekket")):
+        vist = [h.tekst for h in side.finn("h3", klasse)]
+        assert vist == [k["krav"] for k in fasit["krav"] if k["status"] == status]
+    forventet = f"{fasit['stilling']['tittel']} · {fasit['stilling']['arbeidsgiver']}"
+    assert forventet in side.en("h1").tekst
+    assert EKSEMPELMERKNAD not in side.tekst
+    assert arbeid(klient).analysert.scenario == Mockscenario(scenario_id, fixtureversjon=1)
+
+
+class Fastmodell:
+    """Husker kallene. Uten et fast resultat svarer den som mock."""
+
+    def __init__(self, resultat: Modellresultat | None = None) -> None:
+        self.resultat = resultat
+        self.kall = []
+
+    def analyser(self, grunnlag):
+        self.kall.append(grunnlag)
+        return self.resultat or MockAdapter().analyser(grunnlag)
+
+
+def ugyldig_analyse(sitat: str, scenario: Mockscenario | None = None) -> Modellresultat:
+    """To krav, der det andre har sitatet som er oppgitt."""
+    krav = [
+        {"id": "a", "krav": "Førstekravet", "status": "mangler", "kilde": None},
+        {"id": "b", "krav": "Andrekravet", "status": "dekket", "kilde": sitat},
+    ]
+    return Modellresultat({"kompetansekrav": krav, "ansettelsesvilkar": []}, scenario)
+
+
+@pytest.fixture
+def modell(klient) -> Fastmodell:
+    klient.app.state.modell = Fastmodell()
+    return klient.app.state.modell
+
+
+def test_forste_kontroll_analyserer_ikke(klient, modell):
+    assert analyser(klient).headers["location"] == "/"
+    assert modell.kall == []
+    assert_ingen_analyse(klient)
+
+
+def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, modell):
+    til_steg_2(klient)
+    side = steg_2(klient)
+    assert side.en("title").tekst == "Gap-analyse – Supersøker"
+    assert [e.tag for e in side.alle() if "autofocus" in e.attributter] == ["h1"]
+    assert fokusert(steg_2(klient)) == []  # sideoppdatering
+    assert len(modell.kall) == 1
+    assert (modell.kall[0].cv, modell.kall[0].annonse) == (CV, ANNONSE)
+    # Steg 2 har utlogging og vei tilbake. «Lag tekst» er ikke bygget ennå.
+    assert TESTBRUKER["epost"] in side.en("header").tekst
+    assert side.en("nav").en("a").attributter["href"] == "/"
+    linje = side.en("div", "handlingslinje")
+    assert linje.en("a").attributter["href"] == "/"
+    assert "disabled" in linje.en("button").attributter
+    assert "«Jeg har førerkort klasse B»" in side.med_id("svar-1-demo").tekst
+    assert_viser_testpar(klient, "01-mangler-sertifikat")
+
+
+def test_utlogging_fra_steg_2_virker_og_sletter_analysen(klient):
+    til_steg_2(klient)
+    klient.cookies.delete("csrf")  # siden må selv sette tokenet skjemaet sender
+    skjema = steg_2(klient).en("header").en("form")
+    token = skjema.en("input").attributter["value"]
+    gammel = okt(klient)
+    assert klient.post("/logg-ut", data={"csrf": token}).status_code == 303
+    assert gammel.arbeid.analysert is None
+    assert klient.get("/gap-analyse").headers["location"] == "/logg-inn"
+
+
+@pytest.mark.parametrize("scenario_id", SCENARIOER)
+def test_innlimte_testpar_gir_hvert_sitt_resultat(klient, scenario_id):
+    cv, annonse = (
+        (TESTPAR / scenario_id / fil).read_text(encoding="utf-8").replace("\n", "\r\n")
+        for fil in ("cv.txt", "annonse.txt")
+    )
+    til_steg_2(klient, cv=cv, annonse=annonse)
+    assert_viser_testpar(klient, scenario_id)
+
+
+def test_eksempelet_gir_testpar_1_uten_merknad(klient):
+    send(klient, "eksempel")
+    til_steg_2(klient)
+    assert_viser_testpar(klient, "01-mangler-sertifikat")
+
+
+def test_rettet_stilling_star_i_overskriften(klient):
+    til_steg_2(klient, tittel="Kontorvikar", arbeidsgiver="Fabelvik Øvingskontor")
+    assert "Kontorvikar · Fabelvik Øvingskontor" in steg_2(klient).en("h1").tekst
+
+
+def test_egen_tekst_gir_merket_eksempel_med_eksempelets_stilling(klient, modell):
+    til_steg_2(klient, cv="Min helt egne CV", annonse="Vert – Fabel AS")
+    side = steg_2(klient)
+    hoved = side.en("main")
+    merknad = hoved.en("div", "melding-info")
+    assert merknad.en(klasse="melding-tekst").tekst == EKSEMPELMERKNAD
+    assert hoved.barn.index(merknad) < hoved.barn.index(hoved.en("p", "opptelling"))
+    overskrift = side.en("h1").tekst
+    assert "Sommervikar i hjemmetjenesten · Testvik kommune" in overskrift
+    assert "Fabel AS" not in overskrift
+    # Sitatene er kontrollert mot eksempel-CV-en. Modellen fikk brukerens bekreftede grunnlag.
+    assert all(k.kilde in CV for k in arbeid(klient).analysert.analyse.dokumentert)
+    assert (modell.kall[0].cv, modell.kall[0].arbeidsgiver) == ("Min helt egne CV", "Fabel AS")
+
+
+@pytest.mark.parametrize(
+    "resultat",
+    [
+        pytest.param(ugyldig_analyse("Dette står ikke i CV-en"), id="oppdiktet-sitat"),
+        pytest.param(
+            # Merket som eksempel: da gjelder eksempel-CV-en, ikke brukerens
+            ugyldig_analyse("Min egen CV", Mockscenario("01-mangler-sertifikat", 1, "Merknad")),
+            id="eksempel-med-sitat-fra-brukerens-cv",
+        ),
+        pytest.param(Modellresultat({"kompetansekrav": "rot"}), id="feil-struktur"),
+    ],
+)
+def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, resultat):
+    klient.app.state.modell = modell = Fastmodell(resultat)
+    analyser(klient, cv="Min egen CV", annonse="Vert – Fabel AS")
+    felter = {"cv": "Min egen CV", "annonse": "Vert – Fabel AS", **stilling(klient)}
+    for forsok in (1, 2):  # et mislykket kall kan prøves på nytt
+        svar = analyser(klient, **felter)
+        assert svar.status_code == 502
+        side = les(svar.text)
+        boks = side.en("div", "modellfeil").en("div", "melding-feil")
+        assert boks.en(klasse="melding-tekst").tekst == ANALYSEFEIL
+        assert boks.attributter["role"] == "alert"
+        assert fokusert(side) == [boks.tekst]
+        assert {navn: feltverdi(side, navn) for navn in felter} == felter
+        assert "Førstekravet" not in svar.text and "Andrekravet" not in svar.text
+        assert "Prøv igjen" not in knapper(side)
+        assert len(modell.kall) == forsok
+    assert_ingen_analyse(klient)
+
+
+def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatch):
+    monkeypatch.setattr(MockAdapter, "analyser", lambda *a: pytest.fail("Brukte mock"))
+    app = create_app(Settings(mode="api", openai_api_key="test", _env_file=None), klokke)
+    app.state.kontoer.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
+    klient = TestClient(app, follow_redirects=False)
+    logg_inn_som_testbruker(klient)
+    analyser(klient)
+    svar = analyser(klient, **stilling(klient))
+    assert svar.status_code == 502
+    boks = les(svar.text).en("div", "modellfeil")
+    assert boks.en(klasse="melding-tekst").tekst == application.MODELL_IKKE_SATT_OPP
+    assert application.MODELL_IKKE_SATT_OPP == (
+        "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen "
+        "eller konfigurasjonen. Inndataene dine er beholdt."
+    )
+    assert arbeid(klient).cv == CV
+    assert_ingen_analyse(klient)
+
+
+def test_tilbake_og_uendret_gar_til_steg_2_uten_nytt_kall(klient, modell):
+    til_steg_2(klient)
+    steg_2(klient)
+    side = vis(klient)
+    assert side.en("nav").en("a").attributter["href"] == "/gap-analyse"
+    assert fokusert(steg_2(klient)) == []  # lenken i stegindikatoren
+    # Nettleseren sender linjeskift som CRLF, og stillingsfeltene kan få mellomrom rundt
+    svar = analyser(
+        klient,
+        cv=CV.replace("\n", "\r\n"),
+        annonse=ANNONSE.replace("\n", "\r\n"),
+        **{navn: f" {verdi} " for navn, verdi in stilling(klient).items()},
+    )
+    assert (svar.status_code, svar.headers["location"]) == (303, "/gap-analyse")
+    assert [e.tag for e in steg_2(klient).alle() if "autofocus" in e.attributter] == ["h1"]
+    assert len(modell.kall) == 1
+
+
+@pytest.mark.parametrize(
+    ("handling", "fil"),
+    [
+        pytest.param("behold", None, id="behold"),
+        pytest.param("eksempel", None, id="eksempel-lik-grunnlaget"),
+        pytest.param("bruk-eksempel", None, id="bruk-eksempel-lik-grunnlaget"),
+        pytest.param("les-fil", ("cv.txt", CV.encode()), id="samme-cv-fra-fil"),
+        pytest.param("les-fil", ("cv.docx", b"PK\x00"), id="avvist-fil"),
+        pytest.param("les-fil", None, id="ingen-fil"),
+    ],
+)
+def test_handlinger_som_ikke_endrer_grunnlaget_beholder_analysen(klient, modell, handling, fil):
+    til_steg_2(klient)
+    analysen = arbeid(klient).analysert
+    send(klient, handling, fil=fil, cv=CV, annonse=ANNONSE, **stilling(klient))
+    assert arbeid(klient).analysert is analysen
+    assert len(modell.kall) == 1
+
+
+@pytest.mark.parametrize("felt", ["cv", "annonse", "tittel", "arbeidsgiver"])
+def test_endret_grunnlag_forkaster_analysen(klient, modell, felt):
+    til_steg_2(klient)
+    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    felter[felt] += " endret"
+    assert send(klient, "behold", **felter).status_code == 303
+    assert arbeid(klient).analysert is None
+    assert_ingen_analyse(klient)
+    assert len(modell.kall) == 1
+
+    svar = send(klient, "analyser", **felter)
+    if felt == "annonse":  # endret annonse gir ny stillingskontroll først
+        assert svar.headers["location"] == "/"
+        assert fokusert(vis(klient)) == ["tittel"]
+        assert len(modell.kall) == 1
+        svar = analyser(klient, cv=CV, annonse=felter["annonse"], **stilling(klient))
+    assert svar.headers["location"] == "/gap-analyse"
+    assert len(modell.kall) == 2
+    assert getattr(modell.kall[1], felt) == getattr(arbeid(klient), felt)
+
+
+@pytest.mark.parametrize(
+    ("handling", "fil", "felter"),
+    [
+        pytest.param("les-fil", ("ny.txt", b"En annen CV"), {}, id="ny-cv-fra-fil"),
+        pytest.param("bruk-eksempel", None, {}, id="eksempelet-erstatter"),
+        pytest.param("analyser", None, {"cv": ""}, id="med-feltfeil"),
+    ],
+)
+def test_andre_endringer_forkaster_ogsa_analysen(klient, handling, fil, felter):
+    til_steg_2(klient, cv="Min egen CV")
+    sendt = {"cv": "Min egen CV", "annonse": ANNONSE, **stilling(klient), **felter}
+    send(klient, handling, fil=fil, **sendt)
+    assert arbeid(klient).analysert is None
+    assert_ingen_analyse(klient)
+
+
+def test_direkte_steg_2_uten_analyse_gar_til_steg_1(klient):
+    assert_ingen_analyse(klient)
+
+
+@pytest.mark.parametrize(("utlopt", "mal"), [(False, "/logg-inn"), (True, "/logg-inn?utlopt=1")])
+def test_steg_2_krever_aktiv_okt(klient, klokke, utlopt, mal):
+    til_steg_2(klient)
+    if utlopt:
+        klokke.gaa(UTLOPSTID)
+    else:
+        klient.cookies.clear()
+    svar = klient.get("/gap-analyse")
+    assert (svar.status_code, svar.headers["location"]) == (303, mal)
+    assert "Sommervikar" not in svar.text
+
+
+def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
+    klient, klokke, modell
+):
+    til_steg_2(klient)
+    klokke.gaa(29 * MINUTT)
+    steg_2(klient)
+    steg_2(klient)
+    assert len(modell.kall) == 1
+    klokke.gaa(1 * MINUTT)
+    assert klient.get("/gap-analyse").headers["location"] == "/logg-inn?utlopt=1"

@@ -14,7 +14,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.accounts import Kontolager
 from app.config import Settings
-from app.routes import auth, steg_1
+from app.models.mock import MockAdapter
+from app.routes import auth, steg_1, steg_2
 from app.sessions import Okter
 
 MAL_MAPPE = Path(__file__).parent / "templates"
@@ -71,6 +72,8 @@ def create_app(
     app = FastAPI(title="Supersøker", lifespan=_rydd_okter_jevnlig)
     app.add_middleware(IngenLagring)
     app.state.settings = settings
+    # API-adapteren er ikke bygget. Uten adapter sier analysen fra i stedet for å bruke mock.
+    app.state.modell = MockAdapter() if settings.mode == "mock" else None
     app.state.templates = templates
     lager = Kontolager(settings.database, api_modus=settings.mode == "api")
     if settings.mode == "mock":
@@ -79,5 +82,6 @@ def create_app(
     app.state.okter = Okter(klokke)
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
     app.include_router(steg_1.router)
+    app.include_router(steg_2.router)
     app.include_router(auth.router)
     return app

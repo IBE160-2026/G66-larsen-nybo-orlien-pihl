@@ -6,6 +6,7 @@ import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
 
+from app import application
 from app.config import Settings
 from app.gap_analyse import (
     ALLE_DOKUMENTERT,
@@ -278,7 +279,9 @@ def test_steg_2_bruker_felles_sideramme(testpar):
     handlingslinje = dokument.en(klasse="handlingslinje")
     assert handlingslinje.forelder is dokument.en("body")
     assert handlingslinje.en("button").attributter["form"] == skjema.attributter["id"]
-    assert dokument.en("script").forelder is handlingslinje.forelder
+    skript = dokument.finn("script")
+    assert all(element.forelder is handlingslinje.forelder for element in skript)
+    assert skript[0].attributter["src"] == "/static/handlingslinje.js"
     assert dokument.en("link").attributter["href"] == "/static/stil.css"
     assert not dokument.finn("style")
     assert all("style" not in element.attributter for element in dokument.alle())
@@ -387,7 +390,7 @@ def test_steg_2_viser_demosvar_bare_i_mock(testpar, mode):
 
     @app.get("/test-steg-2")
     def side(request: Request):
-        return vis_steg_2(request, analyse)
+        return vis_steg_2(request, analyse, demosvar=application.demosvar(analyse))
 
     dokument = les(TestClient(app).get("/test-steg-2").text)
     felt = dokument.med_id("svar-1")
