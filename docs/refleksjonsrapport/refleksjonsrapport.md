@@ -187,7 +187,19 @@ Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får
 
 **Elisabeth Kirkeland Orlien**
 
-[FYLLES INN AV ELISABETH: egne oppgaver, læring, kritiske erfaringer med KI, utfordringer og hva hun ville gjort annerledes.]
+[UTKAST – Elisabeth leser gjennom og skriver om med egne ord før dette godkjennes. Faktaene er hentet fra sesjonslogger og PR-er. Setninger i hakeparentes må fylles inn av Elisabeth.]
+
+Jeg har hatt ansvar for mye av det som binder planen til koden. Tidlig slo jeg sammen product briefen og PRD-versjonene og laget den første klikkbare UX-prototypen og et av de tre designkonseptene. Senere laget jeg arbeidsfordelingen som GitHub-issues med frister (#21–#42), prosjektskjelettet (PR #44), epics og stories (33 stories, PR #45) og kontofunksjonene med innlogging og utlogging (PR #53). Det siste jeg har jobbet med, er økten: arbeidsområdet i minnet, utløp etter 30 minutter og vern mot dupliserte og sene modellsvar (#35). [Her kan du legge til hva du syntes var vanskeligst eller mest overraskende.]
+
+Det jeg har lært mest av, er at KI-en ikke kan gjennomgå sin egen kode. Skjelettet ble gjennomgått tre ganger av den samme KI-økten som skrev det, og jeg skrev selv i PR-teksten at dette ikke var en uavhengig kontroll. PR #44 ble den uavhengige kontrollen, og den fant at tre deler av oppstarten var utestet. Det samme skjedde med kontoene. Helle fant fire feil i min første versjon, blant annet at testbrukeren kunne logge inn i API-modus. Jeg rettet det ved å slette kontoer med testbrukerens e-post ved oppstart, og både jeg og KI-en mente det var løst.
+
+Det var Mirandas kryssgjennomgang, med en annen KI, som viste at rettingen selv var feil: den kunne slette en vanlig brukers konto hvis e-posten var den samme. Tre regresjonstester som feilet mot koden, gjorde feilen umulig å diskutere bort. Løsningen ble en helt annen: testbrukeren ligger nå bare i minnet og skrives aldri til databasen (PR #58). Jeg tar med meg at en retting bør gjennomgås like kritisk som den opprinnelige koden, og at to ulike KI-er og to mennesker finner mer enn én.
+
+Jeg har også lært å mistro testene mine. Når jeg endret grensene i koden for å se om testene fanget det (mutasjonskontroll), viste det seg at to av CSRF-testene bestod av feil grunn, fordi cookien var satt dobbelt, og at utløpstesten ble stoppet av tidsavbruddet før den nådde økten. Begge ga grønt uten å teste det de sa. På samme måte fant jeg at KI-ens egne påstander var for sterke: første README og PR-tekst sa at arkitekturgrunnlaget var merget og at 1024 piksler «fungerer», og en sjekk av duplikater sa «ingen» fordi den kuttet midt i norske bokstaver. Jeg gjorde også selv en feil: jeg kjørte `git checkout` på en fil med ucommittede endringer og mistet dem, og jeg måtte hente dem fra en kopi. Siden har jeg tatt en kopi først.
+
+Tre ting ville jeg gjort annerledes. Jeg la mappestrukturen i skjelettet før arkitekturen var ferdig, og det måtte justeres. Jeg tenkte for kort på hvor testbrukeren egentlig hørte hjemme, og valgte en rask retting i stedet for å spørre hva som var riktig modell. Og jeg bygde økten som tre PR-er som må merges i rekkefølge, noe som gjør gjennomgangen tyngre for de andre når fristen er nær. [Legg til én ting du vil ta med deg til neste prosjekt.]
+
+Jeg ser KI som et verktøy som gjør det raskt å få et utkast, men som flytter arbeidet over til å vurdere og kontrollere. Det ble tydelig for meg da gruppa førte passordgrensen som vedtak 17 i PRD-en, i stedet for at koden bare avvek stille fra kravet. [Skriv hva du tenker om KI i arbeidslivet og om læringen din, med egne ord.]
 
 ## 8. Vedlegg (valgfritt)
 
