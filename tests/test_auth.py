@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -264,10 +265,15 @@ def test_testbruker_kan_logge_inn_etter_ren_oppstart():
     assert TESTBRUKER["epost"] in klient.get("/").text
 
 
-def test_ny_oppstart_mot_samme_database_lager_ingen_ny_testbruker():
-    lag_klient()
-    klient = lag_klient()
-    assert klient.app.state.kontoer.finnes(TESTBRUKER["epost"])
+def test_ny_oppstart_laster_testidentiteten_paa_nytt_uten_aa_beholde_okten(tmp_path):
+    database = tmp_path / "delt.db"
+    forste = lag_klient(database=database)
+    assert logg_inn(forste, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 303
+
+    klient = lag_klient(database=database)
+    klient.cookies.set("okt", forste.cookies["okt"])
+    assert klient.get("/").status_code == 303
+    assert not klient.app.state.kontoer.finnes(TESTBRUKER["epost"])
     assert logg_inn(klient, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 303
 
 
@@ -277,13 +283,67 @@ def test_api_modus_har_ingen_testbruker_og_skjuler_henvisningen():
     assert "Testbruker står i README." not in klient.get("/logg-inn").text
 
 
-def test_api_modus_fjerner_testbruker_fra_database_brukt_i_mock_modus(tmp_path, monkeypatch):
-    monkeypatch.setenv("SUPERSOKER_DATABASE", str(tmp_path / "delt.db"))
-    assert lag_klient().app.state.kontoer.finnes(TESTBRUKER["epost"])
-    klient = lag_klient(mode="api", openai_api_key="test-nokkel")
-    assert not klient.app.state.kontoer.finnes(TESTBRUKER["epost"])
-    svar = logg_inn(klient, TESTBRUKER["epost"], TESTBRUKER["passord"])
-    assert svar.status_code == 401
+def test_modusbytte_mock_api_mock_gjenoppretter_bare_testidentiteten_i_mock(tmp_path):
+    database = tmp_path / "delt.db"
+    mock = lag_klient(database=database)
+    assert logg_inn(mock, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 303
+    api = lag_klient(database=database, mode="api", openai_api_key="test-nokkel")
+    assert logg_inn(api, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 401
+    ny_mock = lag_klient(database=database)
+    assert logg_inn(ny_mock, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 303
+
+
+def test_api_modus_beholder_vanlig_konto_med_testbrukerens_epost(tmp_path):
+    database = tmp_path / "delt.db"
+    epost = TESTBRUKER["epost"]
+    passord = "ordinart-passord"
+    mock = lag_klient(database=database, testbruker_fil=tmp_path / "mangler.json")
+    assert registrer(mock, epost, passord).status_code == 303
+
+    ny_mock = lag_klient(database=database)
+    assert "Testbruker står i README." not in ny_mock.get("/logg-inn").text
+    assert logg_inn(ny_mock, epost, TESTBRUKER["passord"]).status_code == 401
+    assert logg_inn(ny_mock, epost, passord).status_code == 303
+
+    api = lag_klient(database=database, mode="api", openai_api_key="test-nokkel")
+    assert logg_inn(api, epost, passord).status_code == 303
+
+
+@pytest.mark.parametrize("endre_fixture", [False, True], ids=["mangler", "endret"])
+def test_api_modus_avviser_mock_konto_uavhengig_av_fixture(tmp_path, endre_fixture):
+    database = tmp_path / "delt.db"
+    mock = lag_klient(database=database)
+    assert logg_inn(mock, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 303
+    assert registrer(lag_klient(database=database), "anna@eksempel.no").status_code == 303
+
+    fixture = tmp_path / "testbruker.json"
+    if endre_fixture:
+        fixture.write_text(
+            json.dumps({"epost": "anna@eksempel.no", "passord": "annet-testpassord"}),
+            encoding="utf-8",
+        )
+    api = lag_klient(
+        database=database, mode="api", openai_api_key="test-nokkel", testbruker_fil=fixture
+    )
+    assert logg_inn(api, "anna@eksempel.no").status_code == 303
+    api.post("/logg-ut", data={"csrf": csrf_fra(api, "/")})
+    assert logg_inn(api, TESTBRUKER["epost"], TESTBRUKER["passord"]).status_code == 401
+
+
+def test_api_modus_sperrer_eldre_database_uten_aa_endres(tmp_path):
+    database = tmp_path / "gammel.db"
+    lager = accounts.Kontolager(database)
+    lager.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
+    lager.opprett("ida@eksempel.no", "hemmelig-passord")
+    with sqlite3.connect(database) as forbindelse:
+        forbindelse.execute("PRAGMA user_version = 0")
+    for_bytes = database.read_bytes()
+
+    # En oppstart i mock skal heller ikke godkjenne opphavet til gamle rader.
+    lag_klient(database=database)
+    with pytest.raises(accounts.UkjentKontoopphav, match="API-modus kan ikke starte"):
+        lag_klient(database=database, mode="api", openai_api_key="test-nokkel")
+    assert database.read_bytes() == for_bytes
 
 
 def test_api_modus_beholder_vanlige_kontoer(tmp_path, monkeypatch):

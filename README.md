@@ -45,7 +45,11 @@ Alle sider unntatt innlogging og registrering krever innlogging. Appen har en fe
 | E-post | `testbruker@supersoker.no` |
 | Passord | `Supersoker-test-2026` |
 
-Testbrukeren opprettes automatisk første gang appen starter, og finnes ikke i API-modus. Du kan også opprette en egen konto med «Opprett konto» (e-post og passord på 8–256 tegn; navn lagres ikke).
+Testbrukeren lastes automatisk ved oppstart i mock-modus og finnes bare i serverens RAM. Den lagres ikke i SQLite og er utilgjengelig i API-modus.
+
+Eldre databaser med kontoer av ukjent opphav kan blokkere API-oppstart. Behold den gamle fila og sett `SUPERSOKER_DATABASE` til en ny databasebane hvis appen melder fra om ukjent opphav. Eldre appversjoner må ikke skrive til en database som den nye løsningen har merket.
+
+Du kan også opprette en egen konto med «Opprett konto» (e-post og passord på 8–256 tegn; navn lagres ikke).
 
 Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og ikke er med i Git. Der lagres bare e-post og Argon2id-hash av passordet.
 

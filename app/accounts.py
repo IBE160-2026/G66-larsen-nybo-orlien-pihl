@@ -12,6 +12,8 @@ from pwdlib.hashers.argon2 import Argon2Hasher
 MIN_PASSORD = 8
 MAKS_PASSORD = 256
 MAKS_EPOST = 254
+# SQLite-filmetadata som bare settes når kontotabellen er tom.
+_KONTOLAGER_UTEN_LAGRET_TESTBRUKER = 1
 
 MELDING_EPOST_FORMAT = "E-postadressen har feil format. Skriv den slik: navn@eksempel.no."
 MELDING_EPOST_I_BRUK = (
@@ -23,6 +25,10 @@ MELDING_PASSORD_LANGT = "Passordet kan ha høyst 256 tegn. Skriv et kortere pass
 _hasher = PasswordHash((Argon2Hasher(),))
 # Brukes når e-posten ikke finnes, så svartiden ikke røper om kontoen finnes
 _BLINDHASH = _hasher.hash("blindpassord")
+
+
+class UkjentKontoopphav(RuntimeError):
+    """API-modus kan ikke verifisere opphavet til kontoene i databasen."""
 
 
 class EpostIBruk(Exception):
@@ -65,16 +71,32 @@ def passord_feil(passord: str) -> str | None:
 class Kontolager:
     """Databasen opprettes ved første bruk. Hvert kall bruker en egen forbindelse."""
 
-    def __init__(self, database: Path) -> None:
+    def __init__(self, database: Path, *, api_modus: bool = False) -> None:
         self.database = database
+        self._testbruker: tuple[Konto, str] | None = None
         database.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._koble_til()) as forbindelse, forbindelse:
+            forbindelse.execute("BEGIN IMMEDIATE")
             forbindelse.execute(
                 "CREATE TABLE IF NOT EXISTS konto ("
                 "id INTEGER PRIMARY KEY, "
                 "epost TEXT NOT NULL UNIQUE, "
                 "passordhash TEXT NOT NULL)"
             )
+
+            (versjon,) = forbindelse.execute("PRAGMA user_version").fetchone()
+            if (
+                versjon == 0
+                and forbindelse.execute("SELECT 1 FROM konto LIMIT 1").fetchone() is None
+            ):
+                versjon = _KONTOLAGER_UTEN_LAGRET_TESTBRUKER
+                forbindelse.execute(f"PRAGMA user_version = {versjon}")
+            if api_modus and versjon != _KONTOLAGER_UTEN_LAGRET_TESTBRUKER:
+                raise UkjentKontoopphav(
+                    "API-modus kan ikke starte: kontoenes opphav i databasen kan ikke bekreftes. "
+                    "Behold den gamle databasen. Sett SUPERSOKER_DATABASE til en ny fil "
+                    "eller bruk mock-modus inntil databasen er gjennomgått."
+                )
 
     def _koble_til(self) -> sqlite3.Connection:
         return sqlite3.connect(self.database, timeout=10)
@@ -99,13 +121,23 @@ class Kontolager:
             rad = forbindelse.execute(
                 "SELECT id, passordhash FROM konto WHERE epost = ?", (epost,)
             ).fetchone()
-        hash_a_sjekke = rad[1] if rad else _BLINDHASH
-        riktig = len(passord) <= MAKS_PASSORD and _hasher.verify(passord, hash_a_sjekke)
-        return Konto(id=rad[0], epost=epost) if rad and riktig else None
+        konto, passordhash = None, _BLINDHASH
+        if rad:
+            konto, passordhash = Konto(id=rad[0], epost=epost), rad[1]
+        elif self._testbruker and self._testbruker[0].epost == epost:
+            konto, passordhash = self._testbruker
+        riktig = len(passord) <= MAKS_PASSORD and _hasher.verify(passord, passordhash)
+        return konto if riktig else None
 
-    def slett(self, epost: str) -> None:
-        with closing(self._koble_til()) as forbindelse, forbindelse:
-            forbindelse.execute("DELETE FROM konto WHERE epost = ?", (normaliser_epost(epost),))
+    def last_testbruker(self, fil: Path) -> None:
+        """Laster demoidentiteten i RAM. Ordinære kontoer har forrang."""
+        if fil.is_file():
+            data = json.loads(fil.read_text(encoding="utf-8"))
+            konto = Konto(id=0, epost=normaliser_epost(data["epost"]))
+            self._testbruker = konto, _hasher.hash(data["passord"])
+
+    def testbruker_tilgjengelig(self) -> bool:
+        return self._testbruker is not None and not self.finnes(self._testbruker[0].epost)
 
     def finnes(self, epost: str) -> bool:
         with closing(self._koble_til()) as forbindelse:
@@ -115,18 +147,3 @@ class Kontolager:
                 ).fetchone()
                 is not None
             )
-
-
-def fjern_testbruker(lager: Kontolager, fil: Path) -> None:
-    """Sletter testbrukeren fra en database som ble brukt i mock-modus (FR-3)."""
-    if fil.is_file():
-        lager.slett(json.loads(fil.read_text(encoding="utf-8"))["epost"])
-
-
-def opprett_testbruker(lager: Kontolager, fil: Path) -> None:
-    """Oppretter testbrukeren fra testdataene om den mangler. Uten fil skjer ingenting."""
-    if not fil.is_file():
-        return
-    data = json.loads(fil.read_text(encoding="utf-8"))
-    if not lager.finnes(data["epost"]):
-        lager.opprett(data["epost"], data["passord"])
