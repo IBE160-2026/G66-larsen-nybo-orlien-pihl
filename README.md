@@ -64,7 +64,7 @@ Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i
 
 | Mappe eller fil | Innhold |
 |---|---|
-| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `routes/` (sider), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`) |
+| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `routes/` (sider), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`) |
 | `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |

@@ -9,7 +9,9 @@
 
 {% block content %}
 {{ sideoverskrift("Se hva du kan", "bygge på.",
-     overtittel="Steg 2 av 3 · " ~ analyse.tittel ~ " · " ~ analyse.arbeidsgiver) }}
+     overtittel="Steg 2 av 3 · " ~ analyse.tittel ~ " · " ~ analyse.arbeidsgiver,
+     ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
+     autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}
 {% call melding("info") %}{{ eksempelmerknad }}{% endcall %}
 {% endif %}
@@ -29,6 +31,8 @@
     {% for krav in analyse.mangler %}
     {% set felt = "svar-" ~ loop.index %}
     {% set verdi = svar.get(krav.id, "") %}
+    {% set mock = settings.mode == "mock" %}
+    {% set eksempler = demosvar.get(krav.id, ()) %}
     {% set for_langt = verdi|length > svargrense %}
     {% set feil = svarfeil if svarfeil and svarfeil.krav_id == krav.id else grensemelding if for_langt else "" %}
     <article class="mangler-kort">
@@ -40,16 +44,27 @@
       <div class="mangler-kort-innhold to-kolonner">
         <div>
           <h3 class="kravtittel">{{ krav.krav }}</h3>
-          <p>At noe ikke står i CV-en, betyr ikke at du mangler det.</p>
+          <p>Står ikke i CV-en din. Det betyr ikke at du mangler det.</p>
         </div>
         <div class="svarfelt">
           <p class="svarfelt-tittel">Fortell oss kort</p>
           {# Feltet har faste ID-er også for meldinger JavaScript viser etter lasting. #}
           <div class="felt">
             <label class="felt-etikett" for="{{ felt }}">Ditt svar om {{ krav.krav }}</label>
-            <p class="felt-hjelp" id="{{ felt }}-hjelp">Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.</p>
+            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
+            {% if mock %}
+            <div class="felt-hjelp" id="{{ felt }}-demo">
+              {% if eksempler %}
+              <p>Mock bruker bare disse demosvarene i teksten:</p>
+              <ul>{% for eksempel in eksempler %}<li>«{{ eksempel }}»</li>{% endfor %}</ul>
+              <p>Du kan bruke store eller små bokstaver og avslutte med punktum eller utropstegn. Andre svar brukes ikke i teksten.</p>
+              {% else %}
+              <p>Mock har ingen demosvar for dette kravet. Svaret brukes ikke i teksten.</p>
+              {% endif %}
+            </div>
+            {% endif %}
             <textarea class="felt-inndata" id="{{ felt }}" name="svar[{{ krav.id }}]" data-svargrense="{{ svargrense }}"
-              aria-describedby="{{ felt }}-hjelp {{ felt }}-teller {{ felt }}-varsel {{ felt }}-feil"
+              aria-describedby="{{ felt }}-hjelp{% if mock %} {{ felt }}-demo{% endif %} {{ felt }}-teller {{ felt }}-varsel {{ felt }}-feil"
               {% if feil %}aria-invalid="true"{% if not fokus.satt %} autofocus{% set fokus.satt = true %}{% endif %}{% endif %}>{{ "\n" }}{{ verdi }}</textarea>
             <p class="tegnteller" id="{{ felt }}-teller">{{ verdi|length }} / {{ svargrense_visning }} tegn</p>
             <span class="hjelpetekst" id="{{ felt }}-varsel" aria-live="polite">{{ "Du nærmer deg tegngrensen." if varselgrense <= verdi|length <= svargrense else "" }}</span>
