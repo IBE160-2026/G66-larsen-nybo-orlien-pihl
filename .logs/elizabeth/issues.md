@@ -40,9 +40,12 @@
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — 19 ruff-feil i Mirandas tests/testgrunnlag/kontroller.py gjør at `ruff check .` feiler på main (løst 2026-11-30: Miranda rettet i PR #57)
 - [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #51: Miranda løser loggkonflikten (`.logs/miranda-larsen/issues.md`) før merge (løst 2026-11-30: Miranda merget #51)
 - [ ] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #53 og #56
-- [ ] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35 (økt og 30 minutter, frist 2.12) starter når #53 er merget
+- [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35 (økt og 30 minutter, frist 2.12) starter når #53 er merget (løst 2026-11-30: startet, PR #62-#64)
 - [ ] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #17 (arkitektur) og #16 (refleksjon) mangler gjennomgang
-- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #53: funn A (retting av Miranda), funn B (dokumenter CSRF-valget) og funn C (maks 256 tegn i passord, gruppa avgjør og PRD oppdateres)
-- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — lokal gren `funn-a-forslag` (`d3df46c`): bruk som forslag eller kast når Miranda har pushet funn A
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #53: funn A (retting av Miranda), funn B (dokumenter CSRF-valget) og funn C (maks 256 tegn i passord, gruppa avgjør og PRD oppdateres) (løst 2026-11-30: PR #58, vedtak 17 og CSRF avgrenset; #53 merget)
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — lokal gren `funn-a-forslag` (`d3df46c`): bruk som forslag eller kast når Miranda har pushet funn A (løst 2026-11-30: grenen slettet; Mirandas #58 brukt)
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review av #16 (refleksjonsrapport) ikke postet på GitHub; merge deretter
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skrive egne deler av refleksjonsrapporten (felles innlevering): 7.4, 2.2–2.4, 3.1/3.3; oppdater #41
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av PR #62, #63 og #64 (#35); bytt base til `main` etter hver merge
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35: story 1.8 og loggmarkør-testen venter på #34 og #31
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #59: Miranda løser README-konflikten; #33 holdes åpen til steg 1 og 3 er koblet inn
