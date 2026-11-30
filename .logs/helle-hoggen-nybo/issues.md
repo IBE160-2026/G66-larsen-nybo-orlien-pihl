@@ -59,7 +59,7 @@
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — PR #63: se etter at den oppdateres etter rettingene i #62
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #31, #33 og #34: kalle `registrer_aktivitet` ved brukerutløste endringer og stegbytte, og sette `Cache-Control: no-store` på sider med arbeidsdata
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #35: `repr=False` på `id` og `arbeid`, melding ved «Logg ut» etter utløp, A/B-test med direkte forespørsel og spesifikasjonsfil med begrunnede valg
-- [ ] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #31: PR-en merges etter #62 (`CHANGES_REQUESTED`, uendret) og #59. #59 har konflikt i mappetabellen i `README.md`. Si fra til Miranda at #31 bygger på grenen. Vent mulige konflikter med #63 og #64.
+- [ ] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #31: utkast-PR #66 merges etter #62 (`CHANGES_REQUESTED`, uendret) og #59. #59 har konflikt i mappetabellen i `README.md`. Si fra til Miranda at #31 bygger på grenen. Vent mulige konflikter med #63 og #64.
 - [ ] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — Steg 2: svarene lagres ikke, og siden sier det ikke. Må løses med story 1.8 og 2.8 før levering, ellers trengs et varsel.
 - [ ] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — QA: nettleseroppførselen har ingen test i repoet. Gruppa velger testverktøy eller en datert manuell testplan.
 - [ ] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — Prøve Enter på et valgkort i steg 2 i Firefox.
