@@ -19,7 +19,9 @@ from app.models.contracts import (
 TESTPAR = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "job-applications"
 # Oppdater versjonen når eksempelgrunnlaget eller dets faste svar endres.
 FIXTUREVERSJON = 1
-EKSEMPELMERKNAD = "Fiktivt eksempel fra testpar 1. Din egen tekst er ikke analysert."
+EKSEMPELMERKNAD = "Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold."
+# Testpar 1 er både eksempelet brukeren kan laste inn og grunnlaget for egen tekst
+_EKSEMPELSCENARIO = "01-mangler-sertifikat"
 
 # Tekstene bygger på dokumenterte kvalifikasjoner i det tilhørende testparet.
 _CV_FORMULERINGER = {
@@ -93,11 +95,18 @@ def _velg_scenario(grunnlag: Modellgrunnlag) -> Mockscenario:
                 if rad["status"] == "dekket"
             ):
                 return scenario
-    return Mockscenario("01-mangler-sertifikat", FIXTUREVERSJON, EKSEMPELMERKNAD)
+    return Mockscenario(_EKSEMPELSCENARIO, FIXTUREVERSJON, EKSEMPELMERKNAD)
 
 
 def _les_fasit(scenario: Mockscenario) -> _Fasit:
     return json.loads((TESTPAR / scenario.scenario_id / "fasit.json").read_text(encoding="utf-8"))
+
+
+def eksempel() -> tuple[str, str]:
+    """CV og annonse fra testpar 1, til «Last inn eksempel» (FR-27)."""
+    mappe = TESTPAR / _EKSEMPELSCENARIO
+    cv, annonse = ((mappe / fil).read_text(encoding="utf-8") for fil in ("cv.txt", "annonse.txt"))
+    return cv, annonse
 
 
 def _normaliser_svar(svar: str) -> str:
