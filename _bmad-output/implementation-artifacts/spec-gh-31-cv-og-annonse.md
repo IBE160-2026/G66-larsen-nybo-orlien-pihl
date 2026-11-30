@@ -25,7 +25,7 @@ context:
 **Always:** PRD går foran EXPERIENCE.md og DESIGN.md, som går foran epics. Meldinger brukes ordrett. Bare eksisterende tokens, ingen nye farger, skrifter eller knappestiler. Alt valideres på serveren og virker uten JavaScript. Grenser: fil 2 000 000 byte, CV og annonse 10 000 tegn hver (linjeskift teller ett). Brukerens tekst kuttes aldri. Appen gjetter aldri tittel eller arbeidsgiver. CV-tekst, annonse og filinnhold havner aldri i logger, URL-er, nettleserlagring eller på disk etter forespørselen. Hver ny rute sjekker først økt, så CSRF (`csrf_token`/`csrf_gyldig`, kompatibelt med PR #63). Ingen modellkall ved GET, filinnlesing, eksempel eller første «Analyser kravene».
 
 **Vedtak (Helle 2026-11-30):**
-1. **Kobling til steg 2:** neste «Analyser kravene» med bekreftet grunnlag kjører mock-analysen, validerer med `valider_analyse` (mot testpar 1-CV-en ved eksempelmerknad, og med stillingsfelt etter AD-5) og viser `vis_steg_2` på `GET /gap-analyse`. `fokuser_overskrift` sendes bare ved selve stegbyttet, og demosvarene går gjennom brukstilfellene (AD-1). PR #59 må være merget først. Midlertidig avvik fra AD-4: steg 1 låses ikke, og til story 3.5 forkastes analysen når CV, annonse eller stilling faktisk endres. Uendret grunnlag gir ikke nytt kall.
+1. **Kobling til steg 2:** neste «Analyser kravene» med bekreftet grunnlag kjører mock-analysen, validerer med `valider_analyse` (mot testpar 1-CV-en ved eksempelmerknad, og med stillingsfelt etter AD-5) og viser `vis_steg_2` på `GET /gap-analyse`. `fokuser_overskrift` sendes bare ved selve stegbyttet, og demosvarene går gjennom brukstilfellene (AD-1). Grenen til PR #59 (`miranda-issue33-oppfolging`) merges inn i vår gren før koblingen bygges, og #59 skal merges til `main` før PR-en for #31. Midlertidig avvik fra AD-4: steg 1 låses ikke, og til story 3.5 forkastes analysen når CV, annonse eller stilling faktisk endres. Uendret grunnlag gir ikke nytt kall.
 2. **Huskeliste:** et åpent punkt uten krav leses opp som «Gjenstår».
 3. **Nye tekster** (merkes «ny» i EXPERIENCE.md): «Vi fant ikke én tydelig stillingstittel i annonsen. Den trengs i overskriften og i teksten.» og «Vi fant ikke én tydelig arbeidsgiver i annonsen. Den trengs i overskriften og i teksten.»; etikettene «Stillingstittel» og «Arbeidsgiver»; «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.»; filvelgeren «Velg CV-fil (TXT eller PDF)»; knappen «Les inn filen»; «Velg en fil før du leser den inn.»; «Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten.» (ukjent filnavn).
 4. **Opplastet tekst over 10 000 tegn** avvises med «For lang tekst» i CV-kortet, og tidligere CV-tekst beholdes (FR-4). Innlimt tekst over grensen beholdes i feltet med feltfeil.
@@ -81,7 +81,7 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Grenen -- merge `origin/main` med PR #59 før koblingen til steg 2; stopp og si fra hvis den ikke er merget
+- [ ] Grenen -- merge `origin/miranda-issue33-oppfolging` inn før koblingen til steg 2
 - [x] `pyproject.toml`, `uv.lock`, `tests/test_mock_adapter.py` -- legg til pypdf, fjern `importorskip`
 - [x] `app/documents.py` -- grenser, TXT/PDF-uttrekk med parsergrenser, gjenkjenning av tittel og arbeidsgiver
 - [ ] `app/application.py` -- brukstilfellene: lagre grunnlag, lese fil, laste eksempel, kontrollere, analysere og forkaste utdatert analyse (AD-1)
@@ -120,6 +120,8 @@ context:
 **Kontroll i nettleser:** Edge uten vindu, styrt av et engangsskript med Playwright (ikke lagt i repoet), ved 1024×700, 1024×560, 1440×900 og uten JavaScript: Tab og Shift+Tab, fokus ved feil, stillingsdel og eksempelspørsmål, Enter, veksler, opplasting, for store filer (også 30 MB mot uvicorn) og ingen sidelengs rulling. Skjermleser og andre nettlesere er ikke testet.
 
 ## Spec Change Log
+
+- **2026-11-30, endret av Helle (valg A):** i vedtak 1 sto «PR #59 må være merget først». PR #59 er godkjent, men hadde en konflikt i mappetabellen i `README.md` og var ikke merget. Siden koden alt er gjennomgått, merges grenen hennes inn hos oss, og konflikten løses her. Mirandas gren endres ikke. Dermed slipper vi at koblingen venter, og at fokus ved stegbytte og demosvarene må ettermonteres. **Behold:** #59 merges til `main` før PR-en for #31, ellers kommer endringene hennes inn gjennom vår PR.
 
 ## Review Triage Log
 
