@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.accounts import Kontolager
 from app.config import Settings
+from app.operasjoner import Operasjoner
 from app.routes import auth, pages
 from app.sessions import Okter
 
@@ -51,6 +52,7 @@ def create_app(
         lager.last_testbruker(settings.testbruker_fil)
     app.state.kontoer = lager
     app.state.okter = Okter(klokke)
+    app.state.operasjoner = Operasjoner(app.state.okter)
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
     app.include_router(pages.router)
     app.include_router(auth.router)

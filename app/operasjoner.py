@@ -1,0 +1,129 @@
+"""Modelloperasjoner uten dupliserte kall og uten sene svar (story 1.9, FR-23, FR-30).
+
+Mekanismen tar et kall som parameter og kjenner ikke modellen. Låsen holdes bare mens tilstanden
+leses eller skrives, aldri mens modellen svarer. Et svar publiseres atomisk, og bare hvis økten
+er aktiv, operasjonen fortsatt er den gjeldende, inndataene har samme revisjon og tidsavbruddet
+ikke er gått ut.
+"""
+
+import secrets
+import threading
+from collections.abc import Callable, Hashable
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+from app.sessions import Okt, Okter
+
+TIDSAVBRUDD = 60.0  # sekunder fra start til et svar ikke lenger publiseres
+
+type Status = Literal["pagar", "ferdig", "feil", "ugyldig"]
+
+
+class UgyldigForsok(Exception):
+    """«Prøv igjen» uten en gyldig engangs-ID fra serveren."""
+
+
+@dataclass(eq=False)
+class Operasjon:
+    handling: str
+    noekkel: Hashable
+    revisjon: int
+    startet: float
+    status: Status = "pagar"
+    resultat: Any = None
+    feil: Exception | None = None
+    forsok_id: str | None = None  # engangs-ID for «Prøv igjen», satt når operasjonen feiler
+    _ferdig: threading.Event = field(default_factory=threading.Event, repr=False)
+
+    def ugyldiggjor(self) -> None:
+        """Kalles med låsen holdt. En pågående operasjon publiserer aldri etter dette."""
+        if self.status == "pagar":
+            self.status = "ugyldig"
+            self._ferdig.set()
+
+
+class Operasjoner:
+    def __init__(self, okter: Okter, tidsavbrudd: float = TIDSAVBRUDD) -> None:
+        self._okter = okter
+        self._tidsavbrudd = tidsavbrudd
+
+    def kjor[T](
+        self, okt: Okt, handling: str, noekkel: Hashable, kall: Callable[[], T]
+    ) -> Operasjon:
+        """Starter handlingen, eller gir den som allerede pågår eller er ferdig for samme inndata.
+
+        Samme handling to ganger mens den første pågår gir ett modellkall. Uendret inndata etter et
+        gyldig resultat gir resultatet på nytt uten nytt kall. En feilet operasjon startes ikke på
+        nytt her, men bare med `proev_igjen`.
+        """
+        with self._okter.las:
+            gjeldende = okt.operasjoner.get(handling)
+            if gjeldende is not None and gjeldende.noekkel == noekkel:
+                if gjeldende.status != "ugyldig":
+                    return self._vent(gjeldende)
+            operasjon = self._ny(okt, handling, noekkel)
+        return self._utfor(okt, operasjon, kall)
+
+    def proev_igjen[T](
+        self, okt: Okt, handling: str, forsok_id: str, kall: Callable[[], T]
+    ) -> Operasjon:
+        """Starter høyst ett nytt kall etter en feil. Engangs-ID-en brukes opp ved første bruk."""
+        with self._okter.las:
+            gjeldende = okt.operasjoner.get(handling)
+            if gjeldende is None:
+                raise UgyldigForsok(handling)
+            if gjeldende.status == "feil" and secrets.compare_digest(
+                gjeldende.forsok_id or "", forsok_id
+            ):
+                operasjon = self._ny(okt, handling, gjeldende.noekkel)
+            elif gjeldende.status == "pagar":
+                return self._vent(gjeldende)  # en annen forespørsel har allerede startet forsøket
+            else:
+                raise UgyldigForsok(handling)
+        return self._utfor(okt, operasjon, kall)
+
+    def _ny(self, okt: Okt, handling: str, noekkel: Hashable) -> Operasjon:
+        forrige = okt.operasjoner.get(handling)
+        if forrige is not None:
+            forrige.ugyldiggjor()
+        operasjon = Operasjon(
+            handling=handling, noekkel=noekkel, revisjon=okt.revisjon, startet=self._okter.klokke()
+        )
+        okt.operasjoner[handling] = operasjon
+        return operasjon
+
+    def _vent(self, operasjon: Operasjon) -> Operasjon:
+        """Andre forespørsler får den samme pågående operasjonen. Låsen slippes mens vi venter."""
+        if operasjon.status == "pagar":
+            self._okter.las.release()
+            try:
+                operasjon._ferdig.wait(self._tidsavbrudd)
+            finally:
+                self._okter.las.acquire()
+        return operasjon
+
+    def _utfor[T](self, okt: Okt, operasjon: Operasjon, kall: Callable[[], T]) -> Operasjon:
+        try:
+            resultat, feil = kall(), None
+        except Exception as unntak:  # modellkallet kan feile på mange måter
+            resultat, feil = None, unntak
+        with self._okter.las:
+            if self._kan_publiseres(okt, operasjon):
+                if feil is None:
+                    operasjon.status, operasjon.resultat = "ferdig", resultat
+                else:
+                    operasjon.status, operasjon.feil = "feil", feil
+                    operasjon.forsok_id = secrets.token_urlsafe(16)
+            else:
+                operasjon.status = "ugyldig"  # det sene svaret forkastes
+            operasjon._ferdig.set()
+        return operasjon
+
+    def _kan_publiseres(self, okt: Okt, operasjon: Operasjon) -> bool:
+        return (
+            operasjon.status == "pagar"
+            and self._okter.hent(okt.id) is okt
+            and okt.operasjoner.get(operasjon.handling) is operasjon
+            and operasjon.revisjon == okt.revisjon
+            and self._okter.klokke() - operasjon.startet < self._tidsavbrudd
+        )

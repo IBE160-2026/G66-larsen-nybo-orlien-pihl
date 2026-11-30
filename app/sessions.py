@@ -1,14 +1,19 @@
 """Økter i RAM med arbeidsområde og utløp (story 1.6-1.7), og CSRF-vern."""
 
 import secrets
+import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from fastapi import Request, Response
 
 from app.accounts import Konto
+
+if TYPE_CHECKING:
+    from app.operasjoner import Operasjon
 
 OKT_COOKIE = "okt"
 CSRF_COOKIE = "csrf"
@@ -33,6 +38,8 @@ class Okt:
     sist_aktiv: float
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
+    revisjon: int = 0  # øker når inndata endres og bekreftes
+    operasjoner: dict[str, "Operasjon"] = field(default_factory=dict)
 
 
 class Okter:
@@ -44,8 +51,20 @@ class Okter:
 
     def __init__(self, klokke: Callable[[], float] = time.monotonic) -> None:
         self._klokke = klokke
+        self.las = threading.RLock()  # holdes aldri mens modellen svarer
         self._okter: dict[str, Okt] = {}
         self._utlopte: OrderedDict[str, None] = OrderedDict()
+
+    def klokke(self) -> float:
+        return self._klokke()
+
+    def bekreft_endring(self, okt: Okt) -> None:
+        """Endret og bekreftet inndata gjør alle pågående operasjoner ugyldige."""
+        with self.las:
+            okt.revisjon += 1
+            for operasjon in okt.operasjoner.values():
+                operasjon.ugyldiggjor()
+            okt.operasjoner.clear()
 
     def ny(self, konto: Konto) -> Okt:
         okt = Okt(id=secrets.token_urlsafe(32), konto=konto, sist_aktiv=self._klokke())
@@ -81,9 +100,13 @@ class Okter:
             self._fjern(okt_id, utlopt=False)
 
     def _fjern(self, okt_id: str, *, utlopt: bool) -> None:
-        okt = self._okter.pop(okt_id, None)
-        if okt is None:
-            return
+        with self.las:
+            okt = self._okter.pop(okt_id, None)
+            if okt is None:
+                return
+            for operasjon in okt.operasjoner.values():
+                operasjon.ugyldiggjor()  # et senere svar publiseres ikke
+            okt.operasjoner.clear()
         okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
         if utlopt:
             self._utlopte[okt_id] = None
