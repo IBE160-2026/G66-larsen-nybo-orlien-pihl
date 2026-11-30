@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "makroer/melding.html" import melding %}
+
+{% block title %}Forespørselen kunne ikke godkjennes – Supersøker{% endblock %}
+
+{% block bruker %}{% if epost %}{% include "logg_ut.html" %}{% endif %}{% endblock %}
+
+{% block content %}
+{% call melding("feil", tittel="Forespørselen kunne ikke godkjennes.", autofokus=true) %}Gå til <a class="lenke" href="/">forsiden</a> og prøv igjen.{% endcall %}
+{% endblock %}

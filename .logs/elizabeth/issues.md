@@ -36,3 +36,5 @@
 - [ ] 2026-11-25 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — README-ens mappetabell (#39): testparene i `tests/fixtures/` er også appdata (FR-27)
 - [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — gruppa vedtar kuttlinjen (3.12.) og flyttingen av story 3.5 i PR #45
 - [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26)
+- [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — PR «Story 1.3–1.5» fra gh-30-konto må opprettes etter push (reviewer Helle) (løst 2026-11-30: PR #53 opprettet)
+- [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — 19 ruff-feil i Mirandas tests/testgrunnlag/kontroller.py gjør at `ruff check .` feiler på main (løst 2026-11-30: Miranda rettet i PR #57)

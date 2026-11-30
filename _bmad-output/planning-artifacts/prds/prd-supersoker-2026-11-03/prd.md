@@ -104,7 +104,7 @@ En besøkende kan opprette en brukerkonto med e-postadresse og passord.
 
 **Konsekvenser (testbare):**
 - E-postadressen må ha gyldig format og kan bare brukes av én konto.
-- Passordet må ha minst 8 tegn. Det finnes ingen andre passordregler.
+- Passordet må ha minst 8 og høyst 256 tegn. Det finnes ingen andre passordregler (ikke krav til store bokstaver, tall eller spesialtegn).
 - Kontoen lagrer ikke navn. Navnet i søknadsbrevet hentes fra CV-en (FR-16).
 - Ugyldig inndata gir en melding som sier hva som er feil og hvordan det rettes. E-postadressen beholdes, passordet tømmes.
 - Passord lagres bare som sikker hash.
@@ -556,8 +556,9 @@ Vedtakene er innarbeidet i kravene. Begrunnelse og hvem som besluttet står i [.
 | 14 | «Teksten» som fellesbegrep og knappen «Lag tekst» | v1 | §3, UJ-1, FR-15–FR-21 |
 | 15 | Appen er laget for datamaskin; ingen mobil- eller nettbrettvisning i v1 | v1 | NFR-2, §6, §7.3 |
 | 16 | Bør-punktene fra vedtak 10 avgjøres: 25-minuttersvarselet utsettes, serverens avvisning av duplikater og ignorering av sene svar blir del av v1. Betalte modellkall styres av én ansvarlig med automatisk reservasjon og sperre før hvert kall; ukjent restbudsjett sperrer betalt modus. Den felles kostnadsoversikten føres i et Teams-dokument utenfor appen, så bare brukerkontoen lagres permanent | v1 | FR-22, FR-23, FR-30, NFR-6, §7.2, §7.3, T-6, T-10 |
+| 17 | Passord har minst 8 og høyst 256 tegn, og ingen andre regler. Taket hindrer at Argon2id-hashing av svært lange passord binder opp serveren. Dette presiserer FR-1, som tidligere bare satte en nedre grense | v1 | FR-1, FR-2 |
 
-Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag.
+Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en.
 
 ## 10. Antakelser
 
