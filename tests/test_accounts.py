@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from app import accounts
-from app.accounts import EpostIBruk, Kontolager, opprett_testbruker
+from app.accounts import EpostIBruk, Kontolager
 
 
 @pytest.fixture
@@ -104,17 +104,17 @@ def test_passordgrenser():
     assert accounts.passord_feil("a" * 257) == accounts.MELDING_PASSORD_LANGT
 
 
-def test_testbruker_opprettes_med_hash_og_dupliseres_ikke(lager, tmp_path):
+def test_testbruker_ligger_bare_i_ram(lager, tmp_path):
     fil = tmp_path / "testbruker.json"
     fil.write_text(json.dumps({"epost": "test@eksempel.no", "passord": "testpassord1"}))
-    opprett_testbruker(lager, fil)
-    opprett_testbruker(lager, fil)
+    lager.last_testbruker(fil)
     assert lager.kontroller("test@eksempel.no", "testpassord1") is not None
     with sqlite3.connect(lager.database) as forbindelse:
-        assert forbindelse.execute("SELECT COUNT(*) FROM konto").fetchone() == (1,)
+        assert forbindelse.execute("SELECT COUNT(*) FROM konto").fetchone() == (0,)
 
 
 def test_manglende_testbrukerfil_gir_ingen_testbruker(lager, tmp_path):
-    opprett_testbruker(lager, tmp_path / "finnes-ikke.json")
+    lager.last_testbruker(tmp_path / "finnes-ikke.json")
+    assert not lager.testbruker_tilgjengelig()
     with sqlite3.connect(lager.database) as forbindelse:
         assert forbindelse.execute("SELECT COUNT(*) FROM konto").fetchone() == (0,)

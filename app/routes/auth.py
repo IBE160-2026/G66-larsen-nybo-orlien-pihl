@@ -22,7 +22,11 @@ def _side(request: Request, mal: str, status: int = 200, **kontekst) -> HTMLResp
     svar = request.app.state.templates.TemplateResponse(
         request,
         mal,
-        {"csrf_token": token, "testbruker_finnes": request.app.state.testbruker_finnes, **kontekst},
+        {
+            "csrf_token": token,
+            "testbruker_finnes": request.app.state.kontoer.testbruker_tilgjengelig(),
+            **kontekst,
+        },
         status_code=status,
     )
     sett_cookie(svar, request, CSRF_COOKIE, token)

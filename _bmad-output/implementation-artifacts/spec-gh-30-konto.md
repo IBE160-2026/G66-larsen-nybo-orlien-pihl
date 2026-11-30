@@ -118,3 +118,12 @@ Selvgransking mot diffen (ingen delagenter brukt). Alle funn er egne.
 - `uv run pytest` -- expected: alle tester består
 - `uv run ruff check .` og `uv run ruff format --check .` -- expected: ingen funn
 - Start `uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000`, åpne `/` -- expected: sendt til innlogging, testbruker virker
+
+## Endringsforslag etter kryssgjennomgang av PR #53
+
+Forslaget er implementert for lokal verifisering og avventer gruppas godkjenning. Det erstatter ved godkjenning punktene over om å opprette den faste testbrukeren i SQLite og slette den ved overgang til API-modus.
+
+- **FR-3.** Vanlig mock-oppstart leser innloggingsdata fra eksisterende testdata og bygger en demoidentitet med Argon2id-hash i RAM. API-modus leser ikke filen. En ordinær konto med samme adresse har forrang i begge moduser. Ved kollisjon skjules testbrukerhenvisningen i mock.
+- **AD-1 og AD-2.** SQLite beholder kontotabellen med intern ID, e-post og passordhash. Hver demoøkt er en vanlig RAM-økt og forsvinner ved omstart. Demoidentiteten opprettes på nytt ved hver mock-oppstart.
+- **Overgang.** En ny eller tom database uten versjonsmarkør merkes med SQLite-metadata i samme transaksjon som tomheten bekreftes. En database med eksisterende kontoer og ukjent opphav kan brukes i mock med uendret innhold, men API-oppstart avvises. Ingen rader slettes eller merkes individuelt. Bruk en ny databasebane i API-modus og behold den gamle filen. Eventuell overføring av gamle kontoer krever en separat, eksplisitt gjennomgang. En eldre programversjon som kan lagre testkontoer skal ikke skrive til en database merket av denne versjonen.
+- **Fortsatt åpent.** Passordgrensen på 256 tegn må avklares mot FR-1. CSRF og eventuell binding til serverøkten vurderes separat med #35.
