@@ -4,7 +4,7 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-11-30:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut) og inndataene i steg 1 står. Steg 1 er ennå ikke koblet til gap-analysen, så «Analyser kravene» kontrollerer og lagrer inndataene, men viser ingen analyse. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-11-30:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1 og gap-analysen i steg 2 virker i mock-modus. Svarene i steg 2 lagres ikke ennå, «Lag tekst» og steg 3 mangler, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
 
 ## Forutsetninger
 
@@ -66,23 +66,32 @@ Etter innlogging legger du inn CV-en og stillingsannonsen:
 - **Annonse:** Lim inn teksten, høyst 10 000 tegn.
 - **Stilling og arbeidsgiver:** Første «Analyser kravene» viser de to feltene under annonsen, forhåndsutfylt når annonsen oppgir dem entydig. Kontroller dem, og trykk én gang til.
 
-I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv tekst.
+I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv tekst. Raskeste vei gjennom appen er å trykke den, og så «Analyser kravene» to ganger.
 
-### Testdata
+## Steg 2: Gap-analyse
+
+Steg 2 viser kravene CV-en ikke dokumenterer, kravene den dokumenterer med et ordrett sitat fra CV-en, og vilkår fra annonsen. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen.
+
+- «Endre CV eller annonse» går tilbake til steg 1. Analysen beholdes så lenge CV, annonse, stillingstittel og arbeidsgiver er uendret, og da kommer du til den igjen uten ny analyse. Endrer du noe av det, forkastes analysen. Steg 1 låses ikke ennå (story 3.5).
+- Svarfeltene kan fylles ut, men svarene **lagres ikke** og forsvinner når du forlater eller oppdaterer siden. «Lag tekst» er deaktivert til steg 3 er bygget.
+
+## Testdata i mock-modus
 
 Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). Slik bruker du ett av dem:
 
 1. Legg inn CV-en: lim inn `cv.txt` fra mappen til testparet, eller last opp PDF-en med samme navn i `tests/testgrunnlag/pdf/`.
 2. Lim inn `annonse.txt` fra den samme mappen.
+3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
 
-Mock-adapteren velger testparets scenario når både CV og annonse stemmer med det (ulike mellomrom og linjeskift gjør ingenting). All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Så lenge steg 1 ikke er koblet til analysen, kan scenariovalget ikke ses i appen. Denne testen laster opp alle fire PDF-ene gjennom appen og kontrollerer valget:
+Mock-adapteren velger testparets scenario når både CV og annonse stemmer med det (ulike mellomrom og linjeskift gjør ingenting). All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
 
 ```sh
-uv run pytest tests/test_steg_1.py -k testparenes
+uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
 ```
 
-Kjente begrensninger:
+## Kjente begrensninger i steg 1 og 2
 
+- Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes mellom sidene, så én svært tung side kan ikke avbrytes.
 - Uten JavaScript forkastes en forespørsel over 2,5 MB før den leses, så tekst du har skrevet siden forrige innsending, går tapt. Det lagrede innholdet beholdes.
 - Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». Ellers fyller du dem inn selv. Kontroller også funnene.
@@ -98,7 +107,7 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` bruker en ekte språkmodell. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` er ment for en ekte språkmodell, men den er ikke koblet til ennå: analysen svarer da at språkmodellen ikke er satt opp, og bruker aldri mock i stedet. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
 

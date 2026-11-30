@@ -21,14 +21,17 @@
   evidence: Rutene aksepterer bare POST. Brukeren kan treffe det via en gammel lenke eller ved å skrive adressen.
 
 - source_spec: `spec-gh-31-cv-og-annonse.md`
-  summary: Koble steg 1 til gap-analysen etter at PR #59 er merget (beslutning 1 i spesifikasjonen). PR-en for #31 er ikke ferdig før dette er gjort.
-  evidence: PR #59 var godkjent, men umerget og i konflikt 2026-11-30. I dag lagrer et gyldig andre «Analyser kravene» bare inndataene og viser steg 1 igjen.
+  summary: Midlertidig avvik fra AD-4 til story 3.5. Steg 1 låses ikke etter analyse, og analysen forkastes når CV, annonse eller stilling faktisk endres.
+  evidence: Besluttet av Helle 2026-11-30. Låst steg 1 og dialogen «Endre CV eller annonse» hører til story 3.5. Uendret grunnlag gir ikke nytt kall, og går til steg 2 uten meldingen «Endre CV-en eller annonsen før du analyserer på nytt.» (story 2.6), som hører til den låste flyten.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
-  summary: Midlertidig avvik fra AD-4, som gjelder fra koblingen bygges. Steg 1 låses ikke, og fram til story 3.5 forkastes analysen når CV, annonse eller stilling faktisk endres.
-  evidence: Besluttet av Helle 2026-11-30. Låst steg 1 og dialogen «Endre CV eller annonse» hører til story 3.5. Uendret grunnlag skal ikke gi nytt kall.
+  summary: Svarene i steg 2 lagres ikke, så de forsvinner ved navigering og sideoppdatering. Må løses med story 1.8 og 2.8 før «Lag tekst» (#34) kan bruke dem.
+  evidence: Lagring av svar er holdt utenfor #31. Mock-hjelpeteksten sier «Svaret brukes bare i denne søknaden», og feltet ser ferdig ut. Det samme gjelder tekst i steg 1 som ikke er sendt når brukeren følger en lenke.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
-  summary: Bytt det innebygde skriptet for handlingslinjen i `steg_2.html` med `static/handlingslinje.js` etter PR #59.
-  evidence: Skriptet finnes midlertidig to steder. `steg_2.html` er ikke endret i #31 for å unngå konflikt med PR #59.
+  summary: Når en ekte modelladapter kobles til (epic 4), må kallet kjøres utenfor hendelsesløkka, økt og revisjon sjekkes på nytt før analysen publiseres (AD-4, PR #64), og leverandørfeil få egne meldinger.
+  evidence: «Analyser kravene» kaller adapteren synkront. Det holder for mock, som svarer lokalt. Bare `UgyldigAnalyse` og manglende adapter håndteres.
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Stillingstittel og arbeidsgiver har ingen egen lengdegrense. Gruppa bør velge en før feltene sendes til en språkmodell.
+  evidence: Bare mottaksgrensen på 2 500 000 byte begrenser dem. Verken PRD-en eller spesifikasjonen setter en grense.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Tidsbudsjettet for PDF-lesing kan ikke avbryte én tung side.
   evidence: Budsjettet sjekkes mellom sidene. Filgrensen, sidegrensen og pypdfs egne dekomprimeringsgrenser begrenser skaden. En hard grense krever uttrekk i en egen prosess.

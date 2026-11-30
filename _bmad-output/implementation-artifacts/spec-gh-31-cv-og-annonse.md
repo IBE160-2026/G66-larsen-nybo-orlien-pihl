@@ -81,17 +81,17 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Grenen -- merge `origin/miranda-issue33-oppfolging` inn før koblingen til steg 2
+- [x] Grenen -- merge `origin/miranda-issue33-oppfolging` inn før koblingen til steg 2
 - [x] `pyproject.toml`, `uv.lock`, `tests/test_mock_adapter.py` -- legg til pypdf, fjern `importorskip`
 - [x] `app/documents.py` -- grenser, TXT/PDF-uttrekk med parsergrenser, gjenkjenning av tittel og arbeidsgiver
-- [ ] `app/application.py` -- brukstilfellene: lagre grunnlag, lese fil, laste eksempel, kontrollere, analysere og forkaste utdatert analyse (AD-1)
+- [x] `app/application.py` -- brukstilfellene: lagre grunnlag, lese fil, laste eksempel, kontrollere, analysere og forkaste utdatert analyse (AD-1)
 - [x] `app/models/mock.py` -- offentlig funksjon for testpar 1 som eksempel; `EKSEMPELMERKNAD` lik teksten i EXPERIENCE.md
-- [ ] `app/sessions.py` -- stillingsfelt, stegtilstand og analyse i `Arbeidsomrade`
+- [x] `app/sessions.py` -- stillingsfelt, stegtilstand og analyse i `Arbeidsomrade`
 - [x] `app/routes/steg_1.py`, `pages.py`, `main.py` -- GET `/`, POST `/steg-1`, `registrer_aktivitet`, mottaksgrense, felles `no-store` utenom `/static`; slett `index.html`
-- [ ] `app/routes/steg_2.py` -- `GET /gap-analyse` med `no-store`; demosvarene kommer som argument, ikke fra mock-importen
+- [x] `app/routes/steg_2.py` -- `GET /gap-analyse` med `no-store`; demosvarene kommer som argument, ikke fra mock-importen
 - [x] `app/templates/steg_1.html`, `static/stil.css` -- kort, veksler, sidekolonne, stillingsdel, handlingslinje
-- [ ] `app/static/handlingslinje.js`, `steg_2.html` -- felles skript som holder fokusert flerlinjefelt synlig
-- [ ] `tests/test_documents.py`, `tests/test_steg_1.py`, `tests/test_pages.py` -- hver rad i matrisen, og testene under
+- [x] `app/static/handlingslinje.js`, `steg_2.html` -- felles skript som holder fokusert flerlinjefelt synlig
+- [x] `tests/test_documents.py`, `tests/test_steg_1.py`, `tests/test_pages.py` -- hver rad i matrisen, og testene under
 - [x] `README.md`, `EXPERIENCE.md`, `epics.md`, `deferred-work.md` -- scenarioer for alle fire testpar, mappetabell, nye tekster og «Gjenstår», én merketekst i story 2.1, avviket fra AD-4 og at huskelistevalget er løst
 
 **Acceptance Criteria:**
@@ -104,9 +104,13 @@ context:
 
 ## Implementation Notes
 
-**Koblingen venter på PR #59 (2026-11-30).** PR-en var godkjent, men umerget og i konflikt. Alt som ikke trenger den, er bygget. Dette gjenstår: brukstilfellene for å analysere og forkaste, analysen i `Arbeidsomrade`, `GET /gap-analyse`, matriseradene «Analyse» til og med «Direkte steg 2» med tester, og flytting av skriptet ut av `steg_2.html`. Fram til da lagrer et gyldig andre «Analyser kravene» bare inndataene. Ingen ny tekst er lagt inn for den mellomtilstanden. PR-en for #31 bør ikke merges før koblingen er på plass.
+**Rekkefølge (2026-11-30):** Alt som ikke trengte PR #59, ble bygget først. Koblingen ble bygget etter at grenen til #59 var merget inn (11c8930, se endringsloggen). #59 må merges til `main` før PR-en for #31.
 
 **Valg underveis:**
+- Økten tar vare på analysen sammen med grunnlaget den ble laget av (`Analysert`) og scenarioet (AD-5). «Uendret» avgjøres ved å sammenligne verdiene, så en endring forkaster analysen uansett hvilken knapp den kom med. Det er ingen egne revisjonsnumre.
+- Overskriftsfokus ved stegbytte bruker det samme engangsfeltet som ellers styrer fokus. Det settes av «Analyser kravene». En lenke til steg 2 eller tilbake til steg 1 gir ikke fokus på `h1`, fordi `GET` ikke kan skilles fra sideoppdatering.
+- API-modus har ingen adapter. «Analyser kravene» viser da «Manglende nøkkel eller ugyldig oppsett» fra EXPERIENCE.md, og mock brukes aldri i stedet.
+- En avvist analyse og manglende adapter svarer med 502 og steg 1, med meldingen over handlingslinjen.
 - Skjemaet leses i ruten med `max_part_size` lik mottaksgrensen, så lang innlimt tekst gir feltfeil og ikke Starlettes engelske JSON.
 - Når mottaksgrensen passeres, er CSRF-tokenet ikke lest. Svaret (413) lagrer ingenting og teller ikke som aktivitet.
 - `no-store` settes av en mellomvare på alt utenom `/static`.
@@ -116,8 +120,11 @@ context:
 - Testen for pypdfs dekomprimeringsgrense feilet først, fordi testsiden manglet skrift, så pypdf aldri pakket ut innholdet. Feilen lå i testen, ikke i appen.
 - Den første testen av loggene besto også uten loggsperren, så den viste ingenting. Den fikk en PDF der pypdf siterer innhold fra fila i en advarsel, og feiler nå uten sperren.
 - Nettleserkontrollen viste at knappene i eksempelspørsmålet sto inntil hverandre, så fokusringen overlappet. Rettet i `stil.css`. Testene fanget det ikke.
+- `steg_2.html` (PR #51) hadde ingen «Logg ut», som EXPERIENCE.md krever på alle sider etter innlogging. Lagt til da siden fikk en rute.
+- Mistanke om at Enter på et valgkort ville sende svarskjemaet uten mottaker ble prøvd i Edge, med og uten JavaScript. Ingenting ble sendt, så ingenting er endret.
+- For koblingen ble ti sikringer fjernet én om gangen (blant annet forkasting, sperren mot nytt kall, eksempel-CV-en i sitatkontrollen og at API-modus ikke bruker mock). `tests/test_steg_1.py` slo ut hver gang.
 
-**Kontroll i nettleser:** Edge uten vindu, styrt av et engangsskript med Playwright (ikke lagt i repoet), ved 1024×700, 1024×560, 1440×900 og uten JavaScript: Tab og Shift+Tab, fokus ved feil, stillingsdel og eksempelspørsmål, Enter, veksler, opplasting, for store filer (også 30 MB mot uvicorn) og ingen sidelengs rulling. Skjermleser og andre nettlesere er ikke testet.
+**Kontroll i nettleser:** Edge uten vindu, styrt av engangsskript med Playwright (ikke lagt i repoet), ved 1024×700, 1024×560, 1440×900 og uten JavaScript. Steg 1: Tab og Shift+Tab, fokus ved feil, stillingsdel og eksempelspørsmål, Enter, veksler, opplasting, for store filer (også 30 MB mot uvicorn) og ingen sidelengs rulling. Steg 2 og koblingen: fokus ved stegbytte, Tab og Shift+Tab, høyt og for langt svar over handlingslinjen, begge veier mellom stegene, at uendret tekst fra tekstfelt og PDF ikke gir nytt kall, modellfeilen og «Logg ut». Skjermleser og andre nettlesere er ikke testet.
 
 ## Spec Change Log
 

@@ -206,6 +206,8 @@ Oppførsel. Utseendet står i [DESIGN.md → Components](DESIGN.md#components).
 | Låst etter analyse | CV, annonse, tittel og arbeidsgiver er skrivebeskyttet, ikke deaktivert, så de kan leses. `melding-info` forklarer det. Linjen viser «Endre CV eller annonse» og «Til gap-analysen →». |
 | Ulåst etter «Forkast og endre» | Analyse, svar og tekst er borte; CV og annonse kan redigeres. Uten endring gir «Analyser kravene» meldingen om uendret analyse, og intet kall (FR-21). |
 
+**Midlertidig til story 3.5 (valgt 2026-11-30, #31):** de to siste radene er ikke bygget. Steg 1 er ikke låst etter analyse. Stegindikatoren lenker til steg 2, analysen forkastes når CV, annonse eller stilling faktisk endres, og «Analyser kravene» med uendret grunnlag går til steg 2 uten nytt kall.
+
 **Stillingstittel og arbeidsgiver (FR-9, valgt 4.1):**
 1. Første «Analyser kravene» kontrollerer CV og annonse. Er de gyldige, vises delen «Stilling og arbeidsgiver» **under annonsen** på samme side. Ingen modell kalles.
 2. Delen vises **alltid**, også når begge verdiene er funnet, slik at de kan rettes. Funne verdier er forhåndsutfylt. Et felt uten entydig funn er tomt og forklarer hvorfor opplysningen trengs.
@@ -292,7 +294,7 @@ Atferd (NFR-1, NFR-3). Kontrast står i [DESIGN.md → Colors](DESIGN.md#colors)
 
 **Kjent begrensning:** Fordi minstebredden er 1024 px (vedtak 15), må brukere med sterk zoom rulle sidelengs. Det oppfyller ikke WCAG 2.1 kriterium 1.4.10 (reflow). NFR-1 krever AA for kontrast; spesifikasjonen hevder ikke at hele appen oppfyller AA.
 
-**Ikke kontrollert:** Denne spesifikasjonen ble skrevet uten test med tastatur, skjermleser eller brukere, fordi det bare fantes statiske skisser. Tab-rekkefølge, fokus og handlingslinje i inndatadelen av steg 1 er siden kontrollert med et nettleserskript i Edge ved 1024 og 1440 px (2026-11-30, #31). Skjermleser og brukere er ikke testet. Kontrolleres i T-7 og i #37.
+**Ikke kontrollert:** Denne spesifikasjonen ble skrevet uten test med tastatur, skjermleser eller brukere, fordi det bare fantes statiske skisser. Tab-rekkefølge, fokus og handlingslinje i steg 1 og steg 2 er siden kontrollert med et nettleserskript i Edge ved 1024 og 1440 px (2026-11-30, #31). Skjermleser og brukere er ikke testet. Kontrolleres i T-7 og i #37.
 
 ## Responsive & Platform
 
