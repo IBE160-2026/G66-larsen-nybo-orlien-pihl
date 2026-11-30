@@ -60,7 +60,7 @@ def logg_inn_side(request: Request, utlopt: int = 0) -> Response:
 def logg_inn(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     konto = request.app.state.kontoer.kontroller(epost, passord)
     if konto is None:
@@ -84,7 +84,7 @@ def opprett_konto_side(request: Request) -> Response:
 def opprett_konto(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     epost = accounts.normaliser_epost(epost)
     feil = {}
@@ -109,4 +109,5 @@ def logg_ut(request: Request, csrf: str = Form("")) -> Response:
     request.app.state.okter.slett(request.cookies.get(OKT_COOKIE))
     svar = RedirectResponse("/logg-inn", status_code=303)
     svar.delete_cookie(OKT_COOKIE, path="/")
+    svar.delete_cookie(CSRF_COOKIE, path="/")  # tokenet hørte til den avsluttede økten
     return svar
