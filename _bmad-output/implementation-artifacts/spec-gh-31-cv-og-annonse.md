@@ -2,7 +2,7 @@
 title: 'Steg 1: CV og annonse, filinnlesing, tittel og arbeidsgiver (issue #31, story 2.2–2.5)'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '9b67a3338f5f116930d9105badd703d4e9cdf941'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -130,14 +130,65 @@ context:
 
 - **2026-11-30, endret av Helle (valg A):** i vedtak 1 sto «PR #59 må være merget først». PR #59 er godkjent, men hadde en konflikt i mappetabellen i `README.md` og var ikke merget. Siden koden alt er gjennomgått, merges grenen hennes inn hos oss, og konflikten løses her. Mirandas gren endres ikke. Dermed slipper vi at koblingen venter, og at fokus ved stegbytte og demosvarene må ettermonteres. **Behold:** #59 merges til `main` før PR-en for #31, ellers kommer endringene hennes inn gjennom vår PR.
 
+- **2026-11-30, etter granskingen, valgt av Helle:**
+  - **Funn:** `finn_stilling` ga «Oslo», «2027» og «hjemmekontor» som arbeidsgiver, i strid med FR-9. Årsaken var regelen i designnotatene.
+  - **Endret:** regelen «navnet går igjen i annonsen» er fjernet, og leddet må ha stor forbokstav og et virksomhetsord. To nye designnotater: valgt, ikke innlest fil, og merkelappen på eksempelsitatene.
+  - **Unngår:** forhåndsutfylt feil arbeidsgiver, en fil som forkastes stille, og eksempelsitater merket som brukerens egne.
+  - **Avvik fra arbeidsflyten:** koden rulles ikke tilbake og bygges ikke på nytt. Endringen er på få linjer og rettes målrettet.
+  - **Behold:** merkede linjer går foran, tittel med « / » er tvetydig, og alle fasitene for testparene og T-9 gjelder uendret.
+- **2026-11-30, godkjent av Helle:** i API-modus uten adapter vises «Manglende nøkkel eller ugyldig oppsett», og mock brukes aldri. Uendret grunnlag går til steg 2 uten meldingen fra story 2.6.
+
 ## Review Triage Log
+
+**Runde 1, 2026-11-30.** G = grensetilfeller, B = Blind Hunter (i rekkefølgen de ble levert), V = verifiseringshull. «Gjenskapt» betyr kjørt og sett. Etter rettingene besto 482 tester, og nettleserkontrollene i Edge hadde ingen feil.
+
+| Nr. | Funn | Vurdering | Vei | Begrunnelse |
+|---|---|---|---|---|
+| G1 | Dobbelttrykk på første «Analyser kravene» tømmer stillingsfeltene | medium | patch | Gjenskapt: 303 og så 422 med tom tittel. Rettet med test. |
+| G2 | Enter på et valgkort i steg 2 sender GET-ruten en POST | maybe-false | defer (ville vært medium) | Egen prøve i Edge, med og uten JavaScript: ingenting sendes. Firefox og WebKit er ikke installert. Avgjøres ved prøve i Firefox. |
+| G3 | GET /steg-1 gir engelsk 405-JSON | low | forkastet | Gjenskapt, men krever at brukeren åpner adressen til en feilvisning på nytt. Rettingen krever en ny rute. |
+| G4 | For lang innlimt tekst gir melding om for stor fil | low | forkastet | Krever over 2,5 millioner tegn. Matrisen foreskriver meldingen, og en annen krever ny tekst. |
+| G5 | Et tregt uttrekk kan overskrive nyere arbeid | medium | defer | Stemmer ut fra koden. Vern mot sene svar er story 1.9 (PR #64), som intensjonen holder utenfor. |
+| G6 | Ord som «hjemmekontor» godtas som arbeidsgiver | medium | bad_spec, rettet målrettet | Gjenskapt. Samme årsak som B5. Helle valgte å stramme inn regelen. |
+| G7 | Et stedsnavn som går igjen, godtas som arbeidsgiver | medium | bad_spec, rettet målrettet | Gjenskapt med «Oslo». Samme gruppe som G6. |
+| G8 | PDF etter en BOM leses som tekst | low | patch | Gjenskapt: PDF-kildekoden havnet som tekst. Direkte retting med test. |
+| G9 | Stor utpakket PDF-tekst har ingen samlet grense | low | forkastet | pypdf begrenser hver strøm, og tidsbudsjettet sjekkes mellom sidene. Ikke påvist, og rettingen er et nytt vern. |
+| G10 | En test kaller create_app() og leser lokal .env | low | defer | git blame: testen kommer fra PR #59, ikke fra denne storyen. |
+| G11 | GET /gap-analyse registrerer ikke aktivitet | low | defer | Matrisen sier at GET ikke teller. Avviket fra AD-2 var ikke ført som utsatt. Samme gruppe som B11. |
+| B1 | Steg 2 viser eksempelsitater som «Fra CV-en din» | medium | hull i intensjonen, avklart og rettet | Stemmer i malen. Helle valgte «Fra eksempel-CV-en». |
+| B2 | Merknaden om egen tekst mangler utheving | low | patch | EXPERIENCE.md har uthevet første setning. |
+| B3 | README sier at mellomrom og linjeskift ikke betyr noe | medium | patch | Gjenskapt: doble mellomrom i CV-en gir eksempelet for alle fire testpar. |
+| B4 | README lover vilkår som mock aldri gir | low | patch | mock.py returnerer alltid en tom liste. |
+| B5 | Appen gjetter arbeidsgiver, i strid med FR-9 | medium | bad_spec, rettet målrettet | Gjenskapt med «Oslo», «2027», «hjemmekontor» og «ungdomsskole». Årsaken var en regel i designnotatene. |
+| B6 | En valgt, ikke innlest fil forkastes stille | medium | hull i intensjonen, avklart og rettet | Stemmer i skriptet og ruten. Helle valgte å stoppe med melding. |
+| B7 | Lang innlimt tekst gir filfeil | low | forkastet | Samme påstand og begrunnelse som G4. |
+| B8 | En treg opplasting kan overskrive nyere arbeid | medium | defer | Samme gruppe som G5. |
+| B9 | PDF-avvisninger sier ikke hva som er galt | low | forkastet | Matrisen foreskriver «Uleselig fil», også over parsergrensene. Meldingene oppgir PRD-ens grenser. |
+| B10 | Endret annonse sletter rettede stillingsfelt | low | forkastet | Matrisen og story 2.4 krever ny lesing. Delen vises igjen med forklaring før analyse. |
+| B11 | Avvik fra AD-2 og NFR-1 er ikke ført, og aktivitet registreres før handlingen kontrolleres | low | defer | Avvikene sto bare i implementeringsnotatene. Den siste delen er falsk: spesifikasjonen sier at hver CSRF-gyldig POST teller. |
+| B12 | «Prøv igjen» og «Analyserer …» mangler og er ikke ført | low | defer | Hører til story 1.9 (PR #64). |
+| B13 | Steg 2 varsler ikke at svar går tapt | medium | defer | Lagring er holdt utenfor intensjonen (story 1.8 og 2.8). Et varsel krever ny tekst. |
+| B14 | Statusmeldinger etter omdirigering leses kanskje ikke opp | maybe-false | defer (ville vært medium) | Avgjøres ved prøve med skjermleser. |
+| B15 | Nettleseroppførselen har ingen test som kan kjøres igjen | medium | defer | Skriptene ligger utenfor repoet. Et testoppsett krever en ny avhengighet som gruppa må velge. Samme gruppe som V1 og V2. |
+| B16 | En ny test avhenger av lokal .env | low | defer | Samme gruppe som G10. |
+| B17 | Duplisert melding, duplisert no-store og misvisende alias | low | patch (alias forkastet) | De to dupliseringene er fjernet. Å bytte aliaset krever endring i gap_analyse.py bare for et navns skyld. |
+| B18 | Brukstilfellene er bundet til mock-adapteren | low | forkastet | En annen adapter gir scenario None, så grenen er da uten virkning. Demosvarene vises bare i mock. |
+| V1 | Ingen test dekker at handlingslinjen ikke skjuler felt | medium | defer | Forhåndsverifisert av laget. Krever nettlesertest. |
+| V2 | Nettleserskriptet i steg 1 kan fjernes uten at testene feiler | medium | defer | Forhåndsverifisert. Samme gruppe som V1. |
+| V3 | Ingen test av malen for for stor fil | low | patch | Forhåndsverifisert. Test lagt til. |
+| V4 | Huskelisten testes ikke med for lang tekst | low | patch | Forhåndsverifisert. Test lagt til. |
+| V5 | Utløp under for stor opplasting testes ikke | medium | patch | Forhåndsverifisert. Test lagt til. |
+| V6 | Ingen test av at steg 1 setter CSRF-informasjonskapselen | medium | patch | Forhåndsverifisert. Test lagt til. |
+| V7 | no-store settes to steder | low | patch | Samme gruppe som B17. |
 
 ## Design Notes
 
 - **Ett skjema** (`multipart/form-data`) med knappenavnet `handling`, så all tekst følger med ved hver handling. Enter i tittel- og arbeidsgiverfeltet skal utløse analyseknappen, ikke filknappen. Vellykkede handlinger gir 303 (oppdatering sender ikke på nytt); valideringsfeil gir 422 og lagrer teksten.
 - **Aktivitet:** hver CSRF-gyldig POST fra en aktiv økt teller, også med feltfeil. GET teller aldri. En GET-lenke i stegindikatoren kan ikke skilles fra oppdatering og teller derfor ikke.
 - **Veksleren** gjelder bare CV (FR-7) og vises bare med JavaScript; uten vises tekstfelt og filvelger samtidig. Lest fil erstatter CV-teksten.
-- **Stillingsfelt:** merkede linjer (`Stillingstittel:`, `Arbeidsgiver:`), ellers første linje delt ved siste « – ». Siste ledd godtas bare hvis navnet går igjen i annonsen eller inneholder et virksomhetsord (AS, ASA, SA, kommune, kontor, barnehage, skole, hotell). Tittel med « / » er tvetydig. Ellers tomt.
+- **Stillingsfelt:** merkede linjer (`Stillingstittel:`, `Arbeidsgiver:`), ellers første linje delt ved siste « – ». Siste ledd godtas bare når det har stor forbokstav og inneholder et virksomhetsord (AS, ASA, SA, kommune, kontor, barnehage, skole, hotell). Tittel med « / » er tvetydig. Ellers tomt.
+- **Valgt, ikke innlest fil:** «Analyser kravene» stopper med «Du har valgt en fil, men ikke lest den inn. Trykk «Les inn filen» først.» i CV-kortet, med og uten JavaScript. Å bytte til «Lim inn tekst» fjerner filvalget.
+- **Eksempel i steg 2:** er analysen det faste eksempelet, merkes sitatene «Fra eksempel-CV-en».
 - **PDF-grenser:** høyst 20 sider, tidsbudsjett sjekket mellom sidene, og pypdfs egne dekomprimeringsgrenser. Én tung side kan ikke avbrytes; det dokumenteres.
 - **For store filer:** nettleseren sjekker størrelsen først, så meldingen får filnavnet og fokus. Serveren har samme grense, og mottaksgrensen er omtrent 2,5 MB.
 - **Merketekst:** story 2.1 og 2.5 er uenige; EXPERIENCE.md går foran.

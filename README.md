@@ -70,7 +70,7 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 
 ## Steg 2: Gap-analyse
 
-Steg 2 viser kravene CV-en ikke dokumenterer, kravene den dokumenterer med et ordrett sitat fra CV-en, og vilkår fra annonsen. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen.
+Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
 
 - «Endre CV eller annonse» går tilbake til steg 1. Analysen beholdes så lenge CV, annonse, stillingstittel og arbeidsgiver er uendret, og da kommer du til den igjen uten ny analyse. Endrer du noe av det, forkastes analysen. Steg 1 låses ikke ennå (story 3.5).
 - Svarfeltene kan fylles ut, men svarene **lagres ikke** og forsvinner når du forlater eller oppdaterer siden. «Lag tekst» er deaktivert til steg 3 er bygget.
@@ -83,7 +83,7 @@ Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-d
 2. Lim inn `annonse.txt` fra den samme mappen.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
 
-Mock-adapteren velger testparets scenario når både CV og annonse stemmer med det (ulike mellomrom og linjeskift gjør ingenting). All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
 
 ```sh
 uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
@@ -94,7 +94,7 @@ uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes mellom sidene, så én svært tung side kan ikke avbrytes.
 - Uten JavaScript forkastes en forespørsel over 2,5 MB før den leses, så tekst du har skrevet siden forrige innsending, går tapt. Det lagrede innholdet beholdes.
-- Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». Ellers fyller du dem inn selv. Kontroller også funnene.
+- Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». I førstelinjen godtas arbeidsgiveren bare når den har stor forbokstav og inneholder AS, ASA, SA, kommune, kontor, barnehage, skole eller hotell. Andre arbeidsgivere, og alt annet appen ikke finner, fyller du inn selv. Kontroller også funnene.
 
 ## Konfigurasjon
 

@@ -35,3 +35,30 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Tidsbudsjettet for PDF-lesing kan ikke avbryte én tung side.
   evidence: Budsjettet sjekkes mellom sidene. Filgrensen, sidegrensen og pypdfs egne dekomprimeringsgrenser begrenser skaden. En hard grense krever uttrekk i en egen prosess.
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Opplasting mangler revisjonssjekk, så et tregt filuttrekk kan overskrive nyere CV-tekst og forkaste en nyere analyse.
+  evidence: `_les_fil` sjekker bare at økten er den samme etter uttrekket. Løses med vernet mot sene svar (story 1.9, PR #64). Alvorlighet medium (G5, B8).
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Prøv Enter på et valgkort i steg 2 i Firefox. Skjemaet har ingen innsendingsknapp og ingen mottaker før «Lag tekst» er bygget.
+  evidence: Medium, ikke verifisert (G2). Edge sender ingenting. Sender en annen nettleser skjemaet, får brukeren engelsk 405-JSON. En deaktivert innsendingsknapp i skjemaet vil hindre det.
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: `test_steg_2_overskriftsfokus_…` og andre tester i `tests/test_gap_analyse.py` kaller `create_app()` uten innstillinger og leser lokal `.env`.
+  evidence: Kommer fra PR #51 og #59. En utvikler med `SUPERSOKER_MODE=api` kan få feilende tester, og testene bruker den vanlige databasestien (G10, B16).
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Avvik fra AD-2 og NFR-1: lenkene mellom stegene teller ikke som aktivitet og flytter ikke fokus til `h1`. Skriving uten innsending teller heller ikke.
+  evidence: `GET` kan ikke skilles fra sideoppdatering. Økten kan utløpe mens brukeren leser eller skriver. Vurderes med story 1.8 (G11, B11).
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: «Prøv igjen» etter ugyldig modellsvar og deaktivert «Analyserer …» under analysen er ikke bygget.
+  evidence: EXPERIENCE.md krever begge. De hører til story 1.9 (PR #64) (B12).
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Steg 2 sier ikke på siden at svarene går tapt, og «Lag tekst» er deaktivert uten forklaring.
+  evidence: Alvorlighet medium (B13). Forsvinner når lagring (story 1.8 og 2.8) og steg 3 (#34) er bygget. Er de ikke ferdige før levering, trengs et varsel.
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Kontroller med skjermleser at «Eksempelet er lagt inn» og PDF-påminnelsen leses opp etter omdirigeringen.
+  evidence: Medium, ikke verifisert (B14). Meldingene har `role="status"`, men står i siden ved lasting, og da leses de ofte ikke opp. Tas i #37.
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Fokus, handlingslinje, veksler og filsjekk i nettleseren har ingen test i repoet. Gruppa bør velge et nettlesertestverktøy eller føre en datert manuell testplan.
+  evidence: `handlingslinje.js` og skriptet i `steg_1.html` kan fjernes uten at `uv run pytest` feiler. Kontrollene er gjort med engangsskript. Viktig for kriterium 3 (B15, V1, V2).
+- source_spec: `spec-gh-31-cv-og-annonse.md`
+  summary: Med det faste eksempelet sier steg 2 fortsatt «Står ikke i CV-en din» og «dokumentert i CV-en», selv om det gjelder eksempel-CV-en.
+  evidence: Sitatene er nå merket «Fra eksempel-CV-en», og merknaden står øverst. Resten krever nye tekster, som ikke er valgt.

@@ -97,6 +97,7 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Eksempel lastet inn | Eksempelet er lagt inn. Du kan trykke «Analyser kravene». | ny |
 | Eksempel over egen tekst | Feltene har allerede tekst. Eksempelet erstatter den. (Knappene «Behold teksten» / «Last inn eksempelet».) | ny |
 | Ingen fil valgt | Velg en fil før du leser den inn. | ny |
+| Valgt fil, ikke lest inn | **Du har valgt en fil, men ikke lest den inn.** Trykk «Les inn filen» først. (Når brukeren trykker «Analyser kravene». Står i CV-kortet. Å velge «Lim inn tekst» fjerner filvalget.) | ny |
 | For stor fil, ukjent filnavn | Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten. (Når mottaket stoppes før fila er lest.) | ny |
 | Stillingstittel ikke funnet | Vi fant ikke én tydelig stillingstittel i annonsen. Den trengs i overskriften og i teksten. | ny |
 | Arbeidsgiver ikke funnet | Vi fant ikke én tydelig arbeidsgiver i annonsen. Den trengs i overskriften og i teksten. | ny |
@@ -128,7 +129,7 @@ Fra det samlede forslaget, med mindre noe annet står.
 |---|---|---|
 | Logg inn | Supersøker viser hva CV-en din dokumenterer, og hjelper deg med en tekst som bare bygger på det som stemmer. | Under ingressen en nummerert liste: «Legg inn CV og annonse», «Se hvilke krav CV-en dokumenterer», «Få en tekst du kan redigere». I skjemakortet: «Testbruker står i README.» |
 | Steg 1 | Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en. | CV-feltet: «Lim inn hele CV-en.» Annonsefeltet: «Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.» (rettet etter FR-7) Filvalget (ny): «Velg CV-fil (TXT eller PDF)» og knappen «Les inn filen». Under annonsen (ny): etikettene «Stillingstittel» og «Arbeidsgiver», og teksten «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.» |
-| Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» |
+| Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» `bevis-klistremerke`: «Fra CV-en din», men «Fra eksempel-CV-en» (ny) når analysen er det faste eksempelet i mock. |
 | Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. | – |
 
 ### Dialoger
