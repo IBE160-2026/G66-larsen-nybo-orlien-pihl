@@ -17,3 +17,10 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-gh-30-konto.md`
   summary: `GET /logg-ut` gir FastAPI-ens engelske 405-svar i stedet for en norsk feilside.
   evidence: Rutene aksepterer bare POST. Brukeren kan treffe det via en gammel lenke eller ved å skrive adressen.
+
+- source_spec: spec-pr63-csrf.md
+  summary: Skill levetiden til det anonyme CSRF-skjemaet fra økttokenet.
+  evidence: Den eksisterende delte cookien kan ugyldiggjøre før-innloggingsskjema i en annen fane og brukes på nytt som anonymt token etter utløp. Den gir ingen godkjenning i øktbundet modus uten en aktiv økt.
+- source_spec: spec-pr63-csrf.md
+  summary: Bruk samme øktoppslag for innlogget visning og skjematoken.
+  evidence: De eksisterende doble oppslagene på forsiden og feilsiden kan gi innlogget visning med utløpt token dersom økten forsvinner mellom oppslagene.
