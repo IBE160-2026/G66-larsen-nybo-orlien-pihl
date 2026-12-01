@@ -127,7 +127,7 @@ def test_hver_bruker_beholder_sine_egne_svar(flyt):
 def test_sen_innsending_kan_ikke_overskrive_nyere_svar(flyt, monkeypatch):
     klient, _ = flyt
     mottatt, fortsett = Event(), Event()
-    opprinnelig = steg_2._les_svar
+    opprinnelig = steg_2.les_svar
 
     async def les_styrt(request, som_json):
         data = await opprinnelig(request, som_json)
@@ -136,7 +136,7 @@ def test_sen_innsending_kan_ikke_overskrive_nyere_svar(flyt, monkeypatch):
             assert await run_in_threadpool(fortsett.wait, TIMEOUT)
         return data
 
-    monkeypatch.setattr(steg_2, "_les_svar", les_styrt)
+    monkeypatch.setattr(steg_2, "les_svar", les_styrt)
     traad, resultat = i_tradd(lagre, klient, skjema(klient, tekst="Eldre svar"))
     try:
         assert mottatt.wait(TIMEOUT)

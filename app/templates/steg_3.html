@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "makroer/sideoverskrift.html" import sideoverskrift %}
+{% from "makroer/tekstfelt.html" import tekstfelt %}
+{% from "makroer/melding.html" import melding, eksempelmelding %}
+
+{% set aktivt_steg = 3 %}
+{% set steg_lenker = {1: "/", 2: "/gap-analyse"} %}
+{% set grunnlag = resultat.kildegrunnlag %}
+{% set merknad = resultat.scenario.merknad if resultat.scenario else none %}
+
+{% block title %}Teksten – Supersøker{% endblock %}
+
+{% block bruker %}{% include "logg_ut.html" %}{% endblock %}
+
+{% block content %}
+{{ sideoverskrift("Nå gjør du teksten", "til din.", overtittel="Steg 3 av 3", autofokus=fokuser_overskrift) }}
+{% if merknad %}{{ eksempelmelding(merknad) }}{% endif %}
+<div class="brev-ark">
+  {# Redigering kommer i story 3.3 #}
+  {{ tekstfelt("brev", "Søknadsbrev" if resultat.resultattype == "helt_soknadsutkast" else "Forslag til formuleringer",
+       "brev", flerlinje=true, verdi=resultat.tekst, readonly=true, attributter={"rows": 18}) }}
+</div>
+{% if resultat.veiledning %}
+{% call melding("info", tittel="Veiledning – ikke del av søknaden") %}
+<ul>{% for rad in resultat.veiledning %}<li>{{ rad }}</li>{% endfor %}</ul>
+{% endcall %}
+{% endif %}
+{% endblock %}
+
+{% block sidekolonne %}
+<section class="sideboks">
+  <h2 class="overtittel">Teksten bygger på</h2>
+  <p class="hjelpetekst">Grunnlag for den genererte teksten. Egne redigeringer kontrolleres ikke automatisk.</p>
+  {% if merknad %}{{ eksempelmelding(merknad) }}{% endif %}
+  <ul class="kildeliste">
+    <li>
+      <span class="kilde-merkelapp">Stilling og arbeidsgiver</span>
+      <span class="kilde-tekst">{{ grunnlag.stilling.tittel }}, {{ grunnlag.stilling.arbeidsgiver }}</span>
+    </li>
+    {% for sitat in grunnlag.cv_sitater %}
+    <li>
+      <span class="kilde-merkelapp">{{ "Fra eksempel-CV-en" if merknad else "Fra CV-en din" }}</span>
+      <span class="kilde-tekst">«{{ sitat.sitat }}»</span>
+    </li>
+    {% endfor %}
+    {% for krav in grunnlag.manglende_krav %}
+    <li>
+      <span class="kilde-merkelapp">{{ krav.krav }}</span>
+      <span class="kilde-tekst">{{ "Besvart" if krav.svar_gitt else "Ikke nevnt i teksten" }}</span>
+      {% if krav.svar_gitt %}
+      <span class="kilde-merkelapp">Oppgitt av deg. Supersøker har ikke kontrollert det.</span>
+      <span class="kilde-tekst">«{{ svar_per_krav[krav.krav_id] }}»</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block handlingslinje %}
+<a class="knapp-sekundar" href="/gap-analyse">← Endre svar eller tekstvalg</a>
+{% endblock %}
+
+{% block skript %}
+<script src="/static/handlingslinje.js"></script>
+{% endblock %}

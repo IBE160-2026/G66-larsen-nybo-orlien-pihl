@@ -144,6 +144,16 @@
                verdi=brevtekst, feil="Eksempel på en feilmelding ved brevarket.") }}
 </div>
 
+<div class="sideboks">
+  <h3 class="overtittel">Teksten bygger på</h3>
+  <ul class="kildeliste">
+    <li>
+      <span class="kilde-merkelapp">Fra CV-en din</span>
+      <span class="kilde-tekst">«{{ dokumentert[0].kilde }}»</span>
+    </li>
+  </ul>
+</div>
+
 <h2 class="seksjonstittel">Meldinger</h2>
 {% call melding("feil", tittel="Feil e-post eller passord.") %}Sjekk skrivemåten og prøv igjen.{% endcall %}
 {% call melding("feil", tittel="Vi fikk ikke svar.") %}
