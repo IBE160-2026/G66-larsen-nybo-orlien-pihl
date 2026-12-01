@@ -27,11 +27,11 @@
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — #31: kontrollere at opplastede test-PDF-er gir riktig mock-scenario når #31 og #48 kobles sammen (andre blanktegn enn `cv.txt`)
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — lese de 33 storyene i PR #45 (særlig 1.2, 2.2–2.5, 3.1–3.4 og 5.5) og ta stilling til kuttlinjen 3.12 og flyttingen av story 3.5 til Eli
 - [ ] 2026-11-26 [gjennomgang-pr48-mock-adapter](994-2026-11-26-14-24-40-gjennomgang-pr48-mock-adapter.md) — avtale med Eli at `bmad-sprint-planning` kjøres etter at PR #45 er merget (#26)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge)
+- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — se etter at funnene i reviewen på PR #53 blir rettet før merge, og gjennomgå på nytt (reviewen blokkerer ikke merge) (løst 2026-11-30: endringene er rettet, gjennomgått på nytt og godkjent)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #31: bruke en felles avhengighet for innlogging og CSRF hvis gruppa velger det, ellers kalle begge sjekkene i hver ny rute
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #45: bekrefte at story 3.5 flyttes til Eli, og ta stilling til kuttlinjen 3.12
 - [x] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — PR #48 og #51 venter på ny gjennomgang (løst 2026-11-29: begge er gjennomgått og godkjent)
-- [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil)
+- [x] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `ruff check` og `ruff format --check` feiler på `tests/testgrunnlag/kontroller.py` (Mirandas fil) (løst 2026-11-30: rettet i PR #57, begge går uten feil)
 - [ ] 2026-11-27 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — `_bmad/bmm/config.yaml` har gamle `.docs/`-stier og engelsk språk, i strid med `_bmad/config.toml`
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11) (løst 2026-11-29: gjennomgått og godkjent)
@@ -40,8 +40,22 @@
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: avklare to ulike merketekster for egen tekst i mock (story 2.1 mot story 2.5 og `EXPERIENCE.md`)
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gruppa avgjør om sitatreglene i #48 og #51 skal samordnes etter merge
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — kjøre `bmad-sprint-planning` når #45 er merget (avtales med Eli, #26)
-- [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — følge opp fra godkjenningen av #51: tekstavvik mot `EXPERIENCE.md`, fokus på `h1` ved stegbytte og demosvarhintet i story 2.8 (hold #33 åpen)
+- [x] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — følge opp fra godkjenningen av #51: tekstavvik mot `EXPERIENCE.md`, fokus på `h1` ved stegbytte og demosvarhintet i story 2.8 (hold #33 åpen) (løst 2026-11-30: tatt i PR #59, som er godkjent; #33 holdes fortsatt åpen)
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — gruppa vurderer å samle kravstrukturen i `models/contracts.py` og `gap_analyse.py`; README bør nevne `gap_analyse.py`
 - [ ] 2026-11-29 [ny-gjennomgang-pr51](991-2026-11-29-15-21-30-ny-gjennomgang-pr51.md) — #31: flytte skriptet for handlingslinjen fra `steg_2.html` til `app/static/`, og bruke det i #31 og #34
 - [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — gruppa må vedta eller avvise kuttlinjen 3.12 og skrive ned vedtaket (PR #45 er merget, `epics.md` kaller den fortsatt et forslag)
 - [ ] 2026-11-29 [samle-logger](990-2026-11-29-15-38-04-samle-logger.md) — push og merge logg-commitene kort tid etter hver økt
+- [x] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #35: kontrollere at Eli legger CSRF-oppfølgingen inn i issuet (token i serverøkten, rotasjon ved innlogging, test av 403) (løst 2026-11-30: punktet står i issue #35, og PR #63 tar det)
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — etter merge av #53: `/docs`, `/redoc` og `/openapi.json` er åpne uten innlogging, i strid med README
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — etter merge av #53: `spec-gh-30-konto.md` sier fortsatt at testbrukerløsningen «avventer gruppas godkjenning»
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — #37: sjekke med skjermleser at CSRF-siden fungerer uten sideoverskrift
+- [x] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — gjennomgå PR #59 (oppfølging av steg 2) (løst 2026-11-30: gjennomgått og godkjent)
+- [ ] 2026-11-30 [gjennomgang-pr53-konto](993-2026-11-27-18-07-44-gjennomgang-pr53-konto.md) — bygge #31 (frist 30.11) og deretter #34 (frist 02.12); si fra til gruppa om fristen for #31
+- [ ] 2026-11-30 [gjennomgang-pr59](989-2026-11-30-19-38-16-gjennomgang-pr59.md) — #31/#33: la demosvarene komme inn til steg 2 fra brukstilfellene, ikke ved import fra mock-adapteren i `routes/steg_2.py` (AD-1)
+- [ ] 2026-11-30 [gjennomgang-pr59](989-2026-11-30-19-38-16-gjennomgang-pr59.md) — #31: sende `fokuser_overskrift=True` ved reelt stegbytte og teste det (NFR-1)
+- [ ] 2026-11-30 [gjennomgang-pr59](989-2026-11-30-19-38-16-gjennomgang-pr59.md) — #34 og #36: sørge for og teste at «vi bruker ordene dine slik de står, bare i denne søknaden» stemmer i API-modus
+- [ ] 2026-11-30 [gjennomgang-pr59](989-2026-11-30-19-38-16-gjennomgang-pr59.md) — #37: kontrollere layout (1024 og 1440 px) og tastaturbruk for steg 2, og om demohintet i feltbeskrivelsen gir for mye opplesing
+- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — PR #62: gjennomgå på nytt når punkt 1–4 i reviewen er rettet
+- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — PR #63: se etter at den oppdateres etter rettingene i #62
+- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #31, #33 og #34: kalle `registrer_aktivitet` ved brukerutløste endringer og stegbytte, og sette `Cache-Control: no-store` på sider med arbeidsdata
+- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #35: `repr=False` på `id` og `arbeid`, melding ved «Logg ut» etter utløp, A/B-test med direkte forespørsel og spesifikasjonsfil med begrunnede valg
