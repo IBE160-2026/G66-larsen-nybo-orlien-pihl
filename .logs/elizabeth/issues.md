@@ -53,3 +53,6 @@
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #76 (del 1 av #39) trenger review; del 2 av #39 (README-status, begrensninger, skjermbilde) etter at #74 og #75 er merget
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #27 lukkes når #56 er merget
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — sjekk aldri ut `refleksjon-7-4-elisabeth` i OneDrive-mappen (gammel base gir igjenlatte filer); bruk eget arbeidstre utenfor OneDrive
