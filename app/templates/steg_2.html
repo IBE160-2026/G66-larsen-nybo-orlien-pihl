@@ -24,10 +24,16 @@
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
 {% endif %}
 
-{% if epost and not lag_tekst_url and analyse.mangler %}
-<p class="hjelpetekst">Svarene dine lagres ikke og brukes foreløpig ikke i søknadsteksten. De forsvinner når du forlater eller oppdaterer siden.</p>
+{% if svar_url %}
+<p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.{% if not lag_tekst_url %} De brukes foreløpig ikke i søknadsteksten.{% endif %}</p>
+<p id="svar-lagringsfeil" class="feltfeil" role="alert" data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
 {% endif %}
-<form id="gap-svar" method="post"{% if lag_tekst_url %} action="{{ lag_tekst_url }}"{% endif %}>
+<form id="gap-svar" method="post"{% if lag_tekst_url or svar_url %} action="{{ lag_tekst_url or svar_url }}"{% endif %}>
+  {% if svar_url %}
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="visning" value="{{ svar_visning }}">
+  <input type="hidden" name="sekvens" value="{{ svar_sekvens }}">
+  {% endif %}
   {% if svarfeil and svarfeil.krav_id is none %}
   {% call melding("feil", autofokus=true) %}{{ svarfeil }}{% endcall %}
   {% endif %}
@@ -58,11 +64,11 @@
           {# Feltet har faste ID-er også for meldinger JavaScript viser etter lasting. #}
           <div class="felt">
             <label class="felt-etikett" for="{{ felt }}">Ditt svar om {{ krav.krav }}</label>
-            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if epost and not lag_tekst_url %}Valgfritt. Svaret brukes foreløpig ikke.{% elif mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
+            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if svar_url and not lag_tekst_url %}Valgfritt. Svaret lagres i økten og brukes foreløpig ikke i teksten.{% elif mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
             {% if mock %}
             <div class="felt-hjelp" id="{{ felt }}-demo">
               {% if eksempler %}
-              <p>Mock bruker bare disse demosvarene i teksten:</p>
+              <p>{% if svar_url and not lag_tekst_url %}Demosvar mock kan bruke når tekstfunksjonen er tilgjengelig:{% else %}Mock bruker bare disse demosvarene i teksten:{% endif %}</p>
               <ul>{% for eksempel in eksempler %}<li>«{{ eksempel }}»</li>{% endfor %}</ul>
               <p>Du kan bruke store eller små bokstaver og avslutte med punktum eller utropstegn. Andre svar brukes ikke i teksten.</p>
               {% else %}
@@ -71,8 +77,9 @@
             </div>
             {% endif %}
             <textarea class="felt-inndata" id="{{ felt }}" name="svar[{{ krav.id }}]" data-svargrense="{{ svargrense }}"
-              aria-describedby="{{ felt }}-hjelp{% if mock %} {{ felt }}-demo{% endif %} {{ felt }}-teller {{ felt }}-varsel {{ felt }}-feil"
+              aria-describedby="{{ felt }}-hjelp{% if mock %} {{ felt }}-demo{% endif %} {{ felt }}-teller {{ felt }}-varsel {{ felt }}-feil{% if svar_url %} {{ felt }}-lagring{% endif %}"
               {% if feil %}aria-invalid="true"{% if not fokus.satt %} autofocus{% set fokus.satt = true %}{% endif %}{% endif %}>{{ "\n" }}{{ verdi }}</textarea>
+            {% if svar_url %}<p class="hjelpetekst" id="{{ felt }}-lagring">{% if verdi.strip() and not svarfeil %}Lagret i økten{% endif %}</p>{% endif %}
             <p class="tegnteller" id="{{ felt }}-teller">{{ verdi|length }} / {{ svargrense_visning }} tegn</p>
             <span class="hjelpetekst" id="{{ felt }}-varsel" aria-live="polite">{{ "Du nærmer deg tegngrensen." if varselgrense <= verdi|length <= svargrense else "" }}</span>
             <div role="alert"><div{% if not feil %} hidden{% endif %}><p class="feltfeil"><span class="feilikon" aria-hidden="true">!</span><span id="{{ felt }}-feil">{{ feil }}</span></p></div></div>
@@ -153,7 +160,10 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}">← Endre CV eller annonse</a>{% endif %}
+{% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
+{% if svar_url and not lag_tekst_url %}
+<button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
+{% endif %}
 {% if lag_tekst_url %}
 <button class="knapp-primar" type="submit" form="gap-svar">Lag tekst →</button>
 {% else %}
@@ -202,4 +212,7 @@
     });
   }
 </script>
+{% if svar_url and not lag_tekst_url %}
+<script src="/static/steg_2-lagring.js"></script>
+{% endif %}
 {% endblock %}

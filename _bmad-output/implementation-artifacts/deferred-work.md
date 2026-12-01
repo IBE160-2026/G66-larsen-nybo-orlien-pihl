@@ -26,6 +26,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Svarene i steg 2 lagres ikke, så de forsvinner ved navigering og sideoppdatering. Må løses med story 1.8 og 2.8 før «Lag tekst» (#34) kan bruke dem.
   evidence: Lagring av svar er holdt utenfor #31. Svarfeltene kan fylles ut, og siden varsler etter #70 om at svarene ikke lagres. Det samme tapet gjelder tekst i steg 1 som ikke er sendt når brukeren følger en lenke.
+  status: Svarlagring i steg 2 er implementert i serverøkten med automatisk lagring og vanlig skjema som reserve. Uinnsendt tekst i steg 1 gjenstår som eget punkt.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Når en ekte modelladapter kobles til (epic 4), må kallet kjøres utenfor hendelsesløkka, økt og revisjon sjekkes på nytt før analysen publiseres (AD-4, PR #64), og leverandørfeil få egne meldinger.
   evidence: «Analyser kravene» kaller adapteren synkront. Det holder for mock, som svarer lokalt. Bare `UgyldigAnalyse` og manglende adapter håndteres.
@@ -56,7 +57,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Steg 2 sier ikke på siden at svarene går tapt, og «Lag tekst» er deaktivert uten forklaring.
   evidence: Alvorlighet medium (B13). Forsvinner når lagring (story 1.8 og 2.8) og steg 3 (#34) er bygget. Er de ikke ferdige før levering, trengs et varsel.
-  status: Delvis løst 2026-12-01 (PR #70). Steg 2 sier nå at svarene ikke lagres eller brukes, når analysen har krav som mangler dokumentasjon. Varselet og hjelpeteksten dekkes nå av regresjonstest i begge visningsmoduser. «Lag tekst» kommer fortsatt i #34.
+  status: Delvis løst 2026-12-01 (PR #70). Steg 2 sier nå at svarene ikke lagres eller brukes, når analysen har krav som mangler dokumentasjon. Varselet og hjelpeteksten dekkes nå av regresjonstest i begge visningsmoduser. Ved innføring av svarlagring ble teksten oppdatert til å forklare lagring i aktiv økt og at svarene foreløpig ikke brukes i søknadsteksten. «Lag tekst» kommer fortsatt i #34.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Kontroller med skjermleser at «Eksempelet er lagt inn» og PDF-påminnelsen leses opp etter omdirigeringen.
   evidence: Medium, ikke verifisert (B14). Meldingene har `role="status"`, men står i siden ved lasting, og da leses de ofte ikke opp. Tas i #37.

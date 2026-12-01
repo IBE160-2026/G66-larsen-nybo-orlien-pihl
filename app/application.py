@@ -16,7 +16,7 @@ from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_ana
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
 from app.models.contracts import Modelladapter, Modellgrunnlag, Modellkonfigurasjonsfeil
-from app.sessions import Analysert, Arbeidsomrade
+from app.sessions import Analysert, Arbeidsomrade, Svarlagring
 
 CV_TOMT = "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."
 ANNONSE_TOMT = "Annonsefeltet er tomt. Lim inn teksten fra stillingsannonsen."
@@ -67,7 +67,15 @@ def _forkast_utdatert_analyse(arbeid: Arbeidsomrade) -> None:
     når CV, annonse eller stilling faktisk er endret.
     """
     if arbeid.analysert and arbeid.analysert.grunnlag != grunnlag(arbeid):
-        arbeid.analysert = None
+        forkast_analyse(arbeid)
+
+
+def forkast_analyse(arbeid: Arbeidsomrade) -> None:
+    """Fjern gammel analyse og svar i samme øktmutasjon."""
+    arbeid.analysert = None
+    arbeid.svar.clear()
+    arbeid.svarlagring.varsle()
+    arbeid.svarlagring = Svarlagring()
 
 
 def lagre_grunnlag(arbeid: Arbeidsomrade, innsendt: Innsending) -> None:
