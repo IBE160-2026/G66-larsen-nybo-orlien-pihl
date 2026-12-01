@@ -1,9 +1,11 @@
 """Oppstart av Supersøker: lager FastAPI-appen og kobler på rutene."""
 
 import asyncio
+import logging
 import time
+from asyncio import sleep
 from collections.abc import Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -14,6 +16,8 @@ from app.accounts import Kontolager
 from app.config import Settings
 from app.routes import auth, pages
 from app.sessions import Okter
+
+logger = logging.getLogger(__name__)
 
 MAL_MAPPE = Path(__file__).parent / "templates"
 STATIC_MAPPE = Path(__file__).parent / "static"
@@ -26,14 +30,19 @@ async def _rydd_okter_jevnlig(app: FastAPI):
 
     async def lokke() -> None:
         while True:
-            await asyncio.sleep(RYDDEINTERVALL)
-            app.state.okter.rydd()
+            await sleep(RYDDEINTERVALL)
+            try:
+                app.state.okter.rydd()
+            except Exception:
+                logger.error("Opprydding av økter feilet. Prøver igjen ved neste intervall.")
 
     oppgave = asyncio.create_task(lokke())
     try:
         yield
     finally:
         oppgave.cancel()
+        with suppress(asyncio.CancelledError):
+            await oppgave
 
 
 def create_app(

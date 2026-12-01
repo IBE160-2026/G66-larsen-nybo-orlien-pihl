@@ -453,3 +453,10 @@ def test_utlogging_fjerner_csrf_cookien(klient):
     svar = klient.post("/logg-ut", data={"csrf": csrf_fra(klient, "/")})
     assert svar.status_code == 303
     assert "csrf" not in klient.cookies
+
+
+def test_utlogging_avviser_lik_cookie_og_felt_uten_okt(klient):
+    token = csrf_fra(klient, "/logg-inn")
+    svar = klient.post("/logg-ut", data={"csrf": token})
+    assert svar.status_code == 403
+    assert "okt" not in klient.cookies
