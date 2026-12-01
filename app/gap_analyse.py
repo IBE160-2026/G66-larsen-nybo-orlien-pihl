@@ -129,6 +129,10 @@ def valider_svar(analyse: GapAnalyse, svar: object) -> dict[str, str]:
             raise UgyldigSvar("Du kan bare svare på krav som mangler dokumentasjon.")
         if not isinstance(tekst, str):
             raise UgyldigSvar("Skriv svaret som tekst.", krav_id)
+        try:
+            tekst.encode("utf-8")
+        except UnicodeEncodeError:
+            raise UgyldigSvar("Skriv svaret som tekst.", krav_id) from None
         tekst = normaliser_svarlinjer(tekst)
         if len(tekst) > SVARGRENSE:
             raise UgyldigSvar(SVAR_FOR_LANGT, krav_id)

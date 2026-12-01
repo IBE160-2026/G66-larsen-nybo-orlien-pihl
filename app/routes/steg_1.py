@@ -21,7 +21,10 @@ IKKE_LEST_INN = ("Du har valgt en fil, men ikke lest den inn.", "Trykk «Les inn
 _EKSEMPELHANDLINGER = {"eksempel", "bruk-eksempel"}  # bare i mock-modus
 _ANALYSER = "analyser"
 _PROV_IGJEN = "prov-igjen"
-_HANDLINGER = {_ANALYSER, _PROV_IGJEN, "les-fil", "behold"} | _EKSEMPELHANDLINGER
+_ENDRE = "endre-grunnlag"
+_FORKAST = "forkast-og-endre"
+_HANDLINGER = {_ANALYSER, _PROV_IGJEN, _ENDRE, _FORKAST, "les-fil", "behold"} | _EKSEMPELHANDLINGER
+_BESKYTTET = "Bekreft at analyse og svar skal forkastes før du endrer grunnlaget."
 _SKJEMA_FOR_STORT = documents.Filfeil(
     "Skjemaet er for stort.",
     "Kort ned teksten, eller velg en mindre fil. CV-filer kan være opptil 2 MB.",
@@ -59,6 +62,7 @@ def _vis(
     filfeil: documents.Filfeil | None = None,
     modellfeil: str = "",
     forsok_id: str | None = None,
+    bekreft_endring: bool = False,
     fokus: str = "",
 ) -> HTMLResponse:
     arbeid = okt.arbeid
@@ -82,6 +86,10 @@ def _vis(
             "filfeil": filfeil,
             "modellfeil": modellfeil,
             "forsok_id": forsok_id,
+            "grunnlag_laast": bool(arbeid.svar),
+            "bekreft_endring": bekreft_endring,
+            "bekreft_visning": arbeid.svarlagring.visning,
+            "bekreft_sekvens": arbeid.svarlagring.sist_lagret,
             "steg_2_url": "/gap-analyse" if arbeid.analysert else None,
             # Ved feltfeil får det første ugyldige feltet fokus
             "fokus": next(iter(feil)) if feil else fokus,
@@ -161,6 +169,23 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
         if post_nr < okt.siste_gyldige_steg_1_post:
             return _vis(request, okt, status=409, modellfeil=_UTDATERT)
         arbeid = okt.arbeid
+        if handling == _ENDRE and arbeid.svar:
+            return _vis(request, okt, bekreft_endring=True)
+        if handling == _FORKAST:
+            lagring = arbeid.svarlagring
+            if _felt(skjema, "bekreft_visning") != lagring.visning or _felt(
+                skjema, "bekreft_sekvens"
+            ) != str(lagring.sist_lagret):
+                return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+            okt.siste_gyldige_steg_1_post = post_nr
+            application.forkast_analyse(arbeid)
+            okter.bekreft_endring(okt)
+            okter.registrer_aktivitet(okt)
+            return RedirectResponse("/", status_code=303)
+        if arbeid.svar:
+            return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
+        if handling == _ENDRE:
+            return RedirectResponse("/", status_code=303)
         forrige_grunnlag = application.grunnlag(arbeid)
         if forsok is not None:
             try:
@@ -297,6 +322,8 @@ async def _les_fil(
             return til_innlogging()
         if okt.revisjon != revisjon or okt.siste_gyldige_steg_1_post != post_nr:
             return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+        if okt.arbeid.svar:
+            return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
         if filfeil:
             return _vis(request, okt, status=422, filfeil=filfeil)
         forrige_grunnlag = application.grunnlag(okt.arbeid)

@@ -5,6 +5,7 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable
+from concurrent.futures import Future
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
@@ -33,6 +34,21 @@ class Analysert:
 
 
 @dataclass(repr=False)
+class Svarlagring:
+    """Ordner komplette svarsett i én visning. Endres bare under øktlåsen."""
+
+    visning: str = field(default_factory=lambda: secrets.token_urlsafe(16))
+    sist_mottatt: int = 0
+    sist_lagret: int = 0
+    endret: Future[None] = field(default_factory=Future)
+
+    def varsle(self) -> None:
+        forrige = self.endret
+        self.endret = Future()
+        forrige.set_result(None)
+
+
+@dataclass(repr=False)
 class Arbeidsomrade:
     """Brukerens data i økten. Bare i RAM, aldri på disk eller i SQLite (FR-22)."""
 
@@ -46,6 +62,7 @@ class Arbeidsomrade:
     fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
     analysert: Analysert | None = None
     svar: dict[str, str] = field(default_factory=dict)
+    svarlagring: Svarlagring = field(default_factory=Svarlagring)
     tekst: str = ""
 
 
@@ -138,6 +155,7 @@ class Okter:
         for operasjon in okt.operasjoner.values():
             operasjon.ugyldiggjor()  # et senere svar publiseres ikke
         okt.operasjoner.clear()
+        okt.arbeid.svarlagring.varsle()
         okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
         if utlopt:
             self._utlopte[okt_id] = None

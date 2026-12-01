@@ -1065,7 +1065,9 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     assert side.en("nav").en("a").attributter["href"] == "/"
     linje = side.en("div", "handlingslinje")
     assert linje.en("a").attributter["href"] == "/"
-    assert "disabled" in linje.en("button").attributter
+    knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
+    assert "disabled" in knapper["Lag tekst →"].attributter
+    assert "disabled" not in knapper["Lagre svar"].attributter
     assert "«Jeg har førerkort klasse B»" in side.med_id("svar-1-demo").tekst
     assert_viser_testpar(klient, "01-mangler-sertifikat")
 
@@ -1579,7 +1581,9 @@ def test_steg_2_opplyser_om_midlertidige_svar_nar_teksthandling_mangler(
     monkeypatch.setattr(rute, "vis_steg_2", vis_med_tekstvalg)
     til_steg_2(klient)
     side = les(klient.get("/gap-analyse").text)
-    assert ("Svarene dine lagres ikke og brukes foreløpig ikke" in side.tekst) is not kan_lage_tekst
+    assert ("De brukes foreløpig ikke i søknadsteksten." in side.tekst) is not kan_lage_tekst
     hjelp = side.med_id("svar-1-hjelp").tekst
-    assert ("Svaret brukes foreløpig ikke." in hjelp) is not kan_lage_tekst
+    assert (
+        "Svaret lagres i økten og brukes foreløpig ikke i teksten." in hjelp
+    ) is not kan_lage_tekst
     assert ("Svaret brukes bare i denne søknaden." in hjelp) is kan_lage_tekst

@@ -74,7 +74,7 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
 
 - «Endre CV eller annonse» går tilbake til steg 1. Analysen beholdes så lenge CV, annonse, stillingstittel og arbeidsgiver er uendret, og da kommer du til den igjen uten ny analyse. Endrer du noe av det, forkastes analysen. Steg 1 låses ikke ennå (story 3.5).
-- Svarfeltene kan fylles ut, men svarene **lagres ikke** og forsvinner når du forlater eller oppdaterer siden. «Lag tekst» er deaktivert til steg 3 er bygget.
+- Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres. «Lag tekst» er deaktivert til steg 3 er bygget.
 
 ## Testdata i mock-modus
 

@@ -20,8 +20,21 @@
 <form id="steg-1" method="post" action="/steg-1" enctype="multipart/form-data" novalidate>
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   {% if forsok_id %}<input type="hidden" name="forsok_id" value="{{ forsok_id }}">{% endif %}
+  {% if bekreft_endring %}
+  <input type="hidden" name="bekreft_visning" value="{{ bekreft_visning }}">
+  <input type="hidden" name="bekreft_sekvens" value="{{ bekreft_sekvens }}">
+  {% call melding("info", tittel="Endre CV eller annonse?", autofokus=true) %}
+  <p>Analysen og svarene dine slettes hvis du endrer grunnlaget.</p>
+  <p class="valgknapper">
+    <a class="knapp-sekundar" href="/">Avbryt</a>
+    <button class="knapp-primar" type="submit" name="handling" value="forkast-og-endre">Forkast og endre</button>
+  </p>
+  {% endcall %}
+  {% elif grunnlag_laast %}
+  <p class="hjelpetekst">Du har lagrede svar til denne analysen. Bekreft før du endrer grunnlaget.</p>
+  {% endif %}
   {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil #}
-  <button type="submit" name="handling" value="analyser" hidden></button>
+  {% if not grunnlag_laast %}<button type="submit" name="handling" value="analyser" hidden></button>{% endif %}
 
   <div class="to-kolonner">
     <section class="inndata-kort" aria-labelledby="cv-tittel">
@@ -41,15 +54,15 @@
       {% endif %}
       <div data-cv-panel="tekst">
         {{ tekstfelt("cv", "CV-tekst", "cv", flerlinje=true, verdi=cv, hjelpetekst="Lim inn hele CV-en.",
-             feil=feil.cv, autofokus=fokus == "cv", attributter={"rows": 14}) }}
+             feil=feil.cv, readonly=grunnlag_laast, autofokus=fokus == "cv", attributter={"rows": 14}) }}
       </div>
-      <div data-cv-panel="fil">
+      {% if not grunnlag_laast %}<div data-cv-panel="fil">
         <div class="felt">
           <label class="felt-etikett" for="cv-fil">Velg CV-fil (TXT eller PDF)</label>
           <input class="felt-inndata" id="cv-fil" type="file" name="fil">
         </div>
         <button class="knapp-sekundar" type="submit" name="handling" value="les-fil">Les inn filen</button>
-      </div>
+      </div>{% endif %}
     </section>
 
     <div>
@@ -57,23 +70,23 @@
         <h2 class="seksjonstittel" id="annonse-tittel">Stillingsannonse</h2>
         {{ tekstfelt("annonse", "Annonsetekst", "annonse", flerlinje=true, verdi=annonse,
              hjelpetekst="Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.",
-             feil=feil.annonse, autofokus=fokus == "annonse", attributter={"rows": 14}) }}
+             feil=feil.annonse, readonly=grunnlag_laast, autofokus=fokus == "annonse", attributter={"rows": 14}) }}
       </section>
       {% if vis_stilling %}
       <section class="inndata-kort" aria-labelledby="stilling-tittel">
         <h2 class="seksjonstittel" id="stilling-tittel">Stilling og arbeidsgiver</h2>
         <p class="felt-hjelp">Kontroller at det stemmer, og trykk «Analyser kravene» igjen.</p>
         {{ tekstfelt("tittel", "Stillingstittel", "tittel", verdi=tittel, hjelpetekst=stillingshjelp.tittel,
-             feil=feil.tittel, autofokus=fokus == "tittel", attributter={"aria-required": "true"}) }}
+             feil=feil.tittel, readonly=grunnlag_laast, autofokus=fokus == "tittel", attributter={"aria-required": "true"}) }}
         {{ tekstfelt("arbeidsgiver", "Arbeidsgiver", "arbeidsgiver", verdi=arbeidsgiver,
              hjelpetekst=stillingshjelp.arbeidsgiver, feil=feil.arbeidsgiver,
-             autofokus=fokus == "arbeidsgiver", attributter={"aria-required": "true"}) }}
+             readonly=grunnlag_laast, autofokus=fokus == "arbeidsgiver", attributter={"aria-required": "true"}) }}
       </section>
       {% endif %}
     </div>
   </div>
 
-  {% if eksempelstatus == "spor" %}
+  {% if not grunnlag_laast and eksempelstatus == "spor" %}
   {% call melding("info") %}
   <p id="eksempelsporsmal">Feltene har allerede tekst. Eksempelet erstatter den.</p>
   <p class="valgknapper">
@@ -123,6 +136,12 @@
 {% endblock %}
 
 {% block handlingslinje %}
+{% if grunnlag_laast %}
+{% if not bekreft_endring %}
+<button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="endre-grunnlag">Endre CV eller annonse</button>
+{% endif %}
+<a class="knapp-primar" href="{{ steg_2_url }}">Til gap-analysen →</a>
+{% else %}
 {% if forsok_id %}
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="prov-igjen">Prøv igjen</button>
 {% endif %}
@@ -131,11 +150,12 @@
 {% endif %}
 <button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser">Analyser kravene →</button>
 <span class="skjult" id="analysestatus" role="status"></span>
+{% endif %}
 {% endblock %}
 
 {% block skript %}
 <script src="/static/handlingslinje.js"></script>
-<script>
+{% if not grunnlag_laast %}<script>
   (() => {
     const veksler = document.querySelector(".veksler");
     const paneler = document.querySelectorAll("[data-cv-panel]");
@@ -223,5 +243,5 @@
       }
     });
   })();
-</script>
+</script>{% endif %}
 {% endblock %}
