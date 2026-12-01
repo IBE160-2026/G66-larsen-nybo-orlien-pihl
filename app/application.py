@@ -15,7 +15,7 @@ from app.documents import (
 from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_analyse
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
-from app.models.contracts import Modelladapter, Modellgrunnlag
+from app.models.contracts import Modelladapter, Modellgrunnlag, Modellkonfigurasjonsfeil
 from app.sessions import Analysert, Arbeidsomrade
 
 CV_TOMT = "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."
@@ -123,6 +123,10 @@ def analyser_grunnlag(grunnlag: Modellgrunnlag, modell: Modelladapter) -> Analys
     """Analyserer et uforanderlig grunnlag og validerer svaret (AD-5)."""
     try:
         resultat = modell.analyser(grunnlag)
+    except Modellkonfigurasjonsfeil:
+        raise Modellkonfigurasjonsfeil() from None
+    except TimeoutError:
+        raise TimeoutError() from None
     except Exception:
         # Adaptertekst kan inneholde dokumentdata. Bare valideringen under får gi detaljert melding.
         raise RuntimeError("Modelladapteren feilet.") from None

@@ -23,7 +23,7 @@ from app import application, documents
 from app.config import Settings
 from app.gap_analyse import ANALYSEFEIL
 from app.main import create_app
-from app.models.contracts import Mockscenario, Modellresultat
+from app.models.contracts import Mockscenario, Modellkonfigurasjonsfeil, Modellresultat
 from app.models.mock import EKSEMPELMERKNAD, MockAdapter
 from app.operasjoner import TIDSAVBRUDD
 from app.sessions import UTLOPSTID
@@ -1174,6 +1174,8 @@ def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatc
     )
     assert arbeid(klient).cv == CV
     assert_ingen_analyse(klient)
+    assert "Prøv igjen" not in knapper(les(svar.text))
+    assert not okt(klient).operasjoner
 
 
 def test_tilbake_og_uendret_gar_til_steg_2_uten_nytt_kall(klient, modell):
@@ -1366,13 +1368,15 @@ def test_to_samtidige_analyser_deler_modellkallet(klient, monkeypatch):
     token = csrf(klient)
     venter = Event()
     operasjoner = klient.app.state.operasjoner
-    vent = operasjoner._vent
+    reserver = operasjoner._reserver
 
-    def vent_pa_samme(operasjon):
-        venter.set()
-        return vent(operasjon)
+    def reserver_eller_del(*args):
+        operasjon, ny = reserver(*args)
+        if not ny and operasjon.status == "pagar":
+            venter.set()
+        return operasjon, ny
 
-    monkeypatch.setattr(operasjoner, "_vent", vent_pa_samme)
+    monkeypatch.setattr(operasjoner, "_reserver", reserver_eller_del)
 
     def send_analyse():
         return send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE, **stilling)
@@ -1427,6 +1431,7 @@ def test_sent_modellsvar_kan_ikke_publiseres(klient, klokke, monkeypatch, avbrud
     elif avbrudd == "tidsfrist":
         assert svar[0].status_code == 503
         assert "Analysen tok for lang tid." in svar[0].text
+        assert "Prøv igjen" in knapper(les(svar[0].text))
     else:
         assert svar[0].headers["location"] == "/logg-inn"
 
@@ -1471,3 +1476,110 @@ def test_for_stort_tekstskjema_faar_melding_om_skjemaet(klient):
     assert svar.status_code == 413
     assert "Skjemaet er for stort." in svar.text
     assert "Filen er større" not in svar.text
+
+
+def test_hengende_analyse_svarer_ved_fristen_og_krever_eksplisitt_retry(klient, monkeypatch):
+    assert analyser(klient).status_code == 303
+    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    token = csrf(klient)
+    modell = MockAdapter()
+    treg = StyrtModelloppgave()
+    kall = []
+    ferdig = Event()
+    operasjoner = klient.app.state.operasjoner
+    utfor = operasjoner._utfor
+
+    def analyser_tregt(grunnlag):
+        kall.append(grunnlag)
+        if len(kall) == 1:
+            treg()
+        return modell.analyser(grunnlag)
+
+    def observer_avslutning(*args):
+        try:
+            return utfor(*args)
+        finally:
+            ferdig.set()
+
+    monkeypatch.setattr(klient.app.state.modell, "analyser", analyser_tregt)
+    monkeypatch.setattr(operasjoner, "_utfor", observer_avslutning)
+    monkeypatch.setattr(operasjoner, "_tidsavbrudd", 0.5)
+
+    def be_om_analyse():
+        return send(klient, "analyser", token=token, **felter)
+
+    with klient:
+        traad, svar = i_tradd(be_om_analyse)
+        try:
+            treg.vent_til_startet()
+            traad.join(TIMEOUT)
+            assert not traad.is_alive()
+            assert not ferdig.is_set()
+            assert svar[0].status_code == 503
+            assert svar[0].headers["cache-control"] == "no-store"
+            assert "Analysen tok for lang tid." in svar[0].text
+            assert "Prøv igjen" in knapper(les(svar[0].text))
+            assert arbeid(klient).analysert is None
+
+            repetert = be_om_analyse()
+            assert repetert.status_code == 503
+            assert len(kall) == 1
+            forsok_id = okt(klient).operasjoner["analyse"].forsok_id
+            treg.slipp()
+            assert ferdig.wait(TIMEOUT)
+            assert okt(klient).operasjoner["analyse"].forsok_id == forsok_id
+            assert arbeid(klient).analysert is None
+            nytt = send(klient, "prov-igjen", token=token, forsok_id=forsok_id, **felter)
+            assert nytt.headers["location"] == "/gap-analyse"
+            assert len(kall) == 2
+            assert (
+                send(klient, "prov-igjen", token=token, forsok_id=forsok_id, **felter).status_code
+                == 409
+            )
+        finally:
+            treg.slipp()
+            traad.join(TIMEOUT)
+
+
+def test_adapterens_konfigurasjonsfeil_gir_ikke_retry_eller_hemmelighet(
+    klient, monkeypatch, caplog
+):
+    kall = []
+
+    def feil(grunnlag):
+        kall.append(grunnlag)
+        raise Modellkonfigurasjonsfeil("privat-konfigurasjonsmarkor")
+
+    monkeypatch.setattr(klient.app.state.modell, "analyser", feil)
+    assert analyser(klient).status_code == 303
+    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    for _ in range(2):
+        svar = analyser(klient, **felter)
+        assert svar.status_code == 502
+        assert svar.headers["cache-control"] == "no-store"
+        side = les(svar.text)
+        assert application.MODELL_IKKE_SATT_OPP in side.tekst
+        assert "Prøv igjen" not in knapper(side)
+        assert "privat-konfigurasjonsmarkor" not in svar.text + caplog.text
+    assert okt(klient).operasjoner["analyse"].forsok_id is None
+    assert len(kall) == 1
+
+
+@pytest.mark.parametrize("kan_lage_tekst", [False, True])
+def test_steg_2_opplyser_om_midlertidige_svar_nar_teksthandling_mangler(
+    klient, monkeypatch, kan_lage_tekst
+):
+    from app.routes import steg_2 as rute
+
+    vis = rute.vis_steg_2
+
+    def vis_med_tekstvalg(*args, **kwargs):
+        return vis(*args, lag_tekst_url="/lag-tekst" if kan_lage_tekst else None, **kwargs)
+
+    monkeypatch.setattr(rute, "vis_steg_2", vis_med_tekstvalg)
+    til_steg_2(klient)
+    side = les(klient.get("/gap-analyse").text)
+    assert ("Svarene dine lagres ikke og brukes foreløpig ikke" in side.tekst) is not kan_lage_tekst
+    hjelp = side.med_id("svar-1-hjelp").tekst
+    assert ("Svaret brukes foreløpig ikke." in hjelp) is not kan_lage_tekst
+    assert ("Svaret brukes bare i denne søknaden." in hjelp) is kan_lage_tekst

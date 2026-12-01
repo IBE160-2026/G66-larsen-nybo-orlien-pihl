@@ -130,6 +130,7 @@
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="eksempel">Last inn eksempel (testpar 1)</button>
 {% endif %}
 <button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser">Analyser kravene →</button>
+<span class="skjult" id="analysestatus" role="status"></span>
 {% endblock %}
 
 {% block skript %}
@@ -161,7 +162,27 @@
     });
     visValgtPanel();
 
-    document.getElementById("steg-1").addEventListener("submit", (hendelse) => {
+    const skjema = document.getElementById("steg-1");
+    const status = document.getElementById("analysestatus");
+    const analyseknapp = document.querySelector('button[form="steg-1"][value="analyser"]');
+    const retryknapp = document.querySelector('button[form="steg-1"][value="prov-igjen"]');
+    const knappetekst = analyseknapp.textContent;
+    let analyserer = false;
+
+    window.addEventListener("pageshow", () => {
+      analyserer = false;
+      analyseknapp.disabled = false;
+      analyseknapp.textContent = knappetekst;
+      if (retryknapp) retryknapp.disabled = false;
+      status.textContent = "";
+    });
+
+    skjema.addEventListener("submit", (hendelse) => {
+      if (analyserer) {
+        hendelse.preventDefault();
+        return;
+      }
+
       const handling = hendelse.submitter && hendelse.submitter.value;
       const fil = filvelger.files[0];
       if (["analyser", "prov-igjen"].includes(handling) && fil) {
@@ -180,6 +201,25 @@
         const tittel = melding.querySelector("strong");
         tittel.textContent = tittel.textContent.replace("{fil}", () => fil.name);
         visFilfeil(melding);
+      }
+      const bekreftede_felt = ["tittel", "arbeidsgiver"].every(
+        (navn) => skjema.elements.namedItem(navn)?.value.trim()
+      );
+      const gyldige_dokumenter = ["cv", "annonse"].every((navn) => {
+        const tekst = skjema.elements.namedItem(navn).value;
+        return tekst.trim() && Array.from(tekst).length <= {{ tekstgrense|tojson }};
+      });
+      if (!hendelse.defaultPrevented &&
+          (handling === "prov-igjen" ||
+           (handling === "analyser" && bekreftede_felt && gyldige_dokumenter))) {
+        analyserer = true;
+        // Skjemadata må inneholde knappen som startet innsendingen.
+        skjema.addEventListener("formdata", () => {
+          analyseknapp.disabled = true;
+          analyseknapp.textContent = "Analyserer …";
+          if (retryknapp) retryknapp.disabled = true;
+          status.textContent = "Analyserer …";
+        }, { once: true });
       }
     });
   })();
