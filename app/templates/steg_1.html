@@ -4,7 +4,7 @@
 {% from "makroer/melding.html" import melding %}
 
 {% set aktivt_steg = 1 %}
-{% set steg_lenker = {2: steg_2_url} if steg_2_url else {} %}
+{% set steg_lenker = {2: steg_2_url, 3: steg_3_url} %}
 
 {% block title %}CV og annonse – Supersøker{% endblock %}
 
@@ -24,14 +24,14 @@
   <input type="hidden" name="bekreft_visning" value="{{ bekreft_visning }}">
   <input type="hidden" name="bekreft_sekvens" value="{{ bekreft_sekvens }}">
   {% call melding("info", tittel="Endre CV eller annonse?", autofokus=true) %}
-  <p>Analysen og svarene dine slettes hvis du endrer grunnlaget.</p>
+  <p>Analysen, svarene og teksten slettes hvis du endrer grunnlaget.</p>
   <p class="valgknapper">
     <a class="knapp-sekundar" href="/">Avbryt</a>
     <button class="knapp-primar" type="submit" name="handling" value="forkast-og-endre">Forkast og endre</button>
   </p>
   {% endcall %}
   {% elif grunnlag_laast %}
-  <p class="hjelpetekst">Du har lagrede svar til denne analysen. Bekreft før du endrer grunnlaget.</p>
+  <p class="hjelpetekst">Du har lagrede svar eller en tekst til denne analysen. Bekreft før du endrer grunnlaget.</p>
   {% endif %}
   {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil #}
   {% if not grunnlag_laast %}<button type="submit" name="handling" value="analyser" hidden></button>{% endif %}

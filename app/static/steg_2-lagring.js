@@ -32,6 +32,7 @@
       visning,
       sekvens: String(++sekvens),
       svar: Object.fromEntries(felter.map((felt) => [felt.name.slice(5, -1), felt.value])),
+      tekstvalg: skjema.elements.tekstvalg.value,
     };
     document.cookie = marker(nyeste) + cookieValg + "; Max-Age=30";
     skrivStatus("Lagrer …");
@@ -99,7 +100,21 @@
     });
   }
 
+  for (const valg of skjema.querySelectorAll('input[name="tekstvalg"]')) {
+    valg.addEventListener("change", planlegg);
+  }
+
   skjema.addEventListener("submit", (hendelse) => {
+    if (hendelse.defaultPrevented) return;
+    if (hendelse.submitter?.hasAttribute("data-lag-tekst")) {
+      // Hele skjemaet følger med, så ventende autolagring trengs ikke. Det nye sekvensnummeret
+      // gjør en forsinket autolagring utdatert, og en omlasting venter på denne innsendingen.
+      skjema.elements.sekvens.value = String(++sekvens);
+      document.cookie = marker({ sekvens }) + cookieValg + "; Max-Age=30";
+      nyeste = sendt = undefined;
+      lagret = true;
+      return;
+    }
     hendelse.preventDefault();
     felter.forEach((felt) => uryddigeFelter.add(felt));
     planlegg();
@@ -109,7 +124,8 @@
     const lenke = hendelse.target.closest("a");
     if (hendelse.defaultPrevented || !lenke || hendelse.button !== 0 ||
         hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey || hendelse.altKey ||
-        !(lenke.hasAttribute("data-vent-pa-svar") || lenke.getAttribute("href") === "/") ||
+        !(lenke.hasAttribute("data-vent-pa-svar") ||
+          ["/", "/tekst"].includes(lenke.getAttribute("href"))) ||
         (lagret && !arbeid)) return;
 
     hendelse.preventDefault();

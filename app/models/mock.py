@@ -119,6 +119,19 @@ def _normaliser_svar(svar: str) -> str:
     return " ".join(svar.casefold().split()).rstrip(" .!")
 
 
+def brukt_demosvar(krav_id: str, svar: str) -> str | None:
+    """Demosvaret mock skriver inn i teksten for dette svaret, eller None hvis svaret utelates."""
+    svartekst = _normaliser_svar(svar)
+    return next(
+        (
+            demosvar
+            for demosvar in demosvar_for_krav(krav_id)
+            if svartekst == _normaliser_svar(demosvar)
+        ),
+        None,
+    )
+
+
 class MockAdapter:
     """Kjøres lokalt i mock-modus. T-8 og T-9 er foreløpig ikke koblet til adapteren."""
 
@@ -154,11 +167,9 @@ class MockAdapter:
         for krav in analyse["kompetansekrav"]:
             if krav["status"] != "mangler":
                 continue
-            svartekst = _normaliser_svar(svar.get(krav["id"], ""))
-            for demosvar in demosvar_for_krav(krav["id"]):
-                if svartekst == _normaliser_svar(demosvar):
-                    formuleringer.append(f"{demosvar}.")
-                    break
+            demosvar = brukt_demosvar(krav["id"], svar.get(krav["id"], ""))
+            if demosvar is not None:
+                formuleringer.append(f"{demosvar}.")
 
         innledning = f"Jeg søker stillingen «{tittel}» hos {arbeidsgiver}."
         match resultattype:

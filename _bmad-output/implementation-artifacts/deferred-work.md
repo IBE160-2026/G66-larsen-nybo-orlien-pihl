@@ -1,7 +1,7 @@
 - source_spec: spec-gh-28-felles-mal-og-css.md
   summary: Handlingslinjen skal aldri dekke fokusert innhold, heller ikke flerlinjefelt (CV, annonse, brev, svar). Løses med JavaScript i #31, #33 og #34.
   evidence: EXPERIENCE.md krever det, men Chromium ruller et flerlinjefelt bare til markøren. Ved Tab ble opptil 192 av 358 px dekket, og 28 av 96 px i et kort svarfelt, aldri hele feltet. JavaScript er utenfor #28. Utsettelsen er vedtatt av Helle 2026-11-26.
-  status: Løst for CV- og annonsefeltet i #31 (`app/static/handlingslinje.js`, 2026-11-30). Brevet (#34) gjenstår.
+  status: Løst for CV- og annonsefeltet i #31 (`app/static/handlingslinje.js`, 2026-11-30). Steg 3 bruker det samme skriptet for brevet (#34, 2026-12-01).
 - source_spec: `spec-gh-28-felles-mal-og-css.md`
   summary: Gruppa velger skjermlesertekst for et åpent punkt i huskelisten som ikke er et krav (tom sirkel), og EXPERIENCE.md oppdateres før #31 og #34 bruker det.
   evidence: DESIGN.md har tom stiplet sirkel for slike punkter, men EXPERIENCE.md har bare «Dokumentert», «Mangler dokumentasjon» og «Gjort». «Kopier teksten» høres da ut som et råd. Alvorlighet medium (granskning BH13).
@@ -26,7 +26,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Svarene i steg 2 lagres ikke, så de forsvinner ved navigering og sideoppdatering. Må løses med story 1.8 og 2.8 før «Lag tekst» (#34) kan bruke dem.
   evidence: Lagring av svar er holdt utenfor #31. Svarfeltene kan fylles ut, og siden varsler etter #70 om at svarene ikke lagres. Det samme tapet gjelder tekst i steg 1 som ikke er sendt når brukeren følger en lenke.
-  status: Svarlagring i steg 2 er implementert i serverøkten med automatisk lagring og vanlig skjema som reserve. Uinnsendt tekst i steg 1 gjenstår som eget punkt.
+  status: Svarlagring i steg 2 er implementert i serverøkten med automatisk lagring og vanlig skjema som reserve. Fra #34 bruker «Lag tekst» svarene, og hele skjemaet følger med kallet. Uinnsendt tekst i steg 1 gjenstår som eget punkt.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Når en ekte modelladapter kobles til (epic 4), må kallet kjøres utenfor hendelsesløkka, økt og revisjon sjekkes på nytt før analysen publiseres (AD-4, PR #64), og leverandørfeil få egne meldinger.
   evidence: «Analyser kravene» kaller adapteren synkront. Det holder for mock, som svarer lokalt. Bare `UgyldigAnalyse` og manglende adapter håndteres.
@@ -44,6 +44,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Prøv Enter på et valgkort i steg 2 i Firefox. Skjemaet har ingen innsendingsknapp og ingen mottaker før «Lag tekst» er bygget.
   evidence: Medium, ikke verifisert (G2). Edge sender ingenting. Sender en annen nettleser skjemaet, får brukeren engelsk 405-JSON. En deaktivert innsendingsknapp i skjemaet vil hindre det.
+  status: Delvis løst 2026-12-01 (#34). Skjemaets første knapp er nå skjult og deaktivert. Testet i HTML-en, men ikke prøvd i Firefox.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: `test_steg_2_overskriftsfokus_…` og andre tester i `tests/test_gap_analyse.py` kaller `create_app()` uten innstillinger og leser lokal `.env`.
   evidence: Kommer fra PR #51 og #59. Prøvd 2026-11-30: med `SUPERSOKER_MODE=api` uten nøkkel i `.env` feiler 12 tester. `tests/conftest.py` peker databasen til en midlertidig fil, så den vanlige databasen røres ikke (G10, B16).
@@ -57,7 +58,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Steg 2 sier ikke på siden at svarene går tapt, og «Lag tekst» er deaktivert uten forklaring.
   evidence: Alvorlighet medium (B13). Forsvinner når lagring (story 1.8 og 2.8) og steg 3 (#34) er bygget. Er de ikke ferdige før levering, trengs et varsel.
-  status: Delvis løst 2026-12-01 (PR #70). Steg 2 sier nå at svarene ikke lagres eller brukes, når analysen har krav som mangler dokumentasjon. Varselet og hjelpeteksten dekkes nå av regresjonstest i begge visningsmoduser. Ved innføring av svarlagring ble teksten oppdatert til å forklare lagring i aktiv økt og at svarene foreløpig ikke brukes i søknadsteksten. «Lag tekst» kommer fortsatt i #34.
+  status: Løst 2026-12-01 (#34). «Lag tekst» er aktiv, svarene brukes, og hjelpetekstene sier ikke lenger at de ikke brukes. Testet i `test_hjelpetekstene_i_steg_2_stemmer_med_at_svarene_brukes`.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Kontroller med skjermleser at «Eksempelet er lagt inn» og PDF-påminnelsen leses opp etter omdirigeringen.
   evidence: Medium, ikke verifisert (B14). Meldingene har `role="status"`, men står i siden ved lasting, og da leses de ofte ikke opp. Tas i #37.
@@ -79,7 +80,28 @@
 - source_spec: spec-pr64-operasjoner.md
   summary: Koble modellinndata, økt og revisjon sammen ved snapshot, og sjekk dem igjen før ruten viser resultatet.
   evidence: Operasjonstjenesten mottar en ferdig callback. De kommende rutene må unngå at callbacken fanger gamle inndata før registrering, og at et allerede returnert resultat vises etter utløp eller revisjonsbytte.
-  status: Løst for analysen i steg 1 2026-12-01 (PR #70): modellgrunnlaget er uforanderlig, og økt og revisjon sjekkes før resultatet publiseres. Testet i `test_sent_modellsvar_kan_ikke_publiseres`. «Lag tekst» (#34) gjenstår.
+  status: Løst for analysen i steg 1 2026-12-01 (PR #70): modellgrunnlaget er uforanderlig, og økt og revisjon sjekkes før resultatet publiseres. Testet i `test_sent_modellsvar_kan_ikke_publiseres`. Løst for «Lag tekst» 2026-12-01 (#34): analyse, svar og tekstvalg sammenlignes også, fordi nye svar ikke øker revisjonen. Testet i `test_sent_tekstsvar_publiseres_aldri`.
 - source_spec: spec-pr64-operasjoner.md
   summary: Samordne adapterens tidsavbrudd med fristen for operasjonen og duplikater som venter.
   evidence: Den eksisterende operasjonsfristen forkaster svar ved retur, mens et pågående adapterkall og ventende duplikater har egne ventetider.
+- source_spec: `spec-gh-34-lag-tekst.md`
+  summary: «Vennlig hilsen [ditt navn]» for en CV uten navn (FR-16, del av story 3.1) er ikke bygget. Utsettes til API-adapteren (story 4.1). Vedtatt av Helle 2026-12-01.
+  evidence: Mock signerer med navnet i testparet, også ved fast eksempel, og mock-formuleringene skulle ikke endres i #34. Serveren kontrollerer ikke signaturen. Story 3.1 er derfor ikke helt oppfylt.
+- source_spec: `spec-gh-34-lag-tekst.md`
+  summary: Veiledningen om besvarte krav fra modellkontrakten («Du har svart at …») bygges ikke.
+  evidence: Den kan ikke utledes regelbasert av grunnlaget. I mock får brukeren i stedet vite hvilke svar mock ikke brukte. Vurderes med story 4.1.
+- source_spec: `spec-gh-34-lag-tekst.md`
+  summary: Navigering med lenker og stegindikatoren teller ikke som aktivitet og flytter ikke fokus til `h1`. Tas sammen med story 1.7 og tilgjengelighetskontrollen (#37).
+  evidence: AD-2 sier at navigasjon via stegkontrollene teller, og EXPERIENCE.md at fokus går til `h1` ved stegbytte. `GET /`, `GET /gap-analyse` og `GET /tekst` skiller ikke en lenke fra en sideoppdatering. Fantes fra #31 (granskning B2 og B3, alvorlighet medium). En bruker som bare leser og blar mellom stegene i 30 minutter, logges ut og mister alt.
+- source_spec: `spec-gh-34-lag-tekst.md`
+  summary: Ventetilstanden for «Lag tekst» og samspillet med autolagringen har ingen automatisk test. Kontrolleres manuelt til nettlesertesten i story 5.2.
+  evidence: >-
+    Repoet kan ikke kjøre JavaScript (granskning V2 og B12, alvorlighet medium). Manuelle steg i mock med testpar 1:
+    (1) Skriv et demosvar og trykk «Lag tekst» straks: teksten på steg 3 inneholder svaret.
+    (2) Mens kallet pågår: knappen viser «Lager tekst …», svarfeltene er skrivebeskyttet, og et nytt trykk gjør ingenting. Lokalt går det for fort til å se uten at kallet gjøres tregt.
+    (3) Gå tilbake med nettleserens tilbakeknapp: knappene virker igjen.
+    (4) Bytt til «Forslag til formuleringer», trykk «Lagre svar» og last siden på nytt: valget står.
+    (5) Skriv i et svarfelt og trykk stegindikatoren til steg 3 straks: svaret er lagret når du går tilbake.
+- source_spec: `spec-gh-34-lag-tekst.md`
+  summary: Serveren kontrollerer ikke innholdet i teksten. Før en ekte modell kobles til (story 4.1), må det avgjøres hvordan ubesvarte krav, tittel, arbeidsgiver og CV-eksempel kontrolleres.
+  evidence: «Kravet er utelatt fra teksten» og «Ikke nevnt i teksten» bygger bare på om kravet er besvart. For mock er utdataene faste og testet mot de fire testparene. En ekte modell kan nevne et ubesvart krav uten at siden sier fra (granskning B8, alvorlighet medium). AD-5 krever kontroll mot fasit og brevsjekkliste.

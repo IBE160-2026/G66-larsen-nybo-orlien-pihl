@@ -255,7 +255,7 @@ def test_steg_2_bruker_felles_sideramme(testpar):
 
     @app.get("/test-steg-2")
     def side(request: Request):
-        return vis_steg_2(request, analyse, endre_url="/endre", lag_tekst_url="/lag-tekst")
+        return vis_steg_2(request, analyse, endre_url="/endre")
 
     dokument = les(TestClient(app).get("/test-steg-2").text)
     nav = dokument.en("nav")
@@ -364,7 +364,7 @@ def test_steg_2_spesialtilstander(bruk_krav, vilkar, melding):
 
     @app.get("/test-steg-2")
     def side(request: Request):
-        return vis_steg_2(request, analyse, endre_url="/endre", lag_tekst_url="/lag-tekst")
+        return vis_steg_2(request, analyse, endre_url="/endre")
 
     respons = TestClient(app).get("/test-steg-2")
     assert respons.status_code == 200
@@ -376,7 +376,7 @@ def test_steg_2_spesialtilstander(bruk_krav, vilkar, melding):
     assert "Helt søknadsutkast" in html
     assert "Forslag til formuleringer" in html
     assert 'href="/endre"' in html
-    assert 'action="/lag-tekst"' in html
+    assert 'formaction="/tekst"' in html
 
 
 @pytest.mark.parametrize("mode", ["mock", "api"])

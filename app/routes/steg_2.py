@@ -1,4 +1,4 @@
-"""Steg 2: gap-analysen (story 2.6–2.8)."""
+"""Steg 2: gap-analysen (story 2.6–2.8) og mottak av skjemaet derfra."""
 
 import asyncio
 import json
@@ -24,22 +24,34 @@ from app.routes.pages import til_innlogging
 from app.sessions import (
     CSRF_COOKIE,
     Okt,
+    Okter,
     Svarlagring,
     csrf_gyldig,
     csrf_token,
     finn_okt,
     sett_cookie,
 )
+from app.soknadstekst import STANDARDVALG, TEKSTVALG
 
 router = APIRouter()
 
 SVAR_URL = "/gap-analyse/svar"
+TEKST_URL = "/tekst"  # «Lag tekst» og steg 3
 VENTER_COOKIE = "steg2_venter"
 VENTETID = 3.0
 LAGRINGSFEIL = (
     "Endringen er ikke lagret ennå. Vent litt før du går videre eller laster siden på nytt."
 )
-_UTDATERT = "Siden er utdatert. Oppdater siden før du lagrer svarene igjen."
+_UTDATERT = "Siden er utdatert. Oppdater siden før du lagrer svarene igjen."  # JSON-svaret
+# HTML-svaret viser allerede gjeldende tilstand, og en oppdatering ville sendt det samme skjemaet
+_UTDATERT_SIDE = (
+    "Siden er utdatert. Her ser du det som er lagret. Kontroller svarene og valget før du "
+    "fortsetter."
+)
+
+
+class UtdatertSkjema(Exception):
+    """Skjemaet stammer fra en eldre visning eller innsending, eller har et ukjent tekstvalg."""
 
 
 def vis_steg_2(
@@ -50,14 +62,17 @@ def vis_steg_2(
     demosvar: Mapping[str, tuple[str, ...]] | None = None,
     svar: Mapping[str, str] | None = None,
     endre_url: str | None = None,
-    lag_tekst_url: str | None = None,
-    tekstvalg: str = "helt_soknadsutkast",
+    steg_3_url: str | None = None,
+    tekstvalg: str = STANDARDVALG,
     eksempelmerknad: str | None = None,
     svarfeil: UgyldigSvar | None = None,
     fokuser_overskrift: bool = False,
     svarlagring: Svarlagring | None = None,
     neste_sekvens: int = 1,
     lagringsfeil: str = "",
+    modellfeil: str = "",
+    forsok_id: str | None = None,
+    status: int | None = None,
 ) -> HTMLResponse:
     """Vis bare en godkjent analyse. Handlingsadresser kommer fra søknadsflyten."""
     normaliserte_svar = {
@@ -76,37 +91,47 @@ def vis_steg_2(
             "csrf_token": token,
             "svar": normaliserte_svar,
             "demosvar": demosvar or {},
-            "fokuser_overskrift": fokuser_overskrift and svarfeil is None and not har_feltfeil,
+            "fokuser_overskrift": fokuser_overskrift
+            and not (svarfeil or har_feltfeil or modellfeil),
             "svargrense": SVARGRENSE,
             "svargrense_visning": SVARGRENSE_VISNING,
             "varselgrense": (SVARGRENSE * 9 + 9) // 10,
             "grensemelding": SVAR_FOR_LANGT,
             "endre_url": endre_url,
-            "lag_tekst_url": lag_tekst_url,
+            "steg_3_url": steg_3_url,
+            "tekst_url": TEKST_URL,
             "tekstvalg": tekstvalg,
             "eksempelmerknad": eksempelmerknad,
             "svarfeil": svarfeil,
-            "svar_url": SVAR_URL if svarlagring is not None else None,
+            # Uten manglende krav finnes det ingen svar å lagre underveis
+            "svar_url": SVAR_URL if svarlagring is not None and analyse.mangler else None,
             "svar_visning": svarlagring.visning if svarlagring is not None else None,
             "svar_sekvens": neste_sekvens,
             "lagringsfeil": lagringsfeil,
             "lagringsmelding": LAGRINGSFEIL,
+            "modellfeil": modellfeil,
+            "forsok_id": forsok_id,
         },
-        status_code=422 if svarfeil else 200,
+        status_code=status or (422 if svarfeil else 200),
     )
     sett_cookie(respons, request, CSRF_COOKIE, token)
     return respons
 
 
-def _vis_okt(
+def vis_okt(
     request: Request,
     okt: Okt,
     *,
-    neste_sekvens: int = 1,
+    neste_sekvens: int | None = None,
     lagringsfeil: str = "",
     svarfeil: UgyldigSvar | None = None,
     innsendt: dict[str, str] | None = None,
+    tekstvalg: str | None = None,
+    modellfeil: str = "",
+    forsok_id: str | None = None,
+    status: int | None = None,
 ) -> Response:
+    """Steg 2 slik økten er nå. Kalles med øktlåsen holdt."""
     analysert = okt.arbeid.analysert
     if analysert is None:
         return RedirectResponse("/", status_code=303)
@@ -117,14 +142,31 @@ def _vis_okt(
         analysert.analyse,
         okt=okt,
         svar=okt.arbeid.svar if innsendt is None else innsendt,
+        tekstvalg=tekstvalg or okt.arbeid.tekstvalg,
+        steg_3_url=TEKST_URL if okt.arbeid.tekst else None,
         demosvar=application.demosvar(analysert.analyse),
         endre_url="/",
         eksempelmerknad=analysert.scenario.merknad if analysert.scenario else None,
         fokuser_overskrift=stegbytte,
-        svarlagring=okt.arbeid.svarlagring if analysert.analyse.mangler else None,
-        neste_sekvens=neste_sekvens,
+        svarlagring=okt.arbeid.svarlagring,
+        neste_sekvens=neste_sekvens or okt.arbeid.svarlagring.sist_mottatt + 1,
         lagringsfeil=lagringsfeil,
         svarfeil=svarfeil,
+        modellfeil=modellfeil,
+        forsok_id=forsok_id,
+        status=status,
+    )
+
+
+def vis_utdatert(request: Request, okt: Okt) -> Response:
+    return vis_okt(request, okt, svarfeil=UgyldigSvar(_UTDATERT_SIDE), status=409)
+
+
+def vis_ugyldig_svar(request: Request, okt: Okt, data: dict, feil: UgyldigSvar) -> Response:
+    """Det brukeren skrev og valgte, står igjen i skjemaet."""
+    visbare_svar = {k: v for k, v in data["svar"].items() if isinstance(v, str)}
+    return vis_okt(
+        request, okt, innsendt=visbare_svar, tekstvalg=data.get("tekstvalg"), svarfeil=feil
     )
 
 
@@ -154,7 +196,7 @@ async def gap_analyse_side(request: Request) -> Response:
             venter = visning == lagring.visning and ventet_sekvens > lagring.sist_mottatt
             if not venter or gjenstar <= 0:
                 uavklart = visning == lagring.visning and ventet_sekvens > lagring.sist_lagret
-                svar = _vis_okt(
+                svar = vis_okt(
                     request,
                     okt,
                     neste_sekvens=max(lagring.sist_mottatt, ventet_sekvens if venter else 0) + 1,
@@ -170,7 +212,7 @@ async def gap_analyse_side(request: Request) -> Response:
             pass
 
 
-async def _les_svar(request: Request, som_json: bool) -> dict:
+async def les_svar(request: Request, som_json: bool) -> dict:
     """Motta et begrenset svarsett som JSON, eller som ordinært HTML-skjema."""
     kropp = bytearray()
     async for delkropp in request.stream():
@@ -193,6 +235,43 @@ async def _les_svar(request: Request, som_json: bool) -> dict:
     }
 
 
+def motta_svar(okter: Okter, okt: Okt, data: dict) -> None:
+    """Sekvens- og svarkontrollen for skjemaet i steg 2. Kalles med øktlåsen holdt.
+
+    Gyldige svar og tekstvalg lagres. Samme sekvens med likt innhold er et duplikat, f.eks. et
+    dobbeltklikk uten JavaScript: det endrer ingenting og teller ikke som aktivitet.
+    """
+    arbeid = okt.arbeid
+    lagring = arbeid.svarlagring
+    sekvens = _sekvens(data.get("sekvens"))
+    # Uten tekstvalg i innsendingen beholdes det lagrede valget
+    tekstvalg = data.get("tekstvalg", arbeid.tekstvalg)
+    innhold = (data.get("svar"), data.get("tekstvalg"))
+    duplikat = sekvens == lagring.sist_mottatt and innhold == lagring.sist_innhold
+    if (
+        arbeid.analysert is None
+        or data.get("visning") != lagring.visning
+        or tekstvalg not in TEKSTVALG
+        or not (duplikat or sekvens > lagring.sist_mottatt)
+    ):
+        raise UtdatertSkjema()
+
+    lagring.sist_mottatt = sekvens
+    lagring.sist_innhold = innhold
+    try:
+        svar = valider_svar(arbeid.analysert.analyse, data.get("svar"))
+    except UgyldigSvar:
+        lagring.varsle()
+        raise
+    if duplikat:
+        return
+    arbeid.svar = svar
+    arbeid.tekstvalg = tekstvalg
+    okter.registrer_aktivitet(okt)
+    lagring.sist_lagret = sekvens
+    lagring.varsle()
+
+
 @router.post(SVAR_URL)
 async def lagre_svar(request: Request) -> Response:
     okter = request.app.state.okter
@@ -201,7 +280,7 @@ async def lagre_svar(request: Request) -> Response:
     if okt is None:
         return JSONResponse({}, status_code=401) if som_json else til_innlogging()
     try:
-        data = await _les_svar(request, som_json)
+        data = await les_svar(request, som_json)
     except (ValueError, RecursionError, ClientDisconnect):
         return JSONResponse({"melding": LAGRINGSFEIL}, status_code=400)
 
@@ -215,42 +294,18 @@ async def lagre_svar(request: Request) -> Response:
                 if som_json
                 else avvis_csrf(request)
             )
-        arbeid = okt.arbeid
-        lagring = arbeid.svarlagring
-        sekvens = _sekvens(data.get("sekvens"))
-        if (
-            arbeid.analysert is None
-            or data.get("visning") != lagring.visning
-            or sekvens <= lagring.sist_mottatt
-        ):
+        try:
+            motta_svar(okter, okt, data)
+        except UtdatertSkjema:
             if som_json:
                 return JSONResponse({"melding": _UTDATERT}, status_code=409)
-            return _vis_okt(
-                request,
-                okt,
-                svarfeil=UgyldigSvar(_UTDATERT),
-                neste_sekvens=lagring.sist_mottatt + 1,
-            )
-
-        innsendt = data.get("svar")
-        lagring.sist_mottatt = sekvens
-        try:
-            svar = valider_svar(arbeid.analysert.analyse, innsendt)
+            return vis_utdatert(request, okt)
         except UgyldigSvar as feil:
-            lagring.varsle()
             if som_json:
                 return JSONResponse(
                     {"melding": str(feil), "krav_id": feil.krav_id}, status_code=422
                 )
-            visbare_svar = {k: v for k, v in innsendt.items() if isinstance(v, str)}
-            return _vis_okt(
-                request, okt, innsendt=visbare_svar, svarfeil=feil, neste_sekvens=sekvens + 1
-            )
-        if svar != arbeid.svar:
-            arbeid.svar = svar
-            okter.registrer_aktivitet(okt)
-        lagring.sist_lagret = sekvens
-        lagring.varsle()
+            return vis_ugyldig_svar(request, okt, data, feil)
         return (
             Response(status_code=204)
             if som_json

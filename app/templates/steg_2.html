@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
-{% from "makroer/melding.html" import melding %}
+{% from "makroer/melding.html" import melding, eksempelmelding %}
 
 {% set aktivt_steg = 2 %}
-{% set steg_lenker = {1: endre_url} if endre_url else {} %}
+{% set steg_lenker = {1: endre_url, 3: steg_3_url} %}
 
 {% block title %}Gap-analyse – Supersøker{% endblock %}
 
@@ -14,22 +14,20 @@
      overtittel="Steg 2 av 3 · " ~ analyse.tittel ~ " · " ~ analyse.arbeidsgiver,
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
-{% if eksempelmerknad %}
-{# Første setning utheves #}
-{% set forste, skille, resten = eksempelmerknad.partition(". ") %}
-{% call melding("info", tittel=forste ~ skille|trim) %}{{ resten }}{% endcall %}
-{% endif %}
+{% if eksempelmerknad %}{{ eksempelmelding(eksempelmerknad) }}{% endif %}
 <p class="opptelling">{{ analyse.melding }}</p>
 {% if analyse.mangler %}
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
 {% endif %}
 
 {% if svar_url %}
-<p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.{% if not lag_tekst_url %} De brukes foreløpig ikke i søknadsteksten.{% endif %}</p>
+<p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.</p>
 <p id="svar-lagringsfeil" class="feltfeil" role="alert" data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
 {% endif %}
-<form id="gap-svar" method="post"{% if lag_tekst_url or svar_url %} action="{{ lag_tekst_url or svar_url }}"{% endif %}>
-  {% if svar_url %}
+<form id="gap-svar" method="post" action="{{ svar_url or tekst_url }}">
+  {# Skjemaets første knapp er deaktivert, så Enter på et valgkort ikke sender noe #}
+  <button type="submit" disabled hidden></button>
+  {% if svar_visning %}
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <input type="hidden" name="visning" value="{{ svar_visning }}">
   <input type="hidden" name="sekvens" value="{{ svar_sekvens }}">
@@ -64,11 +62,11 @@
           {# Feltet har faste ID-er også for meldinger JavaScript viser etter lasting. #}
           <div class="felt">
             <label class="felt-etikett" for="{{ felt }}">Ditt svar om {{ krav.krav }}</label>
-            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if svar_url and not lag_tekst_url %}Valgfritt. Svaret lagres i økten og brukes foreløpig ikke i teksten.{% elif mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
+            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
             {% if mock %}
             <div class="felt-hjelp" id="{{ felt }}-demo">
               {% if eksempler %}
-              <p>{% if svar_url and not lag_tekst_url %}Demosvar mock kan bruke når tekstfunksjonen er tilgjengelig:{% else %}Mock bruker bare disse demosvarene i teksten:{% endif %}</p>
+              <p>Mock bruker bare disse demosvarene i teksten:</p>
               <ul>{% for eksempel in eksempler %}<li>«{{ eksempel }}»</li>{% endfor %}</ul>
               <p>Du kan bruke store eller små bokstaver og avslutte med punktum eller utropstegn. Andre svar brukes ikke i teksten.</p>
               {% else %}
@@ -159,16 +157,22 @@
 {% endif %}
 {% endblock %}
 
+{% block modellfeil %}
+{% if modellfeil %}
+{% call melding("feil", autofokus=true) %}{{ modellfeil }}{% endcall %}
+{% endif %}
+{% endblock %}
+
 {% block handlingslinje %}
 {% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
-{% if svar_url and not lag_tekst_url %}
+{% if svar_url %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
-{% if lag_tekst_url %}
-<button class="knapp-primar" type="submit" form="gap-svar">Lag tekst →</button>
-{% else %}
-<button class="knapp-deaktivert" type="button" disabled>Lag tekst →</button>
+{% if forsok_id %}
+<button class="knapp-sekundar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="forsok_id" value="{{ forsok_id }}" data-lag-tekst>Prøv igjen</button>
 {% endif %}
+<button class="knapp-primar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" data-lag-tekst>Lag tekst →</button>
+<span class="skjult" id="tekststatus" role="status"></span>
 {% endblock %}
 
 {% block skript %}
@@ -211,8 +215,37 @@
       }
     });
   }
+
+  // «Lager tekst …» mens kallet pågår. Dobbelttrykk starter ikke et nytt kall.
+  (() => {
+    const skjema = document.getElementById("gap-svar");
+    const knapper = document.querySelectorAll('button[form="gap-svar"]');
+    const lagKnapp = document.querySelector('button.knapp-primar[form="gap-svar"]');
+    const status = document.getElementById("tekststatus");
+    const knappetekst = lagKnapp.textContent;
+    let lager = false;
+
+    function visVenting(pagar) {
+      lager = pagar;
+      for (const knapp of knapper) knapp.disabled = pagar;
+      for (const felt of skjema.querySelectorAll("textarea")) felt.readOnly = pagar;
+      skjema.querySelector(".valggruppe").disabled = pagar;
+      lagKnapp.textContent = pagar ? "Lager tekst …" : knappetekst;
+      status.textContent = pagar ? "Lager tekst …" : "";
+    }
+
+    skjema.addEventListener("submit", (hendelse) => {
+      if (lager) {
+        hendelse.preventDefault();
+      } else if (hendelse.submitter?.hasAttribute("data-lag-tekst")) {
+        // Ved formdata er skjemadataene hentet, så deaktiverte valg og knapper følger med
+        skjema.addEventListener("formdata", () => visVenting(true), { once: true });
+      }
+    });
+    window.addEventListener("pageshow", () => visVenting(false));
+  })();
 </script>
-{% if svar_url and not lag_tekst_url %}
+{% if svar_url %}
 <script src="/static/steg_2-lagring.js"></script>
 {% endif %}
 {% endblock %}

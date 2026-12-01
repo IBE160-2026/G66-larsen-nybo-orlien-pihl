@@ -427,7 +427,9 @@ h1.sideoverskrift {
 }
 
 /* Bare mens et kall pågår */
-.knapp-deaktivert {
+.knapp-deaktivert,
+.knapp-primar:disabled,
+.knapp-sekundar:disabled {
   border-color: var(--linje);
   background: var(--linje);
   color: var(--dempet);
@@ -485,7 +487,7 @@ textarea.felt-inndata {
   resize: vertical;
 }
 
-/* Stort redigerbart ark. Står foran reglene for skrivebeskyttet og ugyldig, så de vinner. */
+/* Stort redigerbart ark. Står foran regelen for ugyldig, så den vinner. */
 .brev-ark textarea.felt-inndata {
   min-height: 420px;
   padding: 32px 40px;
@@ -499,6 +501,11 @@ textarea.felt-inndata {
 /* Skrivebeskyttet er ikke deaktivert: teksten skal kunne leses */
 .felt .felt-inndata:read-only {
   background: var(--papir);
+}
+
+/* Brevet beholder kortflaten også skrivebeskyttet, så det ser ut som et ark */
+.brev-ark .felt textarea.felt-inndata:read-only {
+  background: var(--kort);
 }
 
 /* Med fokus vises både feilkanten og fokusringen, med 3 px luft mellom */
@@ -767,6 +774,33 @@ textarea.felt-inndata {
 
 .sideboks > :last-child {
   margin-bottom: 0;
+}
+
+/* «Teksten bygger på»: dempet merkelapp over hver oppføring, selve teksten i sans */
+.sideboks > .melding {
+  margin: 12px 0 0;
+}
+
+.kildeliste {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kildeliste li {
+  padding: 8px 0;
+  border-top: 1px solid var(--linje);
+}
+
+.kilde-merkelapp {
+  display: block;
+  color: var(--dempet);
+  font: var(--hjelpetekst);
+}
+
+.kilde-tekst {
+  display: block;
+  white-space: pre-wrap;
 }
 
 /* ---------- Merker ---------- */

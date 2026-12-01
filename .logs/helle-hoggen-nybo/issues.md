@@ -17,7 +17,7 @@
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — bygge #28 etter den godkjente spesifikasjonen `spec-gh-28-felles-mal-og-css.md` (frist 27.11) (løst 2026-11-26: bygget og gransket i commit 59d0fb6–eec21f5)
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — avtale hvem som flytter `steg_2.html` (PR #51) over til de felles stilene og steglisten, og når (forslag: Miranda, etter at #28 er merget) (løst 2026-11-29: avtalt at Miranda gjør det etter merge av #52, se kommentar i PR #51)
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34 må dekke fokusflytting ved feil som oppdages i nettleseren, og slå på `autofokus` ved sidelasting
-- [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34: handlingslinjen skal ikke dekke flerlinjefelt med fokus (JavaScript), se deferred-work.md
+- [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34: handlingslinjen skal ikke dekke flerlinjefelt med fokus (JavaScript), se deferred-work.md (løst 2026-12-01: `handlingslinje.js` brukes på steg 1, 2 og 3)
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — gruppa velger skjermlesertekst for åpne punkter i huskelisten som ikke er krav, og EXPERIENCE.md oppdateres før #31 og #34 (løst 2026-11-30: «Gjenstår», valgt av Helle)
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — vurdere om brevarket skal ha synlig kant (DESIGN.md, #34 eller #37)
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #37: kontrollere i nettleser hvilke farger komponentene pares med og at tilstandsreglene virker, og teste med skjermleser, andre nettlesere enn Edge og uten Segoe UI
@@ -36,7 +36,7 @@
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — bekrefte i PR #45 at story 3.5 flyttes fra #34 til #35, så den kan merges (løst 2026-11-29: bekreftet i kommentar på PR #45)
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gjennomgå PR #51 på nytt (Miranda meldte den klar 27.11) (løst 2026-11-29: gjennomgått og godkjent)
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: legge til pypdf som avhengighet og fjerne `importorskip` i `tests/test_mock_adapter.py` (løst 2026-11-30: gjort i #31)
-- [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5)
+- [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31 og #34: ved resultat med `merknad` må sitatene valideres mot CV-en til testpar 1 (AD-5) (løst 2026-12-01: gjort for analysen i #31 og for teksten i #34, med tester)
 - [x] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — #31: avklare to ulike merketekster for egen tekst i mock (story 2.1 mot story 2.5 og `EXPERIENCE.md`) (løst 2026-11-30: teksten i EXPERIENCE.md gjelder, og epics.md er rettet)
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — gruppa avgjør om sitatreglene i #48 og #51 skal samordnes etter merge
 - [ ] 2026-11-29 [ny-gjennomgang-pr48](992-2026-11-29-14-12-50-ny-gjennomgang-pr48.md) — kjøre `bmad-sprint-planning` når #45 er merget (avtales med Eli, #26)
@@ -57,7 +57,7 @@
 - [ ] 2026-11-30 [gjennomgang-pr59](989-2026-11-30-19-38-16-gjennomgang-pr59.md) — #37: kontrollere layout (1024 og 1440 px) og tastaturbruk for steg 2, og om demohintet i feltbeskrivelsen gir for mye opplesing
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — PR #62: gjennomgå på nytt når punkt 1–4 i reviewen er rettet
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — PR #63: se etter at den oppdateres etter rettingene i #62
-- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #31, #33 og #34: kalle `registrer_aktivitet` ved brukerutløste endringer og stegbytte, og sette `Cache-Control: no-store` på sider med arbeidsdata
+- [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #31, #33 og #34: kalle `registrer_aktivitet` ved brukerutløste endringer og stegbytte, og sette `Cache-Control: no-store` på sider med arbeidsdata (delvis 2026-12-01: innsendinger i steg 1–3 gjør begge deler, og duplikater teller ikke. Navigering med lenker og stegindikatoren teller fortsatt ikke, se deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-pr62](988-2026-11-30-20-32-13-gjennomgang-pr62.md) — #35: `repr=False` på `id` og `arbeid`, melding ved «Logg ut» etter utløp, A/B-test med direkte forespørsel og spesifikasjonsfil med begrunnede valg
 - [x] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #31: utkast-PR #66 merges etter #62 (`CHANGES_REQUESTED`, uendret) og #59. #59 har konflikt i mappetabellen i `README.md`. Si fra til Miranda at #31 bygger på grenen. Vent mulige konflikter med #63 og #64. (løst 2026-12-01: #59 og #62 er merget, og Miranda fikk beskjed om at #31 bygger på grenen; konflikten i #66 følges i eget punkt)
 - [x] 2026-11-30 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — Steg 2: svarene lagres ikke, og siden sier det ikke. Må løses med story 1.8 og 2.8 før levering, ellers trengs et varsel. (løst 2026-12-01)
@@ -79,3 +79,14 @@
 - [x] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — Deaktivert «Analyserer …» under analysen er ikke bygget (EXPERIENCE.md). (løst 2026-12-01)
 - [x] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #70: «Prøv igjen» mangler ved tidsavbrudd i steg 1 (EXPERIENCE.md krever den), og varselet i steg 2 om at svarene ikke lagres, har ingen test. (løst 2026-12-01)
 - [ ] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — `deferred-work.md`: punktet om «Prøv igjen» og «Analyserer …» står som «Delvis løst» uten noe som gjenstår.
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34: story 3.3 og 3.4 gjenstår i egne PR-er (frist 02.12)
+- [x] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — PR-en for story 3.1 og 3.2 må si at «Vennlig hilsen [ditt navn]» ikke er oppfylt; det bygges i story 4.1 (løst 2026-12-01: står i PR #74)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — si fra til Elisabeth (#35, story 3.5) at låsen i steg 1 nå også gjelder når det finnes en tekst
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — gruppa bør se over de nye brukertekstene i EXPERIENCE.md (utdatert skjema, lås i steg 1 og kildelisten) i PR-en
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37: navigering med lenker og stegindikatoren flytter ikke fokus til `h1`, se deferred-work.md
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37 eller story 5.2: kjøre de manuelle nettleserstegene for «Lag tekst» i deferred-work.md
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: avgjøre hvordan serveren skal kontrollere innholdet i teksten fra en ekte modell
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: bygge «Vennlig hilsen [ditt navn]» for en CV uten navn (del av story 3.1)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34 skal ikke lukkes før «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (kriteriet står nå i `epics.md`, commit 45fd4b7)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — nevne i refleksjonsrapporten at PR #74 ble stor (29 filer, ca. 2 100 linjer) og vanskelig å gjennomgå grundig (Elis kommentar)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — legge til automatisk test av ventetilstanden og samspillet med autolagringen i «Lag tekst» (Elis kommentar, punkt 5)
