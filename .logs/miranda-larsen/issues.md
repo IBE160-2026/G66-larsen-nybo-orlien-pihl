@@ -37,4 +37,7 @@
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Verifiser størrelsesgrenser og opprydding etter standard FastAPI-opplasting i T-5.
 - [ ] 2026-11-25 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Bekreft Miranda som ansvarlig for Teams-oversikten og testing i #36 og #38. Legg oppsummering av avstemte kostnader og testresultater i repoet i #38 etter betalt testing.
 
+- [x] 2026-12-01 [Feilretting i PR #62](992-2026-12-01-07-30-53-feilretting-pr62-okter.md) — Rett og regresjonstest øktopprydding, utløpsmelding, lifespan, README og repr. (Løst 2026-12-01 i PR #67.)
 - [ ] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. T-2 og skjermleser følges i planlagt kvalitetssikring.
+
+- [ ] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side.
