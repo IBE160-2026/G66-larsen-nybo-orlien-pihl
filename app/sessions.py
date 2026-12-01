@@ -21,7 +21,7 @@ UTLOPSTID = 30 * 60  # sekunder uten aktivitet (FR-23)
 _HUSKER_UTLOPTE = 1000  # bare økt-ID-ene, aldri data
 
 
-@dataclass
+@dataclass(repr=False)
 class Arbeidsomrade:
     """Brukerens data i økten. Bare i RAM, aldri på disk eller i SQLite (FR-22)."""
 
@@ -31,7 +31,7 @@ class Arbeidsomrade:
     tekst: str = ""
 
 
-@dataclass
+@dataclass(repr=False)
 class Okt:
     id: str
     konto: Konto
@@ -51,7 +51,7 @@ class Okter:
 
     def __init__(self, klokke: Callable[[], float] = time.monotonic) -> None:
         self._klokke = klokke
-        self.las = threading.RLock()  # holdes aldri mens modellen svarer
+        self.las = threading.RLock()  # deles med modelloperasjonene
         self._okter: dict[str, Okt] = {}
         self._utlopte: OrderedDict[str, None] = OrderedDict()
 
@@ -68,45 +68,56 @@ class Okter:
 
     def ny(self, konto: Konto) -> Okt:
         okt = Okt(id=secrets.token_urlsafe(32), konto=konto, sist_aktiv=self._klokke())
-        self._okter[okt.id] = okt
+        with self.las:
+            self._okter[okt.id] = okt
         return okt
 
     def hent(self, okt_id: str | None) -> Okt | None:
         """Økten hvis den er aktiv. En utløpt økt slettes før noe returneres."""
+        with self.las:
+            return self._hent(okt_id, self._klokke())
+
+    def _hent(self, okt_id: str | None, naa: float) -> Okt | None:
         okt = self._okter.get(okt_id) if okt_id else None
-        if okt is not None and self._klokke() - okt.sist_aktiv >= UTLOPSTID:
+        if okt is not None and naa - okt.sist_aktiv >= UTLOPSTID:
             self._fjern(okt.id, utlopt=True)
             return None
         return okt
 
     def registrer_aktivitet(self, okt: Okt) -> None:
         """Kalles av brukerutløste endringer og stegbytte, ikke av sideoppdatering."""
-        if self.hent(okt.id) is not None:
-            okt.sist_aktiv = self._klokke()
+        with self.las:
+            naa = self._klokke()
+            if self._hent(okt.id, naa) is okt:
+                okt.sist_aktiv = naa
 
     def er_utlopt(self, okt_id: str | None) -> bool:
-        return bool(okt_id) and okt_id in self._utlopte
+        with self.las:
+            return bool(okt_id) and okt_id in self._utlopte
 
     def rydd(self) -> int:
         """Sletter alle utløpte økter, også uten åpen fane. Gir antallet som ble slettet."""
-        naa = self._klokke()
-        utlopte = [id_ for id_, okt in self._okter.items() if naa - okt.sist_aktiv >= UTLOPSTID]
-        for okt_id in utlopte:
-            self._fjern(okt_id, utlopt=True)
-        return len(utlopte)
+        with self.las:
+            naa = self._klokke()
+            utlopte = [
+                okt_id for okt_id, okt in self._okter.items() if naa - okt.sist_aktiv >= UTLOPSTID
+            ]
+            for okt_id in utlopte:
+                self._fjern(okt_id, utlopt=True)
+            return len(utlopte)
 
     def slett(self, okt_id: str | None) -> None:
         if okt_id:
-            self._fjern(okt_id, utlopt=False)
+            with self.las:
+                self._fjern(okt_id, utlopt=False)
 
     def _fjern(self, okt_id: str, *, utlopt: bool) -> None:
-        with self.las:
-            okt = self._okter.pop(okt_id, None)
-            if okt is None:
-                return
-            for operasjon in okt.operasjoner.values():
-                operasjon.ugyldiggjor()  # et senere svar publiseres ikke
-            okt.operasjoner.clear()
+        okt = self._okter.pop(okt_id, None)
+        if okt is None:
+            return
+        for operasjon in okt.operasjoner.values():
+            operasjon.ugyldiggjor()  # et senere svar publiseres ikke
+        okt.operasjoner.clear()
         okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
         if utlopt:
             self._utlopte[okt_id] = None
@@ -133,8 +144,13 @@ def csrf_gyldig(request: Request, skjemaverdi: str | None, *, bundet_til_okt: bo
     Skjema uten økt-handling (innlogging og registrering) sender `bundet_til_okt=False`
     og bruker double-submit-cookie, også om brukeren allerede er innlogget.
     """
-    okt = finn_okt(request) if bundet_til_okt else None
-    forventet = okt.csrf if okt is not None else request.cookies.get(CSRF_COOKIE)
+    if bundet_til_okt:
+        okt = finn_okt(request)
+        if okt is None:
+            return False
+        forventet = okt.csrf
+    else:
+        forventet = request.cookies.get(CSRF_COOKIE)
     return bool(forventet and skjemaverdi) and secrets.compare_digest(
         forventet.encode(), skjemaverdi.encode()
     )
