@@ -1,9 +1,11 @@
 """Oppstart av Supersøker: lager FastAPI-appen og kobler på rutene."""
 
 import asyncio
+import logging
 import time
+from asyncio import sleep
 from collections.abc import Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -15,8 +17,11 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.accounts import Kontolager
 from app.config import Settings
 from app.models.mock import MockAdapter
+from app.operasjoner import Operasjoner
 from app.routes import auth, steg_1, steg_2
 from app.sessions import Okter
+
+logger = logging.getLogger(__name__)
 
 MAL_MAPPE = Path(__file__).parent / "templates"
 STATIC_MAPPE = Path(__file__).parent / "static"
@@ -29,14 +34,19 @@ async def _rydd_okter_jevnlig(app: FastAPI):
 
     async def lokke() -> None:
         while True:
-            await asyncio.sleep(RYDDEINTERVALL)
-            app.state.okter.rydd()
+            await sleep(RYDDEINTERVALL)
+            try:
+                app.state.okter.rydd()
+            except Exception:
+                logger.error("Opprydding av økter feilet. Prøver igjen ved neste intervall.")
 
     oppgave = asyncio.create_task(lokke())
     try:
         yield
     finally:
         oppgave.cancel()
+        with suppress(asyncio.CancelledError):
+            await oppgave
 
 
 class IngenLagring:
@@ -80,6 +90,7 @@ def create_app(
         lager.last_testbruker(settings.testbruker_fil)
     app.state.kontoer = lager
     app.state.okter = Okter(klokke)
+    app.state.operasjoner = Operasjoner(app.state.okter)
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
     app.include_router(steg_1.router)
     app.include_router(steg_2.router)

@@ -62,3 +62,17 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Med det faste eksempelet sier steg 2 fortsatt «Står ikke i CV-en din» og «dokumentert i CV-en», selv om det gjelder eksempel-CV-en.
   evidence: Sitatene er nå merket «Fra eksempel-CV-en», og merknaden står øverst. Resten krever nye tekster, som ikke er valgt.
+
+- source_spec: spec-pr63-csrf.md
+  summary: Skill levetiden til det anonyme CSRF-skjemaet fra økttokenet.
+  evidence: Den eksisterende delte cookien kan ugyldiggjøre før-innloggingsskjema i en annen fane og brukes på nytt som anonymt token etter utløp. Den gir ingen godkjenning i øktbundet modus uten en aktiv økt.
+- source_spec: spec-pr63-csrf.md
+  summary: Bruk samme øktoppslag for innlogget visning og skjematoken.
+  evidence: De eksisterende doble oppslagene på forsiden og feilsiden kan gi innlogget visning med utløpt token dersom økten forsvinner mellom oppslagene.
+
+- source_spec: spec-pr64-operasjoner.md
+  summary: Koble modellinndata, økt og revisjon sammen ved snapshot, og sjekk dem igjen før ruten viser resultatet.
+  evidence: Operasjonstjenesten mottar en ferdig callback. De kommende rutene må unngå at callbacken fanger gamle inndata før registrering, og at et allerede returnert resultat vises etter utløp eller revisjonsbytte.
+- source_spec: spec-pr64-operasjoner.md
+  summary: Samordne adapterens tidsavbrudd med fristen for operasjonen og duplikater som venter.
+  evidence: Den eksisterende operasjonsfristen forkaster svar ved retur, mens et pågående adapterkall og ventende duplikater har egne ventetider.
