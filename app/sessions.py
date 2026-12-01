@@ -57,6 +57,8 @@ class Okt:
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
     revisjon: int = 0  # øker når inndata endres og bekreftes
+    mottatte_steg_1_post: int = 0
+    siste_gyldige_steg_1_post: int = 0
     operasjoner: dict[str, "Operasjon"] = field(default_factory=dict)
 
 

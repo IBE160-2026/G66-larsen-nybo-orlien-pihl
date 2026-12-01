@@ -86,6 +86,8 @@ def _les_pdf(innhold: bytes, filnavn: str) -> str:
             if time.monotonic() > frist:
                 raise _uleselig(filnavn)
             sider.append(side.extract_text())
+            if time.monotonic() > frist:
+                raise _uleselig(filnavn)
     except Filfeil:
         raise
     except Exception:  # pypdf kan feile på mange måter i ødelagte filer
@@ -127,7 +129,9 @@ def les_cv_fil(innhold: bytes, filnavn: str) -> LestFil:
 
 _MERKET_LINJE = re.compile(r"(stillingstittel|arbeidsgiver)\s*:(.*)", re.IGNORECASE)
 # AS, ASA og SA som egne ord. De andre kan også stå sist i et sammensatt ord.
-_VIRKSOMHETSORD = re.compile(r"\b(?:AS|ASA|SA)\b|(?i:kommune|kontor|barnehage|skole|hotell)(?!\w)")
+_VIRKSOMHETSORD = re.compile(r"(?:\b(?:AS|ASA|SA)|(?i:kommune|kontor|barnehage|skole|hotell))$")
+_HOTELLNAVN = re.compile(r"Hotell(?: [A-ZÆØÅ][\w-]*)+")
+_SETNINGSORD = re.compile(r"\b(?:søker|trenger|ansetter|rekrutterer)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -142,7 +146,8 @@ def finn_stilling(annonse: str) -> Stilling:
     """Finner stillingsfeltene lokalt, uten modellkall. Appen gjetter aldri (FR-9).
 
     Merkede linjer («Stillingstittel:», «Arbeidsgiver:») går foran. Ellers deles første
-    linje ved siste « – », og siste ledd må ha stor forbokstav og et virksomhetsord.
+    linje ved siste « – ». Siste ledd må ligne et virksomhetsnavn, for eksempel «Hotell Testvik»
+    eller «Testvik kommune».
     """
     linjer = [linje.strip() for linje in annonse.splitlines() if linje.strip()]
     merket: dict[str, set[str]] = {"stillingstittel": set(), "arbeidsgiver": set()}
@@ -155,7 +160,12 @@ def finn_stilling(annonse: str) -> Stilling:
     if linjer and not _MERKET_LINJE.match(linjer[0]):
         tittel, skille, sist = linjer[0].rpartition(" – ")
         sist = sist.strip()
-        if skille and sist[:1].isupper() and _VIRKSOMHETSORD.search(sist):
+        if (
+            skille
+            and sist[:1].isupper()
+            and (_VIRKSOMHETSORD.search(sist) or _HOTELLNAVN.fullmatch(sist))
+            and not _SETNINGSORD.search(sist)
+        ):
             funn = {"stillingstittel": tittel.strip(), "arbeidsgiver": sist}
     for felt, verdier in merket.items():
         if verdier:

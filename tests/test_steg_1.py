@@ -11,11 +11,13 @@ import tempfile
 from collections.abc import Iterable
 from dataclasses import replace
 from tempfile import SpooledTemporaryFile
+from threading import Event
 
 import pytest
 import starlette.formparsers
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
+from styrt_modell import TIMEOUT, StyrtModelloppgave, i_tradd
 
 from app import application, documents
 from app.config import Settings
@@ -23,6 +25,7 @@ from app.gap_analyse import ANALYSEFEIL
 from app.main import create_app
 from app.models.contracts import Mockscenario, Modellresultat
 from app.models.mock import EKSEMPELMERKNAD, MockAdapter
+from app.operasjoner import TIDSAVBRUDD
 from app.sessions import UTLOPSTID
 from tests.test_documents import (
     PDF_MAPPE,
@@ -408,7 +411,10 @@ def test_testparenes_pdf_gjennom_appen_treffer_hvert_sitt_scenario(klient, scena
 
 # ---------- Mottaksgrensen og midlertidige filer ----------
 
-FOR_STOR_UTEN_NAVN = "Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten."
+FOR_STOR_UTEN_NAVN = (
+    "Skjemaet er for stort. Kort ned teksten, eller velg en mindre fil. "
+    "CV-filer kan være opptil 2 MB."
+)
 
 
 def test_for_stor_foresporsel_gir_norsk_side_og_uendret_okt(klient):
@@ -847,6 +853,7 @@ def test_utlopt_okt_gir_utlopsmeldingen_og_lagrer_ingenting(klient, klokke, meto
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
     assert gammel.arbeid.cv == ""
     side = klient.get(svar.headers["location"])
+    assert 'id="utlopsmelding"' in side.text
     assert "Du ble logget ut etter 30 minutter uten aktivitet." in side.text
 
 
@@ -886,6 +893,7 @@ def test_okt_som_utloper_under_uttrekket_far_ikke_teksten(klient, klokke, monkey
     gammel = okt(klient)
     svar = send(klient, "les-fil", fil=("cv.txt", b"x"))
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
+    assert 'id="utlopsmelding"' in klient.get(svar.headers["location"]).text
     assert gammel.arbeid.cv == ""
 
 
@@ -1127,8 +1135,8 @@ def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, res
     klient.app.state.modell = modell = Fastmodell(resultat)
     analyser(klient, cv="Min egen CV", annonse="Vert – Fabel AS")
     felter = {"cv": "Min egen CV", "annonse": "Vert – Fabel AS", **stilling(klient)}
-    for forsok in (1, 2):  # et mislykket kall kan prøves på nytt
-        svar = analyser(klient, **felter)
+    svar = analyser(klient, **felter)
+    for forsok in (1, 2):
         assert svar.status_code == 502
         side = les(svar.text)
         boks = side.en("div", "modellfeil").en("div", "melding-feil")
@@ -1137,8 +1145,15 @@ def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, res
         assert fokusert(side) == [boks.tekst]
         assert {navn: feltverdi(side, navn) for navn in felter} == felter
         assert "Førstekravet" not in svar.text and "Andrekravet" not in svar.text
-        assert "Prøv igjen" not in knapper(side)
+        assert "Prøv igjen" in knapper(side)
         assert len(modell.kall) == forsok
+        if forsok == 1:
+            token = next(
+                felt.attributter["value"]
+                for felt in side.finn("input")
+                if felt.attributter.get("name") == "forsok_id"
+            )
+            svar = send(klient, "prov-igjen", forsok_id=token, **felter)
     assert_ingen_analyse(klient)
 
 
@@ -1250,6 +1265,7 @@ def test_steg_2_krever_aktiv_okt(klient, klokke, utlopt):
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
     assert "Sommervikar" not in svar.text
     side = klient.get(svar.headers["location"])
+    assert ('id="utlopsmelding"' in side.text) is utlopt
     assert ("30 minutter uten aktivitet" in side.text) == utlopt
 
 
@@ -1262,5 +1278,196 @@ def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
     steg_2(klient)
     assert len(modell.kall) == 1
     klokke.gaa(1 * MINUTT)
-    assert klient.get("/gap-analyse").headers["location"] == "/logg-inn"
+    svar = klient.get("/gap-analyse")
+    assert svar.headers["location"] == "/logg-inn"
     assert klient.app.state.okter.er_utlopt(klient.cookies["okt"])
+    assert 'id="utlopsmelding"' in klient.get(svar.headers["location"]).text
+
+
+def _samtidig_klient(klient):
+    return TestClient(klient.app, cookies=dict(klient.cookies), follow_redirects=False)
+
+
+def test_gammel_post_som_leses_sist_overskriver_ikke_nyere_skjema(klient):
+    token = csrf(klient)
+    mottatt, slipp = Event(), Event()
+    data = kropp(
+        ("csrf", None, token.encode()),
+        ("handling", None, b"behold"),
+        ("cv", None, b"Eldre CV"),
+    )
+
+    def vent(_bit):
+        mottatt.set()
+        assert slipp.wait(TIMEOUT)
+
+    gammel = _samtidig_klient(klient)
+
+    def send_gammel():
+        return send_asgi(gammel, [data[:10], data[10:]], ved_bit=vent)
+
+    traad, svar = i_tradd(send_gammel)
+    try:
+        assert mottatt.wait(TIMEOUT)
+        assert send(klient, "behold", token=token, cv="Nyere CV").status_code == 303
+    finally:
+        slipp.set()
+        traad.join(TIMEOUT)
+        gammel.close()
+    assert not traad.is_alive()
+    assert svar[0][0] == 409
+    assert arbeid(klient).cv == "Nyere CV"
+
+
+def test_sen_filinnlesing_bevarer_nyere_cv_og_analyse(klient, monkeypatch):
+    token = csrf(klient)
+    uttrekk = StyrtModelloppgave(documents.LestFil("Eldre CV"))
+
+    def lesing(*_):
+        return uttrekk()
+
+    monkeypatch.setattr(documents, "les_cv_fil", lesing)
+    gammel = _samtidig_klient(klient)
+
+    def last_opp():
+        return send(gammel, "les-fil", token=token, fil=("cv.txt", b"eldre"))
+
+    traad, svar = i_tradd(last_opp)
+    try:
+        uttrekk.vent_til_startet()
+        til_steg_2(klient)
+        analyse = arbeid(klient).analysert
+        assert analyse is not None
+    finally:
+        uttrekk.slipp()
+        traad.join(TIMEOUT)
+        gammel.close()
+    assert not traad.is_alive()
+    assert svar[0].status_code == 409
+    assert arbeid(klient).cv.strip() == CV.strip()
+    assert arbeid(klient).analysert is analyse
+
+
+def _styr_modellen(klient, monkeypatch):
+    modell = MockAdapter()
+    styring = StyrtModelloppgave()
+
+    def kjor(grunnlag):
+        styring()
+        return modell.analyser(grunnlag)
+
+    assert analyser(klient).status_code == 303
+    monkeypatch.setattr(klient.app.state.modell, "analyser", kjor)
+    return styring, stilling(klient)
+
+
+def test_to_samtidige_analyser_deler_modellkallet(klient, monkeypatch):
+    styring, stilling = _styr_modellen(klient, monkeypatch)
+    token = csrf(klient)
+    venter = Event()
+    operasjoner = klient.app.state.operasjoner
+    vent = operasjoner._vent
+
+    def vent_pa_samme(operasjon):
+        venter.set()
+        return vent(operasjon)
+
+    monkeypatch.setattr(operasjoner, "_vent", vent_pa_samme)
+
+    def send_analyse():
+        return send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE, **stilling)
+
+    with klient:
+        forste, a = i_tradd(send_analyse)
+        andre = None
+        try:
+            styring.vent_til_startet()
+            andre, b = i_tradd(send_analyse)
+            assert venter.wait(TIMEOUT)
+            assert klient.get("/").status_code == 200
+        finally:
+            styring.slipp()
+            forste.join(TIMEOUT)
+            if andre is not None:
+                andre.join(TIMEOUT)
+    assert styring.antall_kall == 1
+    assert a[0].headers["location"] == b[0].headers["location"] == "/gap-analyse"
+
+
+@pytest.mark.parametrize("avbrudd", ["nytt_grunnlag", "utlopt", "logget_ut", "tidsfrist"])
+def test_sent_modellsvar_kan_ikke_publiseres(klient, klokke, monkeypatch, avbrudd):
+    styring, stilling = _styr_modellen(klient, monkeypatch)
+    token = csrf(klient)
+    gammel = okt(klient)
+
+    def send_analyse():
+        return send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE, **stilling)
+
+    with klient:
+        traad, svar = i_tradd(send_analyse)
+        try:
+            styring.vent_til_startet()
+            if avbrudd == "nytt_grunnlag":
+                assert send(klient, "behold", token=token, cv="Ny CV").status_code == 303
+            elif avbrudd == "logget_ut":
+                assert klient.post("/logg-ut", data={"csrf": token}).status_code == 303
+            elif avbrudd == "tidsfrist":
+                klokke.gaa(TIDSAVBRUDD)
+            else:
+                klokke.gaa(UTLOPSTID)
+                assert klient.app.state.okter.rydd() == 1
+        finally:
+            styring.slipp()
+            traad.join(TIMEOUT)
+    assert not traad.is_alive()
+    assert gammel.arbeid.analysert is None
+    if avbrudd == "nytt_grunnlag":
+        assert svar[0].status_code == 409
+        assert gammel.arbeid.cv == "Ny CV"
+    elif avbrudd == "tidsfrist":
+        assert svar[0].status_code == 503
+        assert "Analysen tok for lang tid." in svar[0].text
+    else:
+        assert svar[0].headers["location"] == "/logg-inn"
+
+
+def test_adapterfeil_gir_trygg_melding_og_eksplisitt_retry(klient, monkeypatch, caplog):
+    modell = MockAdapter()
+    kall = []
+
+    def analyser_med_feil(grunnlag):
+        kall.append(grunnlag)
+        if len(kall) == 1:
+            raise application.UgyldigModellresultat("privat-tekst-i-adapterfeilen")
+        return modell.analyser(grunnlag)
+
+    monkeypatch.setattr(klient.app.state.modell, "analyser", analyser_med_feil)
+    assert analyser(klient).status_code == 303
+    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    feil = send(klient, "analyser", **felter)
+    assert feil.status_code == 502
+    assert feil.headers["cache-control"] == "no-store"
+    assert "Inndataene dine er beholdt" in feil.text
+    assert "privat-tekst-i-adapterfeilen" not in feil.text + caplog.text
+    assert arbeid(klient).cv.strip() == CV.strip()
+    assert send(klient, "analyser", **felter).status_code == 502
+    assert len(kall) == 1
+    forsok_id = next(
+        felt.attributter["value"]
+        for felt in les(feil.text).finn("input")
+        if felt.attributter.get("name") == "forsok_id"
+    )
+    assert send(klient, "prov-igjen", forsok_id=forsok_id, **felter).status_code == 303
+    assert send(klient, "behold", cv="Ny CV", annonse=ANNONSE).status_code == 303
+    revisjon = okt(klient).revisjon
+    assert send(klient, "prov-igjen", forsok_id=forsok_id, **felter).status_code == 409
+    assert len(kall) == 2
+    assert arbeid(klient).cv == "Ny CV"
+    assert okt(klient).revisjon == revisjon
+
+
+def test_for_stort_tekstskjema_faar_melding_om_skjemaet(klient):
+    svar = analyser(klient, cv="x" * (documents.MOTTAKSGRENSE + 1))
+    assert svar.status_code == 413
+    assert "Skjemaet er for stort." in svar.text
+    assert "Filen er større" not in svar.text
