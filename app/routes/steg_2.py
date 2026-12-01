@@ -41,7 +41,7 @@ def vis_steg_2(
     har_feltfeil = any(
         len(normaliserte_svar.get(krav.id, "")) > SVARGRENSE for krav in analyse.mangler
     )
-    token = csrf_token(request)
+    token = okt.csrf if okt is not None else csrf_token(request)
     respons = request.app.state.templates.TemplateResponse(
         request,
         "steg_2.html",
@@ -71,21 +71,22 @@ def vis_steg_2(
 @router.get("/gap-analyse", response_class=HTMLResponse)
 def gap_analyse_side(request: Request) -> Response:
     """Analysen som ligger i økten. Ingen modellkall, og visningen teller ikke som aktivitet."""
-    okt = finn_okt(request)
-    if okt is None:
-        return til_innlogging(request)
-    analysert = okt.arbeid.analysert
-    if analysert is None:
-        return RedirectResponse("/", status_code=303)
-    # Overskriften får fokus bare i visningen rett etter stegbyttet, ikke ved sideoppdatering
-    stegbytte = okt.arbeid.fokus == application.STEGBYTTE
-    okt.arbeid.fokus = ""
-    return vis_steg_2(
-        request,
-        analysert.analyse,
-        okt=okt,
-        demosvar=application.demosvar(analysert.analyse),
-        endre_url="/",
-        eksempelmerknad=analysert.scenario.merknad if analysert.scenario else None,
-        fokuser_overskrift=stegbytte,
-    )
+    with request.app.state.okter.las:
+        okt = finn_okt(request)
+        if okt is None:
+            return til_innlogging(request)
+        analysert = okt.arbeid.analysert
+        if analysert is None:
+            return RedirectResponse("/", status_code=303)
+        # Bruk fokus bare ved stegbytte, ikke ved sideoppdatering.
+        stegbytte = okt.arbeid.fokus == application.STEGBYTTE
+        okt.arbeid.fokus = ""
+        return vis_steg_2(
+            request,
+            analysert.analyse,
+            okt=okt,
+            demosvar=application.demosvar(analysert.analyse),
+            endre_url="/",
+            eksempelmerknad=analysert.scenario.merknad if analysert.scenario else None,
+            fokuser_overskrift=stegbytte,
+        )

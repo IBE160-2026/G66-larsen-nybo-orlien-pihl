@@ -94,9 +94,9 @@ uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
 ## Kjente begrensninger i steg 1 og 2
 
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
-- Tidsgrensen for PDF-lesing (10 sekunder) sjekkes mellom sidene, så én svært tung side kan ikke avbrytes.
-- Uten JavaScript forkastes en forespørsel over 2,5 MB før den leses, så tekst du har skrevet siden forrige innsending, går tapt. Det lagrede innholdet beholdes.
-- Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». I førstelinjen godtas arbeidsgiveren bare når den har stor forbokstav og inneholder AS, ASA, SA, kommune, kontor, barnehage, skole eller hotell. Andre arbeidsgivere, og alt annet appen ikke finner, fyller du inn selv. Kontroller også funnene.
+- Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
+- Serveren avviser skjemaer over 2,5 MB under mottak. Siden viser da sist lagrede innhold. Kort ned teksten eller velg en mindre fil før du sender på nytt.
+- Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». I førstelinjen godtas et arbeidsgivernavn med stor forbokstav og et avsluttende virksomhetsord som «kommune» eller «AS». Navn på formen «Hotell Testvik» godtas også. En formulering som «Molde kommune søker ny kollega» fylles ikke inn. Andre arbeidsgivere, og alt annet appen ikke finner, fyller du inn selv. Kontroller også funnene.
 
 ## Konfigurasjon
 

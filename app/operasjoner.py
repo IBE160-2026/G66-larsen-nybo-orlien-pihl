@@ -24,7 +24,7 @@ class UgyldigOkt(Exception):
 
 
 class UgyldigForsok(Exception):
-    """«Prøv igjen» uten en gyldig engangs-ID fra serveren."""
+    """Modellforsøket samsvarer ikke med gjeldende operasjon eller revisjon."""
 
 
 @dataclass(eq=False, repr=False)
@@ -55,7 +55,13 @@ class Operasjoner:
         self._tidsavbrudd = tidsavbrudd
 
     def kjor[T](
-        self, okt: Okt, handling: str, noekkel: Hashable, kall: Callable[[], T]
+        self,
+        okt: Okt,
+        handling: str,
+        noekkel: Hashable,
+        kall: Callable[[], T],
+        *,
+        forventet_revisjon: int | None = None,
     ) -> Operasjon:
         """Starter handlingen, eller gir den som allerede pågår eller er ferdig for samme inndata.
 
@@ -66,6 +72,8 @@ class Operasjoner:
         with self._okter.las:
             if self._okter.hent(okt.id) is not okt:
                 raise UgyldigOkt()
+            if forventet_revisjon is not None and forventet_revisjon != okt.revisjon:
+                raise UgyldigForsok(handling)
             gjeldende = okt.operasjoner.get(handling)
             if (
                 gjeldende is not None
@@ -81,27 +89,22 @@ class Operasjoner:
         return self._utfor(okt, operasjon, kall)
 
     def proev_igjen[T](
-        self, okt: Okt, handling: str, forsok_id: str, kall: Callable[[], T]
+        self,
+        okt: Okt,
+        handling: str,
+        forsok_id: str,
+        kall: Callable[[], T],
+        *,
+        forventet_revisjon: int | None = None,
     ) -> Operasjon:
         """Starter høyst ett nytt kall etter en feil. Engangs-ID-en brukes opp ved første bruk."""
         with self._okter.las:
-            if self._okter.hent(okt.id) is not okt:
-                raise UgyldigForsok(handling)
-            gjeldende = okt.operasjoner.get(handling)
-            if (
-                gjeldende is None
-                or gjeldende.revisjon != okt.revisjon
-                or gjeldende.status not in ("feil", "pagar")
+            if self._okter.hent(okt.id) is not okt or (
+                forventet_revisjon is not None and forventet_revisjon != okt.revisjon
             ):
                 raise UgyldigForsok(handling)
-
+            gjeldende = self.valider_forsok(okt, handling, forsok_id)
             del_kall = gjeldende.status == "pagar"
-            forventet = gjeldende._startet_med if del_kall else gjeldende.forsok_id
-            if forventet is None or not secrets.compare_digest(
-                forventet.encode(), forsok_id.encode()
-            ):
-                raise UgyldigForsok(handling)
-
             operasjon = gjeldende
             if not del_kall:
                 operasjon = self._ny(okt, handling, gjeldende.noekkel)
@@ -109,6 +112,26 @@ class Operasjoner:
         if del_kall:
             return self._vent(operasjon)
         return self._utfor(okt, operasjon, kall)
+
+    def valider_forsok(self, okt: Okt, handling: str, forsok_id: str) -> Operasjon:
+        """Kontrollerer en retry før rutens øvrige tilstandsendringer."""
+        with self._okter.las:
+            gjeldende = okt.operasjoner.get(handling)
+            if (
+                self._okter.hent(okt.id) is not okt
+                or gjeldende is None
+                or gjeldende.revisjon != okt.revisjon
+                or gjeldende.status not in ("feil", "pagar")
+            ):
+                raise UgyldigForsok(handling)
+            forventet = (
+                gjeldende._startet_med if gjeldende.status == "pagar" else gjeldende.forsok_id
+            )
+            if forventet is None or not secrets.compare_digest(
+                forventet.encode(), forsok_id.encode()
+            ):
+                raise UgyldigForsok(handling)
+            return gjeldende
 
     def _ny(self, okt: Okt, handling: str, noekkel: Hashable) -> Operasjon:
         forrige = okt.operasjoner.get(handling)

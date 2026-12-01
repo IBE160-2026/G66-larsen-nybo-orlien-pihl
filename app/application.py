@@ -36,8 +36,8 @@ MODELL_IKKE_SATT_OPP = (
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
 
 
-class Modellfeil(Exception):
-    """Analysen ga ikke noe resultat. Meldingen vises over handlingslinjen."""
+class UgyldigModellresultat(Exception):
+    """Modellresultatet besto ikke valideringen."""
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,7 @@ def _sett_annonse(arbeid: Arbeidsomrade, annonse: str) -> None:
         arbeid.tittel = arbeid.arbeidsgiver = ""
 
 
-def _grunnlag(arbeid: Arbeidsomrade) -> Modellgrunnlag:
+def grunnlag(arbeid: Arbeidsomrade) -> Modellgrunnlag:
     return Modellgrunnlag(arbeid.cv, arbeid.annonse, arbeid.tittel, arbeid.arbeidsgiver)
 
 
@@ -66,7 +66,7 @@ def _forkast_utdatert_analyse(arbeid: Arbeidsomrade) -> None:
     """Steg 1 låses ikke før story 3.5 (midlertidig avvik fra AD-4). I stedet forkastes analysen
     når CV, annonse eller stilling faktisk er endret.
     """
-    if arbeid.analysert and arbeid.analysert.grunnlag != _grunnlag(arbeid):
+    if arbeid.analysert and arbeid.analysert.grunnlag != grunnlag(arbeid):
         arbeid.analysert = None
 
 
@@ -119,12 +119,13 @@ def _kontroller(arbeid: Arbeidsomrade) -> dict[str, str]:
     return feil
 
 
-def _analyser(arbeid: Arbeidsomrade, modell: Modelladapter | None) -> None:
-    """Kaller modellen og tar bare vare på en analyse som består valideringen (AD-5)."""
-    if modell is None:  # API-modus har ingen adapter ennå, og bytter aldri stille til mock
-        raise Modellfeil(MODELL_IKKE_SATT_OPP)
-    grunnlag = _grunnlag(arbeid)
-    resultat = modell.analyser(grunnlag)
+def analyser_grunnlag(grunnlag: Modellgrunnlag, modell: Modelladapter) -> Analysert:
+    """Analyserer et uforanderlig grunnlag og validerer svaret (AD-5)."""
+    try:
+        resultat = modell.analyser(grunnlag)
+    except Exception:
+        # Adaptertekst kan inneholde dokumentdata. Bare valideringen under får gi detaljert melding.
+        raise RuntimeError("Modelladapteren feilet.") from None
     # Et merket eksempel gjelder testpar 1: den CV-en sitatene finnes i, og de stillingsfeltene
     er_eksempel = resultat.scenario is not None and resultat.scenario.merknad is not None
     kilde = mock.eksempel() if er_eksempel else grunnlag
@@ -133,29 +134,20 @@ def _analyser(arbeid: Arbeidsomrade, modell: Modelladapter | None) -> None:
             resultat.innhold, cv=kilde.cv, tittel=kilde.tittel, arbeidsgiver=kilde.arbeidsgiver
         )
     except UgyldigAnalyse:
-        raise Modellfeil(ANALYSEFEIL) from None
-    arbeid.analysert = Analysert(grunnlag, resultat.scenario, analyse)
+        raise UgyldigModellresultat(ANALYSEFEIL) from None
+    return Analysert(grunnlag, resultat.scenario, analyse)
 
 
-def analyser_kravene(
-    arbeid: Arbeidsomrade, modell: Modelladapter | None, *, stilling_sendt: bool
-) -> dict[str, str]:
-    """«Analyser kravene». Gir feilene per felt, og kaster `Modellfeil`.
-
-    Uten feil vises stillingsdelen første gang. Neste gang analyseres grunnlaget, og da
-    flyttes fokus til neste steg. Uendret grunnlag gir ikke nytt kall.
-    """
+def forbered_analyse(
+    arbeid: Arbeidsomrade, *, stilling_sendt: bool
+) -> tuple[dict[str, str], Modellgrunnlag | None]:
+    """Validerer innsendt grunnlag og gir et snapshot etter bekreftelse av stillingen."""
     if not stilling_sendt:  # f.eks. dobbelttrykk: siden hadde ikke stillingsdelen ennå
         arbeid.stilling_fra = None
     forste_gang = arbeid.stilling_fra is None
     feil = _kontroller(arbeid)
     _forkast_utdatert_analyse(arbeid)
-    if feil or forste_gang:
-        return feil
-    if arbeid.analysert is None:
-        _analyser(arbeid, modell)
-    arbeid.fokus = STEGBYTTE
-    return feil
+    return feil, None if feil or forste_gang else grunnlag(arbeid)
 
 
 def demosvar(analyse: GapAnalyse) -> dict[str, tuple[str, ...]]:

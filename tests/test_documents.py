@@ -282,3 +282,25 @@ def test_stilling_i_testparene_samsvarer_med_fasit(mappe):
 )
 def test_reglene_for_stillingsfelt(annonse, ventet):
     assert finn_stilling(annonse) == ventet
+
+
+def test_pdf_avvises_nar_siste_side_passerer_tidsbudsjettet(monkeypatch):
+    from types import SimpleNamespace
+
+    klokke = 0.0
+
+    def trekk_ut():
+        nonlocal klokke
+        klokke += documents.PDF_TIDSBUDSJETT + 1
+        return "Fiktiv CV"
+
+    leser = SimpleNamespace(is_encrypted=False, pages=[SimpleNamespace(extract_text=trekk_ut)])
+    monkeypatch.setattr(documents, "PdfReader", lambda _innhold: leser)
+    monkeypatch.setattr(documents, "time", SimpleNamespace(monotonic=lambda: klokke))
+    with pytest.raises(documents.Filfeil):
+        documents.les_cv_fil(b"%PDF-1.7", "sen.pdf")
+
+
+def test_arbeidsgiver_forhaandsutfylles_ikke_fra_setning():
+    annonse = "Kontormedarbeider – Molde kommune søker ny kollega"
+    assert documents.finn_stilling(annonse).arbeidsgiver is None

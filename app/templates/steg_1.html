@@ -19,6 +19,7 @@
 
 <form id="steg-1" method="post" action="/steg-1" enctype="multipart/form-data" novalidate>
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  {% if forsok_id %}<input type="hidden" name="forsok_id" value="{{ forsok_id }}">{% endif %}
   {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil #}
   <button type="submit" name="handling" value="analyser" hidden></button>
 
@@ -122,6 +123,9 @@
 {% endblock %}
 
 {% block handlingslinje %}
+{% if forsok_id %}
+<button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="prov-igjen">Prøv igjen</button>
+{% endif %}
 {% if settings.mode == "mock" %}
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="eksempel">Last inn eksempel (testpar 1)</button>
 {% endif %}
@@ -160,7 +164,7 @@
     document.getElementById("steg-1").addEventListener("submit", (hendelse) => {
       const handling = hendelse.submitter && hendelse.submitter.value;
       const fil = filvelger.files[0];
-      if (handling === "analyser" && fil) {
+      if (["analyser", "prov-igjen"].includes(handling) && fil) {
         // Fila beholdes, så «Les inn filen» virker
         hendelse.preventDefault();
         veksler.querySelector('input[value="fil"]').checked = true;

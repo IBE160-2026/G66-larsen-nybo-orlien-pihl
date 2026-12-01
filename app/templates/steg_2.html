@@ -24,6 +24,9 @@
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
 {% endif %}
 
+{% if epost and not lag_tekst_url and analyse.mangler %}
+<p class="hjelpetekst">Svarene dine lagres ikke og brukes foreløpig ikke i søknadsteksten. De forsvinner når du forlater eller oppdaterer siden.</p>
+{% endif %}
 <form id="gap-svar" method="post"{% if lag_tekst_url %} action="{{ lag_tekst_url }}"{% endif %}>
   {% if svarfeil and svarfeil.krav_id is none %}
   {% call melding("feil", autofokus=true) %}{{ svarfeil }}{% endcall %}
@@ -55,7 +58,7 @@
           {# Feltet har faste ID-er også for meldinger JavaScript viser etter lasting. #}
           <div class="felt">
             <label class="felt-etikett" for="{{ felt }}">Ditt svar om {{ krav.krav }}</label>
-            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
+            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if epost and not lag_tekst_url %}Valgfritt. Svaret brukes foreløpig ikke.{% elif mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
             {% if mock %}
             <div class="felt-hjelp" id="{{ felt }}-demo">
               {% if eksempler %}

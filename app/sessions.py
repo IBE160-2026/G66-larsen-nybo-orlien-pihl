@@ -23,7 +23,7 @@ UTLOPSTID = 30 * 60  # sekunder uten aktivitet (FR-23)
 _HUSKER_UTLOPTE = 1000  # bare økt-ID-ene, aldri data
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Analysert:
     """En godkjent gap-analyse og grunnlaget den ble laget av."""
 
@@ -57,6 +57,8 @@ class Okt:
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
     revisjon: int = 0  # øker når inndata endres og bekreftes
+    mottatte_steg_1_post: int = 0
+    siste_gyldige_steg_1_post: int = 0
     operasjoner: dict[str, "Operasjon"] = field(default_factory=dict)
 
 
