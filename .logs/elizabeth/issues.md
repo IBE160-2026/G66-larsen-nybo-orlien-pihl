@@ -46,6 +46,10 @@
 - [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — lokal gren `funn-a-forslag` (`d3df46c`): bruk som forslag eller kast når Miranda har pushet funn A (løst 2026-11-30: grenen slettet; Mirandas #58 brukt)
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review av #16 (refleksjonsrapport) ikke postet på GitHub; merge deretter
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skrive egne deler av refleksjonsrapporten (felles innlevering): 7.4, 2.2–2.4, 3.1/3.3; oppdater #41
-- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av PR #62, #63 og #64 (#35); bytt base til `main` etter hver merge
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av PR #62, #63 og #64 (#35); bytt base til `main` etter hver merge (løst 2026-12-01: alle tre er merget)
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35: story 1.8 og loggmarkør-testen venter på #34 og #31
 - [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #59: Miranda løser README-konflikten; #33 holdes åpen til steg 1 og 3 er koblet inn
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #75 (aktivitet ved stegbytte); tilbakeknappen i steg 3 (#74) må få `?via=steg`
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
