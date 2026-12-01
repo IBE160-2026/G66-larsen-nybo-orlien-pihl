@@ -2,11 +2,12 @@
       {% call melding("feil", tittel="Feil e-post eller passord.") %}Prøv igjen.{% endcall %}
     tittel er den uthevede første setningen. En handling, f.eks. «Prøv igjen», legges i innholdet.
     Feil får role="alert" og kan få fokus. Bekreftelse får role="status". Info har ingen rolle
-    hvis ikke siden gir den en. -#}
+    hvis ikke siden gir den en. rolle="ingen" gir ingen rolle, til meldinger JavaScript setter inn
+    i et område som alt har rollen. -#}
 {% macro melding(type, tittel=none, id=none, rolle=none, autofokus=false) -%}
 {%- set ikoner = {"feil": "!", "info": "i", "bekreftelse": "✓"} %}
 {%- set standardroller = {"feil": "alert", "bekreftelse": "status"} %}
-{%- set valgt_rolle = rolle or standardroller.get(type) -%}
+{%- set valgt_rolle = none if rolle == "ingen" else (rolle or standardroller.get(type)) -%}
 <div class="melding melding-{{ type }}"
   {%- if id %} id="{{ id }}"{% endif %}
   {%- if valgt_rolle %} role="{{ valgt_rolle }}"{% endif %}

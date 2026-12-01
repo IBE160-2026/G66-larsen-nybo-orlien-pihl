@@ -134,7 +134,13 @@
 <div class="brev-ark">
   {{ tekstfelt("brev", "Søknadsbrev", "brev", flerlinje=true, verdi=brevtekst) }}
 </div>
-<p class="lagringsstatus">Lagret i økten</p>
+<div class="kopimelding" role="status">
+  {% call melding("bekreftelse", rolle="ingen") %}Kopiert. Lim inn teksten der du skriver søknaden.{% endcall %}
+</div>
+<div class="brev-status">
+  <p class="lagringsstatus">Lagret i økten</p>
+  <p class="tegnteller">1 200 / 10 000 tegn</p>
+</div>
 <div class="brev-ark">
   {{ tekstfelt("brev-laast", "Skrivebeskyttet søknadsbrev", "brev-laast", flerlinje=true,
                verdi=brevtekst, readonly=true) }}
