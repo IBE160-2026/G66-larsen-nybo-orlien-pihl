@@ -63,7 +63,7 @@ def logg_inn_side(request: Request) -> Response:
 def logg_inn(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     konto = request.app.state.kontoer.kontroller(epost, passord)
     if konto is None:
@@ -87,7 +87,7 @@ def opprett_konto_side(request: Request) -> Response:
 def opprett_konto(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     epost = accounts.normaliser_epost(epost)
     feil = {}
@@ -107,13 +107,16 @@ def opprett_konto(
 
 @router.post("/logg-ut")
 def logg_ut(request: Request, csrf: str = Form("")) -> Response:
-    if not csrf_gyldig(request, csrf):
-        return avvis_csrf(request)
     okt_id = request.cookies.get(OKT_COOKIE)
     okter = request.app.state.okter
-    finn_okt(request)
+    if not csrf_gyldig(request, csrf):
+        if okter.er_utlopt(okt_id):
+            return RedirectResponse("/logg-inn", status_code=303)
+        return avvis_csrf(request)
+
     okter.slett(okt_id)
     svar = RedirectResponse("/logg-inn", status_code=303)
     if not okter.er_utlopt(okt_id):
         svar.delete_cookie(OKT_COOKIE, path="/")
+    svar.delete_cookie(CSRF_COOKIE, path="/")
     return svar

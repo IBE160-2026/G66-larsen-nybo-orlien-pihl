@@ -405,3 +405,58 @@ def test_passord_finnes_ikke_i_loggene(klient, caplog):
         logg_inn(klient, "ida@eksempel.no", "feil-" + passord)
         registrer(klient, "ida@eksempel.no", passord)
     assert passord not in caplog.text
+
+
+# --- CSRF bundet til økten (oppfølging fra #53, #35) ---
+
+
+def logg_inn_testbruker(klient):
+    return logg_inn(klient, TESTBRUKER["epost"], TESTBRUKER["passord"])
+
+
+def test_utlogging_krever_tokenet_i_okten_ikke_bare_likt_cookie_og_felt(klient):
+    logg_inn_testbruker(klient)
+    klient.cookies.delete("csrf")
+    klient.cookies.set("csrf", "angriper")
+    svar = klient.post("/logg-ut", data={"csrf": "angriper"})
+    assert svar.status_code == 403
+    assert klient.get("/").status_code == 200
+
+
+def test_utlogging_virker_med_okttoken_selv_uten_csrf_cookie(klient):
+    logg_inn_testbruker(klient)
+    token = klient.app.state.okter.hent(klient.cookies["okt"]).csrf
+    klient.cookies.delete("csrf")
+    assert klient.post("/logg-ut", data={"csrf": token}).status_code == 303
+
+
+def test_csrf_token_roteres_ved_ny_innlogging_og_det_gamle_virker_ikke(klient):
+    logg_inn_testbruker(klient)
+    gammelt = klient.app.state.okter.hent(klient.cookies["okt"]).csrf
+    logg_inn_testbruker(klient)
+    nytt = klient.app.state.okter.hent(klient.cookies["okt"]).csrf
+    assert nytt != gammelt
+    klient.cookies.delete("csrf")
+    klient.cookies.set("csrf", gammelt)  # cookie og felt er like, men tokenet hører til forrige økt
+    assert klient.post("/logg-ut", data={"csrf": gammelt}).status_code == 403
+    assert klient.post("/logg-ut", data={"csrf": nytt}).status_code == 303
+
+
+def test_forsiden_gir_innloggede_okttokenet_i_utloggingsskjemaet(klient):
+    logg_inn_testbruker(klient)
+    token = klient.app.state.okter.hent(klient.cookies["okt"]).csrf
+    assert f'name="csrf" value="{token}"' in klient.get("/").text
+
+
+def test_utlogging_fjerner_csrf_cookien(klient):
+    logg_inn_testbruker(klient)
+    svar = klient.post("/logg-ut", data={"csrf": csrf_fra(klient, "/")})
+    assert svar.status_code == 303
+    assert "csrf" not in klient.cookies
+
+
+def test_utlogging_avviser_lik_cookie_og_felt_uten_okt(klient):
+    token = csrf_fra(klient, "/logg-inn")
+    svar = klient.post("/logg-ut", data={"csrf": token})
+    assert svar.status_code == 403
+    assert "okt" not in klient.cookies

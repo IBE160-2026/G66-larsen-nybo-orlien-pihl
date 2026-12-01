@@ -10,13 +10,14 @@ from pathlib import Path
 from threading import Event, Thread
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
 from app import main
 from app.accounts import Konto
 from app.config import Settings
 from app.main import create_app
-from app.sessions import UTLOPSTID, Okter
+from app.sessions import CSRF_COOKIE, OKT_COOKIE, UTLOPSTID, Okter, csrf_gyldig
 
 MINUTT = 60
 TESTBRUKER = json.loads(
@@ -234,19 +235,65 @@ def test_utlopt_okt_viser_melding_ved_direkte_innlogging(klient, klokke):
     assert "okt" not in klient.cookies
 
 
-def test_utlogging_fra_utlopt_okt_viser_melding(klient, klokke):
+@pytest.mark.parametrize("status", ["mangler", "ukjent", "utlopt"])
+def test_oktbundet_csrf_krever_aktiv_okt_selv_med_lik_cookie_og_felt(klient, klokke, status):
+    token = "skjematoken"
+    cookies = [f"{CSRF_COOKIE}={token}"]
+    if status == "ukjent":
+        cookies.append(f"{OKT_COOKIE}=ukjent")
+    elif status == "utlopt":
+        okt = klient.app.state.okter.ny(konto())
+        cookies.append(f"{OKT_COOKIE}={okt.id}")
+        klokke.gaa(UTLOPSTID)
+    request = Request(
+        {
+            "type": "http",
+            "app": klient.app,
+            "headers": [(b"cookie", "; ".join(cookies).encode())],
+        }
+    )
+
+    assert not csrf_gyldig(request, token, bundet_til_okt=True)
+    assert csrf_gyldig(request, token, bundet_til_okt=False)
+
+
+@pytest.mark.parametrize("ryddet", [False, True])
+@pytest.mark.parametrize("med_token", [False, True])
+def test_utlogging_fra_utlopt_okt_viser_melding_uten_utlogging(
+    klient, klokke, monkeypatch, ryddet, med_token
+):
     logg_inn_som_testbruker(klient)
+    okter = klient.app.state.okter
+    okt_id = klient.cookies[OKT_COOKIE]
+    token = okter.hent(okt_id).csrf
+    klient.get("/")
+    assert klient.cookies[CSRF_COOKIE] == token
+
     klokke.gaa(UTLOPSTID)
-    svar = klient.post("/logg-ut", data={"csrf": klient.cookies["csrf"]}, follow_redirects=True)
-    assert svar.status_code == 200
-    assert "Du ble logget ut etter 30 minutter uten aktivitet." in svar.text
-    assert "okt" not in klient.cookies
+    if ryddet:
+        assert okter.rydd() == 1
+
+    def ikke_slett(_okt_id):
+        pytest.fail("Utløpsomdirigering skal ikke kjøre utlogging")
+
+    monkeypatch.setattr(okter, "slett", ikke_slett)
+    skjemadata = {"csrf": token} if med_token else {}
+    svar = klient.post("/logg-ut", data=skjemadata)
+    assert svar.status_code == 303
+    assert svar.headers["location"] == "/logg-inn"
+    assert "set-cookie" not in svar.headers
+
+    side = klient.get(svar.headers["location"])
+    assert side.status_code == 200
+    assert "Du ble logget ut etter 30 minutter uten aktivitet." in side.text
+    assert OKT_COOKIE not in klient.cookies
 
 
-def test_repr_skjuler_okt_id_og_arbeidsdata(okter):
+def test_repr_skjuler_okt_id_csrf_og_arbeidsdata(okter):
     okt = okter.ny(konto())
     okt.arbeid.cv = "privat CV-markør"
     assert okt.id not in repr(okt)
+    assert okt.csrf not in repr(okt)
     assert okt.arbeid.cv not in repr(okt)
     assert okt.arbeid.cv not in repr(okt.arbeid)
 

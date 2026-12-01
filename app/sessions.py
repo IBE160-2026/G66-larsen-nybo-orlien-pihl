@@ -32,6 +32,7 @@ class Okt:
     id: str
     konto: Konto
     sist_aktiv: float
+    csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
 
 
@@ -110,14 +111,28 @@ def finn_okt(request: Request) -> Okt | None:
 
 
 def csrf_token(request: Request) -> str:
-    """Tokenet som legges i skjemaet. Gjenbruker cookien hvis den finnes."""
+    """Tokenet som legges i skjemaet. Innloggede får økttokenet, andre cookie-tokenet."""
+    okt = finn_okt(request)
+    if okt is not None:
+        return okt.csrf
     return request.cookies.get(CSRF_COOKIE) or secrets.token_urlsafe(32)
 
 
-def csrf_gyldig(request: Request, skjemaverdi: str | None) -> bool:
-    cookie = request.cookies.get(CSRF_COOKIE)
-    return bool(cookie and skjemaverdi) and secrets.compare_digest(
-        cookie.encode(), skjemaverdi.encode()
+def csrf_gyldig(request: Request, skjemaverdi: str | None, *, bundet_til_okt: bool = True) -> bool:
+    """Sammenligner skjemaverdien med tokenet i økten, som roteres ved hver innlogging.
+
+    Skjema uten økt-handling (innlogging og registrering) sender `bundet_til_okt=False`
+    og bruker double-submit-cookie, også om brukeren allerede er innlogget.
+    """
+    if bundet_til_okt:
+        okt = finn_okt(request)
+        if okt is None:
+            return False
+        forventet = okt.csrf
+    else:
+        forventet = request.cookies.get(CSRF_COOKIE)
+    return bool(forventet and skjemaverdi) and secrets.compare_digest(
+        forventet.encode(), skjemaverdi.encode()
     )
 
 
