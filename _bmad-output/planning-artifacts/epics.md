@@ -1039,6 +1039,13 @@ slik at mock og API oppfører seg likt.
 **Når** kall, feil og tidsavbrudd kjøres i testene
 **Så** finnes markøren ikke i noen logg, og nøkkelen vises aldri
 
+**Gitt** «Helt søknadsutkast» for en CV uten navn
+**Når** brevet lages av API-adapteren
+**Så** er brevet signert med «Vennlig hilsen [ditt navn]»
+**Og** brevet er signert med navnet fra CV-en når CV-en har et navn (FR-16)
+
+*Merknad 2026-12-01 (#34):* Dette kriteriet er flyttet fra story 3.1, der det er utsatt (vedtatt av Helle). #34 kan ikke regnes som ferdig før dette er dekket her.
+
 ### Story 4.2: Varsel før data sendes til leverandøren
 
 Som bruker,
