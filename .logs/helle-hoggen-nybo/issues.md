@@ -87,3 +87,6 @@
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37 eller story 5.2: kjøre de manuelle nettleserstegene for «Lag tekst» i deferred-work.md
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: avgjøre hvordan serveren skal kontrollere innholdet i teksten fra en ekte modell
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: bygge «Vennlig hilsen [ditt navn]» for en CV uten navn (del av story 3.1)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34 skal ikke lukkes før «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (kriteriet står nå i `epics.md`, commit 45fd4b7)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — nevne i refleksjonsrapporten at PR #74 ble stor (29 filer, ca. 2 100 linjer) og vanskelig å gjennomgå grundig (Elis kommentar)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — legge til automatisk test av ventetilstanden og samspillet med autolagringen i «Lag tekst» (Elis kommentar, punkt 5)
