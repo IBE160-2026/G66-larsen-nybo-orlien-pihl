@@ -2,7 +2,7 @@
 name: Supersøker
 status: final
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-01
 sources:
   - ../../prds/prd-supersoker-2026-11-03/prd.md
   - ../../prds/prd-supersoker-2026-11-03/addendum.md
@@ -106,6 +106,9 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Tidsavbrudd, midlertidig feil | Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen. | PRD |
 | Ugyldig analyse | Analysen kunne ikke brukes fordi dokumentasjonen ikke kunne bekreftes i CV-teksten. CV og annonse er beholdt. Prøv analysen på nytt. | PRD |
 | Ugyldig tekstsvar | Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen. | ny |
+| Veiledning om ubesvart krav | <krav> er et krav i annonsen. CV-en dokumenterer det ikke. Kravet er utelatt fra teksten. (Ved fast eksempel i mock: «Eksempel-CV-en».) | modellkontrakten |
+| Svar mock ikke brukte (bare mock) | Mock brukte ikke svaret ditt om <krav>. | ny (valgt 2026-12-01) |
+| Utdatert skjema i steg 2 («Lag tekst», eller lagring uten JavaScript) | Siden er utdatert. Her ser du det som er lagret. Kontroller svarene og valget før du fortsetter. | ny |
 | Manglende nøkkel eller ugyldig oppsett | Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen eller konfigurasjonen. Inndataene dine er beholdt. | ny |
 | Kostnadsgrense nådd | Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt. | ny |
 | Ingen krav | Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt. | PRD |
@@ -130,7 +133,7 @@ Fra det samlede forslaget, med mindre noe annet står.
 | Logg inn | Supersøker viser hva CV-en din dokumenterer, og hjelper deg med en tekst som bare bygger på det som stemmer. | Under ingressen en nummerert liste: «Legg inn CV og annonse», «Se hvilke krav CV-en dokumenterer», «Få en tekst du kan redigere». I skjemakortet: «Testbruker står i README.» |
 | Steg 1 | Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en. | CV-feltet: «Lim inn hele CV-en.» Annonsefeltet: «Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.» (rettet etter FR-7) Filvalget (ny): «Velg CV-fil (TXT eller PDF)» og knappen «Les inn filen». Under annonsen (ny): etikettene «Stillingstittel» og «Arbeidsgiver», og teksten «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.» |
 | Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» `bevis-klistremerke`: «Fra CV-en din», men «Fra eksempel-CV-en» (ny) når analysen er det faste eksempelet i mock. |
-| Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. | – |
+| Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. (Legges inn i story 3.3, når teksten kan redigeres og kopieres.) | Kildelisten (ny, #34): merkelappene «Stilling og arbeidsgiver» og «Fra CV-en din» / «Fra eksempel-CV-en», kravnavnet over «Besvart» eller «Ikke nevnt i teksten», og under et besvart krav «Oppgitt av deg. Supersøker har ikke kontrollert det.» over svaret. Ved fast eksempel står merkingen også i kildelisten. |
 
 ### Dialoger
 
@@ -207,7 +210,7 @@ Oppførsel. Utseendet står i [DESIGN.md → Components](DESIGN.md#components).
 | Låst etter analyse | CV, annonse, tittel og arbeidsgiver er skrivebeskyttet, ikke deaktivert, så de kan leses. `melding-info` forklarer det. Linjen viser «Endre CV eller annonse» og «Til gap-analysen →». |
 | Ulåst etter «Forkast og endre» | Analyse, svar og tekst er borte; CV og annonse kan redigeres. Uten endring gir «Analyser kravene» meldingen om uendret analyse, og intet kall (FR-21). |
 
-**Midlertidig til story 3.5 (valgt 2026-11-30, #31):** de to siste radene er ikke bygget. Steg 1 er ikke låst etter analyse. Stegindikatoren lenker til steg 2, analysen forkastes når CV, annonse eller stilling faktisk endres, og «Analyser kravene» med uendret grunnlag går til steg 2 uten nytt kall.
+**Midlertidig til story 3.5 (valgt 2026-11-30, #31):** de to siste radene er ikke bygget slik de står. Uten svar og tekst er steg 1 ikke låst etter analyse. Stegindikatoren lenker til steg 2, analysen forkastes når CV, annonse eller stilling faktisk endres, og «Analyser kravene» med uendret grunnlag går til steg 2 uten nytt kall. Finnes det svar eller en tekst, er feltene skrivebeskyttet, og bekreftelsen står på siden i stedet for i en dialog. Tekstene der (ny, #34): «Du har lagrede svar eller en tekst til denne analysen. Bekreft før du endrer grunnlaget.», «Analysen, svarene og teksten slettes hvis du endrer grunnlaget.» og «Bekreft at analyse, svar og tekst skal forkastes før du endrer grunnlaget.»
 
 **Stillingstittel og arbeidsgiver (FR-9, valgt 4.1):**
 1. Første «Analyser kravene» kontrollerer CV og annonse. Er de gyldige, vises delen «Stilling og arbeidsgiver» **under annonsen** på samme side. Ingen modell kalles.
@@ -238,7 +241,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 
 | Tilstand | Oppførsel |
 |---|---|
-| Helt søknadsutkast | Brev i `brev-ark`, signert med navnet fra CV-en eller «[ditt navn]». |
+| Helt søknadsutkast | Brev i `brev-ark`, signert med navnet fra CV-en eller «[ditt navn]». *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» er utsatt til story 4.1 (vedtatt av Helle). |
 | Forslag til formuleringer | Punktliste som ren tekst i samme ark. |
 | Med veiledning | Egen `melding-info` utenfor arket, merket «Veiledning – ikke del av søknaden». Følger ikke med kopien (FR-17). |
 | Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. |

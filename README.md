@@ -4,7 +4,7 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-11-30:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1 og gap-analysen i steg 2 virker i mock-modus. Svarene i steg 2 lagres ikke ennå, «Lag tekst» og steg 3 mangler, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan ikke redigeres i appen eller kopieres med en knapp ennå, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
 
 ## Forutsetninger
 
@@ -55,7 +55,7 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Bare knappene i steg 1 forlenger den. Lenkene mellom stegene, sideoppdatering og skriving uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
 
@@ -73,8 +73,16 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 
 Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
 
-- «Endre CV eller annonse» går tilbake til steg 1. Analysen beholdes så lenge CV, annonse, stillingstittel og arbeidsgiver er uendret, og da kommer du til den igjen uten ny analyse. Endrer du noe av det, forkastes analysen. Steg 1 låses ikke ennå (story 3.5).
-- Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres. «Lag tekst» er deaktivert til steg 3 er bygget.
+- «← Til CV og annonse» (eller «← Endre CV eller annonse» når ingen krav mangler) går tilbake til steg 1. Så lenge du verken har svar eller en tekst, kan feltene endres, og analysen forkastes hvis CV, annonse, stillingstittel eller arbeidsgiver faktisk endres. Finnes det svar eller en tekst, er feltene skrivebeskyttet til du trykker «Endre CV eller annonse» og bekrefter at analyse, svar og tekst skal forkastes. Den fulle låsen med dialog hører til story 3.5.
+- Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres.
+- Velg «Helt søknadsutkast» (forhåndsvalgt) eller «Forslag til formuleringer», og trykk «Lag tekst». Teksten lages bare når du trykker. Er svar og teksttype uendret siden sist, går knappen til teksten du har, uten nytt modellkall.
+- Feiler tekstkallet, beholdes svarene og eventuell tidligere tekst. «Prøv igjen» vises ved tidsavbrudd, midlertidig feil og ugyldig svar fra modellen, og gir høyst ett nytt kall.
+
+## Steg 3: Teksten
+
+Steg 3 viser søknadsbrevet eller formuleringsforslagene, foreløpig skrivebeskyttet. Ved siden av står «Teksten bygger på» med stilling, arbeidsgiver, CV-sitatene, svarene dine og om hvert manglende krav er besvart eller ikke nevnt i teksten. Serveren setter sammen listen fra analysen og svarene, ikke fra modellens svar. Under brevet kan det stå veiledning som ikke er del av søknaden. «← Endre svar eller tekstvalg» går tilbake til steg 2. Teksten på steg 3 er uendret til du trykker «Lag tekst» igjen og det lykkes.
+
+I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for eksempel «Jeg har ikke førerkort» eller «Jeg øvelseskjører til klasse B» i testpar 1. Skriver du noe annet, står svaret i «Teksten bygger på», og veiledningen sier «Mock brukte ikke svaret ditt om <krav>.»
 
 ## Testdata i mock-modus
 
@@ -90,8 +98,12 @@ Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene
 uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
 ```
 
-## Kjente begrensninger i steg 1 og 2
+## Kjente begrensninger i steg 1–3
 
+- Teksten kan ikke redigeres, og «Kopier tekst» og «Før du sender» mangler (story 3.3). Du kan markere teksten og kopiere den selv.
+- Endrer du et svar etter at teksten er laget, varsler ikke steg 3 om at teksten er eldre enn svaret (story 3.4). Når ingen krav mangler, finnes det ingen autolagring, og da huskes et nytt valg av teksttype først når du trykker «Lag tekst».
+- I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
+- «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
 - Serveren avviser skjemaer over 2,5 MB under mottak. Siden viser da sist lagrede innhold. Kort ned teksten eller velg en mindre fil før du sender på nytt.
@@ -126,7 +138,7 @@ Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i
 
 | Mappe eller fil | Innhold |
 |---|---|
-| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css` og `handlingslinje.js`) |
+| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js` og `steg_2-lagring.js`) |
 | `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |

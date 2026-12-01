@@ -874,6 +874,8 @@ slik at jeg slipper å starte med et tomt ark.
 **Når** serveren validerer det
 **Så** vises «Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen.»
 
+*Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» for en CV uten navn er utsatt til story 4.1 (vedtatt av Helle). Denne delen av 3.1 er ikke oppfylt ennå.
+
 ### Story 3.2: «Teksten bygger på» og veiledning
 
 Som bruker,
