@@ -8,7 +8,7 @@ from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
 from app import application, documents
-from app.models.contracts import Modellgrunnlag
+from app.models.contracts import Modellgrunnlag, Modellkonfigurasjonsfeil
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes.auth import avvis_csrf
 from app.routes.pages import til_innlogging
@@ -27,7 +27,8 @@ _SKJEMA_FOR_STORT = documents.Filfeil(
     "Kort ned teksten, eller velg en mindre fil. CV-filer kan være opptil 2 MB.",
 )
 _UTDATERT = "En nyere handling er allerede lagret. Kontroller innholdet før du fortsetter."
-_ADAPTERFEIL = "Vi fikk ikke svar. Inndataene dine er beholdt. Prøv igjen."
+_ADAPTERFEIL = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
+_TIDSFRISTFEIL = "Analysen tok for lang tid. Inndataene dine er beholdt. Du kan prøve igjen."
 
 
 class _ForStorForesporsel(Exception):
@@ -85,6 +86,7 @@ def _vis(
             # Ved feltfeil får det første ugyldige feltet fokus
             "fokus": next(iter(feil)) if feil else fokus,
             "filgrense": documents.FILGRENSE,
+            "tekstgrense": documents.TEKSTGRENSE,
             "for_stor_mal": documents.for_stor("{fil}"),  # nettleseren setter inn filnavnet
             "ikke_lest_mal": documents.Filfeil(*IKKE_LEST_INN),
         },
@@ -234,19 +236,9 @@ async def _analyser(
                 if finn_okt(request) is not okt:
                     return til_innlogging()
                 return _vis(request, okt, status=502, modellfeil=application.MODELL_IKKE_SATT_OPP)
-        if forsok_id is None:
-            operasjon = await run_in_threadpool(
-                operasjoner.kjor, okt, "analyse", grunnlag, kall, forventet_revisjon=revisjon
-            )
-        else:
-            operasjon = await run_in_threadpool(
-                operasjoner.proev_igjen,
-                okt,
-                "analyse",
-                forsok_id,
-                kall,
-                forventet_revisjon=revisjon,
-            )
+        operasjon = await operasjoner.kjor_asynkront(
+            okt, "analyse", grunnlag, kall, forventet_revisjon=revisjon, forsok_id=forsok_id
+        )
     except (UgyldigOkt, UgyldigForsok):
         with okter.las:
             if finn_okt(request) is not okt:
@@ -264,17 +256,19 @@ async def _analyser(
                 okt.arbeid.fokus = application.STEGBYTTE
             return RedirectResponse("/gap-analyse", status_code=303)
         if operasjon.status == "feil":
-            melding = (
-                application.ANALYSEFEIL
-                if type(operasjon.feil) is application.UgyldigModellresultat
-                else _ADAPTERFEIL
+            match operasjon.feil:
+                case TimeoutError():
+                    status, melding = 503, _TIDSFRISTFEIL
+                case Modellkonfigurasjonsfeil():
+                    status, melding = 502, application.MODELL_IKKE_SATT_OPP
+                case application.UgyldigModellresultat():
+                    status, melding = 502, application.ANALYSEFEIL
+                case _:
+                    status, melding = 502, _ADAPTERFEIL
+            return _vis(
+                request, okt, status=status, modellfeil=melding, forsok_id=operasjon.forsok_id
             )
-            return _vis(request, okt, status=502, modellfeil=melding, forsok_id=operasjon.forsok_id)
-        if operasjon.status == "pagar":
-            return _vis(request, okt, status=503, modellfeil="Analysen pågår fortsatt.")
-        return _vis(
-            request, okt, status=503, modellfeil="Analysen tok for lang tid. Analyser på nytt."
-        )
+        return _vis(request, okt, status=409, modellfeil=_UTDATERT)
 
 
 def _valgt_fil(fil: UploadFile | str | None) -> bool:

@@ -163,7 +163,10 @@ def test_svar_etter_tidsavbrudd_publiseres_ikke(operasjoner, okt, klokke):
     klokke.na += 60
     modell.slipp()
     traad.join(TIMEOUT)
-    assert resultat[0].status == "ugyldig"
+    assert resultat[0].status == "feil"
+    assert isinstance(resultat[0].feil, TimeoutError)
+    assert resultat[0].resultat is None
+    assert resultat[0].forsok_id
 
 
 def test_svar_innen_tidsavbruddet_publiseres(operasjoner, okt, klokke):

@@ -29,7 +29,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Når en ekte modelladapter kobles til (epic 4), må kallet kjøres utenfor hendelsesløkka, økt og revisjon sjekkes på nytt før analysen publiseres (AD-4, PR #64), og leverandørfeil få egne meldinger.
   evidence: «Analyser kravene» kaller adapteren synkront. Det holder for mock, som svarer lokalt. Bare `UgyldigAnalyse` og manglende adapter håndteres.
-  status: Delvis løst 2026-12-01 (PR #70). Kallet kjører utenfor hendelsesløkka, økt og revisjon sjekkes før analysen publiseres, og en feil fra adapteren gir en fast norsk melding med «Prøv igjen». Gjenstår: egne meldinger for ulike leverandørfeil. En konfigurasjonsfeil fra adapteren får i dag samme melding og knapp, men skal vises uten «Prøv igjen» (epics.md, epic 4).
+  status: Delvis løst 2026-12-01 (PR #70). Kallet kjører utenfor hendelsesløkka, økt og revisjon sjekkes før analysen publiseres, og en feil fra adapteren gir en fast norsk melding med «Prøv igjen». Konfigurasjonsfeil får en trygg melding uten «Prøv igjen» etter sluttkontrollen av #66. Gjenstår: koble en ekte adapter til feilkategoriene og gi egne meldinger for øvrige leverandørfeil (epic 4).
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Stillingstittel og arbeidsgiver har ingen egen lengdegrense. Gruppa bør velge en før feltene sendes til en språkmodell.
   evidence: Bare mottaksgrensen på 2 500 000 byte begrenser dem. Verken PRD-en eller spesifikasjonen setter en grense.
@@ -52,11 +52,11 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: «Prøv igjen» etter ugyldig modellsvar og deaktivert «Analyserer …» under analysen er ikke bygget.
   evidence: EXPERIENCE.md krever begge. De hører til story 1.9 (PR #64) (B12).
-  status: Delvis løst 2026-12-01 (PR #70). «Prøv igjen» vises etter ugyldig modellsvar og adapterfeil, og adapterfeilen er testet i `test_adapterfeil_gir_trygg_melding_og_eksplisitt_retry`. Gjenstår: deaktivert «Analyserer …», og «Prøv igjen» ved tidsavbrudd. Et utløpt tidsavbrudd gir «Analysen tok for lang tid. Analyser på nytt.» uten knappen, mens EXPERIENCE.md krever den. Meldingen ved adapterfeil slutter med «Prøv igjen.», mens EXPERIENCE.md har «Du kan prøve igjen.»
+  status: Delvis løst 2026-12-01 (PR #70). «Prøv igjen» vises etter ugyldig modellsvar og adapterfeil, og adapterfeilen er testet i `test_adapterfeil_gir_trygg_melding_og_eksplisitt_retry`. Sluttkontrollen av #66 la til deaktivert «Analyserer …» med statusregion og «Prøv igjen» ved tidsavbrudd. Forløpet er verifisert med styrt modelltest og tastatur i nettleser.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Steg 2 sier ikke på siden at svarene går tapt, og «Lag tekst» er deaktivert uten forklaring.
   evidence: Alvorlighet medium (B13). Forsvinner når lagring (story 1.8 og 2.8) og steg 3 (#34) er bygget. Er de ikke ferdige før levering, trengs et varsel.
-  status: Delvis løst 2026-12-01 (PR #70). Steg 2 sier nå at svarene ikke lagres eller brukes, når analysen har krav som mangler dokumentasjon. Gjenstår: «Lag tekst» er fortsatt deaktivert uten forklaring, og varselet har ingen test.
+  status: Delvis løst 2026-12-01 (PR #70). Steg 2 sier nå at svarene ikke lagres eller brukes, når analysen har krav som mangler dokumentasjon. Varselet og hjelpeteksten dekkes nå av regresjonstest i begge visningsmoduser. «Lag tekst» kommer fortsatt i #34.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Kontroller med skjermleser at «Eksempelet er lagt inn» og PDF-påminnelsen leses opp etter omdirigeringen.
   evidence: Medium, ikke verifisert (B14). Meldingene har `role="status"`, men står i siden ved lasting, og da leses de ofte ikke opp. Tas i #37.
