@@ -17,6 +17,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.accounts import Kontolager
 from app.config import Settings
 from app.models.mock import MockAdapter
+from app.operasjoner import Operasjoner
 from app.routes import auth, steg_1, steg_2
 from app.sessions import Okter
 
@@ -89,6 +90,7 @@ def create_app(
         lager.last_testbruker(settings.testbruker_fil)
     app.state.kontoer = lager
     app.state.okter = Okter(klokke)
+    app.state.operasjoner = Operasjoner(app.state.okter)
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
     app.include_router(steg_1.router)
     app.include_router(steg_2.router)
