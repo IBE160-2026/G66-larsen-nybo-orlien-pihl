@@ -80,9 +80,10 @@
 - [x] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #70: «Prøv igjen» mangler ved tidsavbrudd i steg 1 (EXPERIENCE.md krever den), og varselet i steg 2 om at svarene ikke lagres, har ingen test. (løst 2026-12-01)
 - [ ] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — `deferred-work.md`: punktet om «Prøv igjen» og «Analyserer …» står som «Delvis løst» uten noe som gjenstår.
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34: story 3.3 og 3.4 gjenstår i egne PR-er (frist 02.12)
-- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — PR-en for story 3.1 og 3.2 må si at «Vennlig hilsen [ditt navn]» ikke er oppfylt; det bygges i story 4.1
+- [x] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — PR-en for story 3.1 og 3.2 må si at «Vennlig hilsen [ditt navn]» ikke er oppfylt; det bygges i story 4.1 (løst 2026-12-01: står i PR #74)
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — si fra til Elisabeth (#35, story 3.5) at låsen i steg 1 nå også gjelder når det finnes en tekst
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — gruppa bør se over de nye brukertekstene i EXPERIENCE.md (utdatert skjema, lås i steg 1 og kildelisten) i PR-en
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37: navigering med lenker og stegindikatoren flytter ikke fokus til `h1`, se deferred-work.md
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37 eller story 5.2: kjøre de manuelle nettleserstegene for «Lag tekst» i deferred-work.md
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: avgjøre hvordan serveren skal kontrollere innholdet i teksten fra en ekte modell
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: bygge «Vennlig hilsen [ditt navn]» for en CV uten navn (del av story 3.1)
