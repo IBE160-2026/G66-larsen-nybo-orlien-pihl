@@ -844,8 +844,10 @@ def test_utlopt_okt_gir_utlopsmeldingen_og_lagrer_ingenting(klient, klokke, meto
         svar = klient.get("/")
     else:
         svar = send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE)
-    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn?utlopt=1")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
     assert gammel.arbeid.cv == ""
+    side = klient.get(svar.headers["location"])
+    assert "Du ble logget ut etter 30 minutter uten aktivitet." in side.text
 
 
 def test_okt_som_utloper_mens_skjemaet_mottas_lagrer_ingenting(klient, klokke):
@@ -883,7 +885,7 @@ def test_okt_som_utloper_under_uttrekket_far_ikke_teksten(klient, klokke, monkey
     monkeypatch.setattr(documents, "les_cv_fil", tregt_uttrekk)
     gammel = okt(klient)
     svar = send(klient, "les-fil", fil=("cv.txt", b"x"))
-    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn?utlopt=1")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
     assert gammel.arbeid.cv == ""
 
 
@@ -1237,16 +1239,18 @@ def test_direkte_steg_2_uten_analyse_gar_til_steg_1(klient):
     assert_ingen_analyse(klient)
 
 
-@pytest.mark.parametrize(("utlopt", "mal"), [(False, "/logg-inn"), (True, "/logg-inn?utlopt=1")])
-def test_steg_2_krever_aktiv_okt(klient, klokke, utlopt, mal):
+@pytest.mark.parametrize("utlopt", [False, True])
+def test_steg_2_krever_aktiv_okt(klient, klokke, utlopt):
     til_steg_2(klient)
     if utlopt:
         klokke.gaa(UTLOPSTID)
     else:
         klient.cookies.clear()
     svar = klient.get("/gap-analyse")
-    assert (svar.status_code, svar.headers["location"]) == (303, mal)
+    assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
     assert "Sommervikar" not in svar.text
+    side = klient.get(svar.headers["location"])
+    assert ("30 minutter uten aktivitet" in side.text) == utlopt
 
 
 def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
@@ -1258,4 +1262,5 @@ def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
     steg_2(klient)
     assert len(modell.kall) == 1
     klokke.gaa(1 * MINUTT)
-    assert klient.get("/gap-analyse").headers["location"] == "/logg-inn?utlopt=1"
+    assert klient.get("/gap-analyse").headers["location"] == "/logg-inn"
+    assert klient.app.state.okter.er_utlopt(klient.cookies["okt"])

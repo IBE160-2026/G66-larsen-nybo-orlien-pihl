@@ -87,7 +87,7 @@ def steg_1_side(request: Request) -> Response:
     """Forsiden. Viser økten slik den er, og teller ikke som aktivitet."""
     okt = finn_okt(request)
     if okt is None:
-        return til_innlogging(request)
+        return til_innlogging()
     # Spørsmålet om eksempelet får fokus så lenge det vises
     fokus = "eksempel" if okt.arbeid.eksempelstatus == "spor" else okt.arbeid.fokus
     okt.arbeid.fokus = ""
@@ -98,7 +98,7 @@ def steg_1_side(request: Request) -> Response:
 async def steg_1_handling(request: Request) -> Response:
     """Alle knappene i steg 1 sender hele skjemaet hit. Økten sjekkes før noe mottas."""
     if finn_okt(request) is None:
-        return til_innlogging(request)
+        return til_innlogging()
     try:
         skjema = await _med_mottaksgrense(request).form(
             max_files=1, max_fields=10, max_part_size=documents.MOTTAKSGRENSE
@@ -106,7 +106,7 @@ async def steg_1_handling(request: Request) -> Response:
     except _ForStorForesporsel:
         okt = finn_okt(request)
         if okt is None:
-            return til_innlogging(request)
+            return til_innlogging()
         # Skjemaet er ikke lest, så økten er uendret og filnavnet ukjent
         return _vis(request, okt, status=413, filfeil=documents.for_stor(None))
     except HTTPException:  # ugyldig skjema; CSRF-tokenet kan ikke kontrolleres
@@ -127,7 +127,7 @@ def _felt(skjema: FormData, navn: str) -> str:
 async def _utfor(request: Request, skjema: FormData) -> Response:
     okt = finn_okt(request)  # økten kan ha utløpt mens skjemaet ble mottatt
     if okt is None:
-        return til_innlogging(request)
+        return til_innlogging()
     if not csrf_gyldig(request, _felt(skjema, "csrf")):
         return avvis_csrf(request)
     request.app.state.okter.registrer_aktivitet(okt)
@@ -182,7 +182,7 @@ async def _les_fil(request: Request, okt: Okt, fil: UploadFile | str | None) -> 
     except documents.Filfeil as avvist:
         filfeil = avvist
     if finn_okt(request) is not okt:  # logget ut eller utløpt under uttrekket
-        return til_innlogging(request)
+        return til_innlogging()
     if filfeil:
         return _vis(request, okt, status=422, filfeil=filfeil)
     application.bruk_cv_fil(okt.arbeid, lest)

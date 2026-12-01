@@ -73,7 +73,7 @@ def gap_analyse_side(request: Request) -> Response:
     """Analysen som ligger i økten. Ingen modellkall, og visningen teller ikke som aktivitet."""
     okt = finn_okt(request)
     if okt is None:
-        return til_innlogging(request)
+        return til_innlogging()
     analysert = okt.arbeid.analysert
     if analysert is None:
         return RedirectResponse("/", status_code=303)

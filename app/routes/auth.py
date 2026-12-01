@@ -48,10 +48,12 @@ def avvis_csrf(request: Request) -> HTMLResponse:
 
 
 @router.get("/logg-inn", response_class=HTMLResponse)
-def logg_inn_side(request: Request, utlopt: int = 0) -> Response:
+def logg_inn_side(request: Request) -> Response:
     if finn_okt(request):
         return RedirectResponse("/", status_code=303)
-    svar = _side(request, "logg_inn.html", epost="", utlopt=bool(utlopt))
+    okt_id = request.cookies.get(OKT_COOKIE)
+    utlopt = request.app.state.okter.er_utlopt(okt_id)
+    svar = _side(request, "logg_inn.html", epost="", utlopt=utlopt)
     svar.delete_cookie(OKT_COOKIE, path="/")  # en utløpt økt-ID gir aldri en ny økt
     return svar
 
@@ -60,7 +62,7 @@ def logg_inn_side(request: Request, utlopt: int = 0) -> Response:
 def logg_inn(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     konto = request.app.state.kontoer.kontroller(epost, passord)
     if konto is None:
@@ -84,7 +86,7 @@ def opprett_konto_side(request: Request) -> Response:
 def opprett_konto(
     request: Request, epost: str = Form(""), passord: str = Form(""), csrf: str = Form("")
 ) -> Response:
-    if not csrf_gyldig(request, csrf):
+    if not csrf_gyldig(request, csrf, bundet_til_okt=False):
         return avvis_csrf(request)
     epost = accounts.normaliser_epost(epost)
     feil = {}
@@ -104,9 +106,16 @@ def opprett_konto(
 
 @router.post("/logg-ut")
 def logg_ut(request: Request, csrf: str = Form("")) -> Response:
+    okt_id = request.cookies.get(OKT_COOKIE)
+    okter = request.app.state.okter
     if not csrf_gyldig(request, csrf):
+        if okter.er_utlopt(okt_id):
+            return RedirectResponse("/logg-inn", status_code=303)
         return avvis_csrf(request)
-    request.app.state.okter.slett(request.cookies.get(OKT_COOKIE))
+
+    okter.slett(okt_id)
     svar = RedirectResponse("/logg-inn", status_code=303)
-    svar.delete_cookie(OKT_COOKIE, path="/")
+    if not okter.er_utlopt(okt_id):
+        svar.delete_cookie(OKT_COOKIE, path="/")
+    svar.delete_cookie(CSRF_COOKIE, path="/")
     return svar
