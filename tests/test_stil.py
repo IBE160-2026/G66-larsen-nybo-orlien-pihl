@@ -120,7 +120,8 @@ def test_alle_variabler_som_brukes_er_definert():
 
 @pytest.mark.parametrize(
     "fil",
-    [STATIC_MAPPE / "stil.css", *sorted(MAL_MAPPE.rglob("*.html"))]
+    [STATIC_MAPPE / "stil.css", *sorted(STATIC_MAPPE.rglob("*.js"))]
+    + sorted(MAL_MAPPE.rglob("*.html"))
     + sorted((Path(__file__).parent / "maler").rglob("*.html")),
     ids=lambda fil: fil.name,
 )

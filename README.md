@@ -4,7 +4,7 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-11-27:** Skjelettet, den felles siderammen og kontoene (opprette konto, logge inn og ut) står. De tre stegene bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-11-30:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1 og gap-analysen i steg 2 virker i mock-modus. Svarene i steg 2 lagres ikke ennå, «Lag tekst» og steg 3 mangler, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
 
 ## Forutsetninger
 
@@ -55,10 +55,47 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter, og midlertidige arbeidsdata slettes. Fristen regnes foreløpig fra innlogging. Forlengelse ved brukeraktivitet kobles på i den integrerte søknadsflyten. Sideoppdatering forlenger ikke økten. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
-
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Bare knappene i steg 1 forlenger den. Lenkene mellom stegene, sideoppdatering og skriving uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
+
+## Steg 1: CV og annonse
+
+Etter innlogging legger du inn CV-en og stillingsannonsen:
+
+- **CV:** Lim inn teksten, eller velg en TXT-fil (UTF-8) eller en tekstbasert PDF og trykk «Les inn filen». Teksten havner i CV-feltet og kan redigeres. Grensene er 2 MB for fila, 20 sider for PDF og 10 000 tegn for teksten. Skannede PDF-er (bare bilder) og DOC/DOCX støttes ikke.
+- **Annonse:** Lim inn teksten, høyst 10 000 tegn.
+- **Stilling og arbeidsgiver:** Første «Analyser kravene» viser de to feltene under annonsen, forhåndsutfylt når annonsen oppgir dem entydig. Kontroller dem, og trykk én gang til.
+
+I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv tekst. Raskeste vei gjennom appen er å trykke den, og så «Analyser kravene» to ganger.
+
+## Steg 2: Gap-analyse
+
+Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
+
+- «Endre CV eller annonse» går tilbake til steg 1. Analysen beholdes så lenge CV, annonse, stillingstittel og arbeidsgiver er uendret, og da kommer du til den igjen uten ny analyse. Endrer du noe av det, forkastes analysen. Steg 1 låses ikke ennå (story 3.5).
+- Svarfeltene kan fylles ut, men svarene **lagres ikke** og forsvinner når du forlater eller oppdaterer siden. «Lag tekst» er deaktivert til steg 3 er bygget.
+
+## Testdata i mock-modus
+
+Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). Slik bruker du ett av dem:
+
+1. Legg inn CV-en: lim inn `cv.txt` fra mappen til testparet, eller last opp PDF-en med samme navn i `tests/testgrunnlag/pdf/`.
+2. Lim inn `annonse.txt` fra den samme mappen.
+3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
+
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
+
+```sh
+uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
+```
+
+## Kjente begrensninger i steg 1 og 2
+
+- Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
+- Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
+- Serveren avviser skjemaer over 2,5 MB under mottak. Siden viser da sist lagrede innhold. Kort ned teksten eller velg en mindre fil før du sender på nytt.
+- Appen finner bare stillingstittel og arbeidsgiver fra merkede linjer («Stillingstittel:», «Arbeidsgiver:») eller en førstelinje på formen «Tittel – Arbeidsgiver». I førstelinjen godtas et arbeidsgivernavn med stor forbokstav og et avsluttende virksomhetsord som «kommune» eller «AS». Navn på formen «Hotell Testvik» godtas også. En formulering som «Molde kommune søker ny kollega» fylles ikke inn. Andre arbeidsgivere, og alt annet appen ikke finner, fyller du inn selv. Kontroller også funnene.
 
 ## Konfigurasjon
 
@@ -71,7 +108,7 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` bruker en ekte språkmodell. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` er ment for en ekte språkmodell, men den er ikke koblet til ennå: analysen svarer da at språkmodellen ikke er satt opp, og bruker aldri mock i stedet. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
 
@@ -89,7 +126,7 @@ Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i
 
 | Mappe eller fil | Innhold |
 |---|---|
-| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `routes/` (sider og innlogging), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`) |
+| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css` og `handlingslinje.js`) |
 | `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |

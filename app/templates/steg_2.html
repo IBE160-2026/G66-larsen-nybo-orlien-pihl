@@ -7,19 +7,26 @@
 
 {% block title %}Gap-analyse – Supersøker{% endblock %}
 
+{% block bruker %}{% if epost %}{% include "logg_ut.html" %}{% endif %}{% endblock %}
+
 {% block content %}
 {{ sideoverskrift("Se hva du kan", "bygge på.",
      overtittel="Steg 2 av 3 · " ~ analyse.tittel ~ " · " ~ analyse.arbeidsgiver,
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}
-{% call melding("info") %}{{ eksempelmerknad }}{% endcall %}
+{# Første setning utheves #}
+{% set forste, skille, resten = eksempelmerknad.partition(". ") %}
+{% call melding("info", tittel=forste ~ skille|trim) %}{{ resten }}{% endcall %}
 {% endif %}
 <p class="opptelling">{{ analyse.melding }}</p>
 {% if analyse.mangler %}
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
 {% endif %}
 
+{% if epost and not lag_tekst_url and analyse.mangler %}
+<p class="hjelpetekst">Svarene dine lagres ikke og brukes foreløpig ikke i søknadsteksten. De forsvinner når du forlater eller oppdaterer siden.</p>
+{% endif %}
 <form id="gap-svar" method="post"{% if lag_tekst_url %} action="{{ lag_tekst_url }}"{% endif %}>
   {% if svarfeil and svarfeil.krav_id is none %}
   {% call melding("feil", autofokus=true) %}{{ svarfeil }}{% endcall %}
@@ -51,7 +58,7 @@
           {# Feltet har faste ID-er også for meldinger JavaScript viser etter lasting. #}
           <div class="felt">
             <label class="felt-etikett" for="{{ felt }}">Ditt svar om {{ krav.krav }}</label>
-            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
+            <p class="felt-hjelp" id="{{ felt }}-hjelp">{% if epost and not lag_tekst_url %}Valgfritt. Svaret brukes foreløpig ikke.{% elif mock %}Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden.{% else %}Valgfritt. Skriv bare det som stemmer – vi bruker ordene dine slik de står, bare i denne søknaden.{% endif %}</p>
             {% if mock %}
             <div class="felt-hjelp" id="{{ felt }}-demo">
               {% if eksempler %}
@@ -85,7 +92,7 @@
       <article class="dok-flis">
         <span class="chip chip-dokumentert"><span aria-hidden="true">✓</span> Dokumentert</span>
         <h3 class="flistittel">{{ krav.krav }}</h3>
-        <blockquote class="bevis-klistremerke"><span class="bevis-merkelapp">Fra CV-en din</span>«{{ krav.kilde }}»</blockquote>
+        <blockquote class="bevis-klistremerke"><span class="bevis-merkelapp">{{ "Fra eksempel-CV-en" if eksempelmerknad else "Fra CV-en din" }}</span>«{{ krav.kilde }}»</blockquote>
       </article>
       {% endfor %}
     </div>
@@ -155,39 +162,13 @@
 {% endblock %}
 
 {% block skript %}
+<script src="/static/handlingslinje.js"></script>
 <script>
   function oppdaterTekst(element, tekst) {
     if (element.textContent !== tekst) element.textContent = tekst;
   }
 
-  const handlingslinje = document.querySelector(".handlingslinje");
-  const svarfelt = document.querySelectorAll("#gap-svar textarea[data-svargrense]");
-
-  function holdSvarfeltSynlig(felt) {
-    requestAnimationFrame(() => {
-      if (document.activeElement !== felt) return;
-      const linjekant = handlingslinje.getBoundingClientRect();
-      // Et manuelt forstørret felt må også få plass over handlingslinjen.
-      felt.style.maxHeight = Math.max(96, window.innerHeight - linjekant.height - 16) + "px";
-      const feltkant = felt.getBoundingClientRect();
-      const nedreGrense = Math.min(window.innerHeight, linjekant.top);
-      const overlapp = Math.ceil(feltkant.bottom + 8 - nedreGrense);
-      const rulling = Math.min(overlapp, Math.floor(feltkant.top - 8));
-      if (rulling > 0) window.scrollBy(0, rulling);
-    });
-  }
-
-  function sjekkFokusertSvarfelt() {
-    if (document.activeElement.matches("#gap-svar textarea[data-svargrense]")) {
-      holdSvarfeltSynlig(document.activeElement);
-    }
-  }
-
-  const storrelsesvakt = new ResizeObserver(sjekkFokusertSvarfelt);
-  storrelsesvakt.observe(handlingslinje);
-  window.addEventListener("resize", sjekkFokusertSvarfelt);
-
-  for (const felt of svarfelt) {
+  for (const felt of document.querySelectorAll("#gap-svar textarea[data-svargrense]")) {
     const grense = Number(felt.dataset.svargrense);
     const grenseVisning = {{ svargrense_visning|tojson }};
     const varselgrense = {{ varselgrense|tojson }};
@@ -201,8 +182,6 @@
     let harSvar = !statuser[0].hidden;
     if (feil.textContent) felt.setCustomValidity(feil.textContent);
 
-    storrelsesvakt.observe(felt);
-    felt.addEventListener("focus", () => holdSvarfeltSynlig(felt));
     felt.addEventListener("input", () => {
       const lengde = Array.from(felt.value).length;
       const forLangt = lengde > grense;
@@ -220,7 +199,6 @@
         for (const status of statuser) status.hidden = !harSvar;
         statusmelding.textContent = harSvar ? "Svar lagt til" : "";
       }
-      holdSvarfeltSynlig(felt);
     });
   }
 </script>

@@ -54,7 +54,6 @@ def logg_inn_side(request: Request) -> Response:
     okt_id = request.cookies.get(OKT_COOKIE)
     utlopt = request.app.state.okter.er_utlopt(okt_id)
     svar = _side(request, "logg_inn.html", epost="", utlopt=utlopt)
-    svar.headers["Cache-Control"] = "no-store"
     svar.delete_cookie(OKT_COOKIE, path="/")  # en utløpt økt-ID gir aldri en ny økt
     return svar
 

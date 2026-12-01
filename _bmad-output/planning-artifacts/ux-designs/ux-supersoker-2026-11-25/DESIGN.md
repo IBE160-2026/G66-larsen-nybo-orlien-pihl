@@ -390,7 +390,7 @@ Oppførselen står i [EXPERIENCE.md → Component Patterns](EXPERIENCE.md#compon
 | `mangler-kort` | Bredt kortflatekort med gult bånd. I båndet: hvit chip med blekkant og «? Mangler dokumentasjon», og en gjennomsiktig chip «Svar lagt til» når det er skrevet noe. Kravtittel i tung sans. |
 | `svarfelt` | Gul innfelt flate i mangler-kortet med «Fortell oss kort», hjelpetekst, `tekstfelt` og tegnteller til høyre. |
 | `dok-flis` | Lyseblå flis med chip «✓ Dokumentert» (hvit flate, blå kant og tekst), flistittel og `bevis-klistremerke` nederst. |
-| `bevis-klistremerke` | Rett fersken-rosa lapp med skygge. «Fra CV-en din» i små versaler i sans, sitatet i serif kursiv mellom «». Lange sitater brytes og vises i sin helhet. |
+| `bevis-klistremerke` | Rett fersken-rosa lapp med skygge. «Fra CV-en din» i små versaler i sans, sitatet i serif kursiv mellom «». Er analysen det faste eksempelet i mock, er merkelappen «Fra eksempel-CV-en» (ny). Lange sitater brytes og vises i sin helhet. |
 | `vilkar-boks` | Stiplet kant uten fyll og uten statusmerke. |
 | `valgkort` | To kort med **synlig radioknapp**, navn og én linje forklaring. Valgt: 3 px aksentkant, fylt radio og merket «Valgt». |
 | `sideboks` | Kortflate med tynn linje og overtittel. |

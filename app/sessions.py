@@ -6,11 +6,13 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from fastapi import Request, Response
 
 from app.accounts import Konto
+from app.gap_analyse import GapAnalyse
+from app.models.contracts import Mockscenario, Modellgrunnlag
 
 if TYPE_CHECKING:
     from app.operasjoner import Operasjon
@@ -21,12 +23,28 @@ UTLOPSTID = 30 * 60  # sekunder uten aktivitet (FR-23)
 _HUSKER_UTLOPTE = 1000  # bare økt-ID-ene, aldri data
 
 
+@dataclass(frozen=True, repr=False)
+class Analysert:
+    """En godkjent gap-analyse og grunnlaget den ble laget av."""
+
+    grunnlag: Modellgrunnlag
+    scenario: Mockscenario | None  # eksempelgrunnlaget i mock, med merknaden (AD-5)
+    analyse: GapAnalyse
+
+
 @dataclass(repr=False)
 class Arbeidsomrade:
     """Brukerens data i økten. Bare i RAM, aldri på disk eller i SQLite (FR-22)."""
 
     cv: str = ""
     annonse: str = ""
+    tittel: str = ""
+    arbeidsgiver: str = ""
+    stilling_fra: str | None = None  # annonsen stillingsfeltene ble lest fra; None: ikke vist
+    pdf_navn: str = ""  # PDF-påminnelsen vises til neste handling
+    eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
+    fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
+    analysert: Analysert | None = None
     svar: dict[str, str] = field(default_factory=dict)
     tekst: str = ""
 
@@ -39,6 +57,8 @@ class Okt:
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
     revisjon: int = 0  # øker når inndata endres og bekreftes
+    mottatte_steg_1_post: int = 0
+    siste_gyldige_steg_1_post: int = 0
     operasjoner: dict[str, "Operasjon"] = field(default_factory=dict)
 
 

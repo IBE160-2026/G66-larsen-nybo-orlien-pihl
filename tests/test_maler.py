@@ -504,10 +504,9 @@ def test_symboler_ved_siden_av_ord_er_skjult_for_skjermleser(steg):
 
 def test_merkene_i_huskelisten_har_skjult_status_i_tekst():
     huskeliste = komponentsiden().en("ul", "huskeliste")
-    # Et tomt merke (åpent punkt som ikke er et krav) har verken symbol eller statusord
-    med_symbol = [merke for merke in huskeliste.finn(klasse="merke") if merke.barn]
-    tekster = [merke.en(klasse="skjult").tekst for merke in med_symbol]
-    assert set(tekster) == {"Dokumentert", "Mangler dokumentasjon", "Gjort"}
+    tekster = [merke.en(klasse="skjult").tekst for merke in huskeliste.finn(klasse="merke")]
+    # «Gjenstår» er et åpent punkt som ikke er et krav (tom sirkel uten symbol)
+    assert set(tekster) == {"Dokumentert", "Mangler dokumentasjon", "Gjort", "Gjenstår"}
 
 
 def test_komponentsiden_har_en_h1_og_overskrifter_uten_hopp():
@@ -520,7 +519,7 @@ def test_komponentsiden_har_en_h1_og_overskrifter_uten_hopp():
 
 
 def test_komponentsidens_radiogruppe_er_fieldset_med_legend():
-    gruppe = komponentsiden().en("fieldset")
+    gruppe = komponentsiden().en("fieldset", "valggruppe")
     assert gruppe.barn[0].tag == "legend"
     assert gruppe.barn[0].tekst == "Hva slags tekst vil du ha?"
     assert len([e for e in gruppe.finn("input") if e.attributter["type"] == "radio"]) == 2

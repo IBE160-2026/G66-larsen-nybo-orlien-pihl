@@ -95,6 +95,12 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Tom tittel / arbeidsgiver | Fyll inn stillingstittelen. Vi gjetter den ikke. / Fyll inn arbeidsgiveren. Vi gjetter den ikke. | ny |
 | For lang tekst | CV-teksten er over 10 000 tegn. Kort den ned. (Tilsvarende for annonsen og, med 1 000 tegn, for svar.) | ny |
 | Eksempel lastet inn | Eksempelet er lagt inn. Du kan trykke «Analyser kravene». | ny |
+| Eksempel over egen tekst | Feltene har allerede tekst. Eksempelet erstatter den. (Knappene «Behold teksten» / «Last inn eksempelet».) | ny |
+| Ingen fil valgt | Velg en fil før du leser den inn. | ny |
+| Valgt fil, ikke lest inn | **Du har valgt en fil, men ikke lest den inn.** Trykk «Les inn filen» først. (Når brukeren trykker «Analyser kravene». Står i CV-kortet. Å velge «Lim inn tekst» fjerner filvalget.) | ny |
+| For stor fil, ukjent filnavn | Filen er større enn 2 MB. Velg en mindre fil, eller lim inn teksten. (Når mottaket stoppes før fila er lest.) | ny |
+| Stillingstittel ikke funnet | Vi fant ikke én tydelig stillingstittel i annonsen. Den trengs i overskriften og i teksten. | ny |
+| Arbeidsgiver ikke funnet | Vi fant ikke én tydelig arbeidsgiver i annonsen. Den trengs i overskriften og i teksten. | ny |
 | Egen tekst i mock | **Teksten din er ikke analysert.** Dette er et fast eksempel med fiktivt innhold. | ny |
 | Analyse pågår / tekst pågår | Analyserer … / Lager tekst … | PRD |
 | Tidsavbrudd, midlertidig feil | Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen. | PRD |
@@ -122,8 +128,8 @@ Fra det samlede forslaget, med mindre noe annet står.
 | Side | Ingress | Annet |
 |---|---|---|
 | Logg inn | Supersøker viser hva CV-en din dokumenterer, og hjelper deg med en tekst som bare bygger på det som stemmer. | Under ingressen en nummerert liste: «Legg inn CV og annonse», «Se hvilke krav CV-en dokumenterer», «Få en tekst du kan redigere». I skjemakortet: «Testbruker står i README.» |
-| Steg 1 | Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en. | CV-feltet: «Lim inn hele CV-en.» Annonsefeltet: «Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.» (rettet etter FR-7) |
-| Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» |
+| Steg 1 | Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en. | CV-feltet: «Lim inn hele CV-en.» Annonsefeltet: «Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.» (rettet etter FR-7) Filvalget (ny): «Velg CV-fil (TXT eller PDF)» og knappen «Les inn filen». Under annonsen (ny): etikettene «Stillingstittel» og «Arbeidsgiver», og teksten «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.» |
+| Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» `bevis-klistremerke`: «Fra CV-en din», men «Fra eksempel-CV-en» (ny) når analysen er det faste eksempelet i mock. |
 | Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. | – |
 
 ### Dialoger
@@ -193,12 +199,15 @@ Oppførsel. Utseendet står i [DESIGN.md → Components](DESIGN.md#components).
 | Fil lest inn | Teksten i redigerbart CV-felt. PDF gir påminnelsen om rekkefølge (FR-5). |
 | Filfeil | `melding-feil` i CV-kortet navngir fila. Tidligere gyldig CV-tekst beholdes (FR-4, FR-6). |
 | Eksempel lastet inn | Begge felt fylt, `melding-info` (FR-27). |
+| Eksempel over egen tekst | Har et felt annen tekst enn eksempelet, endres ingenting. En `melding-info` under feltene spør, med «Behold teksten» (får fokus) og «Last inn eksempelet». Virker uten JavaScript (valgt 2026-11-30). |
 | Tomt eller for langt felt | `feltfeil`; ingen analyse (FR-8). |
 | Stilling til bekreftelse | Se under. |
 | Analyserer | Primærknappen deaktivert, innholdet synlig. Ingen delresultater. |
 | Modellfeil | `melding-feil` med eller uten «Prøv igjen». Alt innhold beholdes (FR-30). |
 | Låst etter analyse | CV, annonse, tittel og arbeidsgiver er skrivebeskyttet, ikke deaktivert, så de kan leses. `melding-info` forklarer det. Linjen viser «Endre CV eller annonse» og «Til gap-analysen →». |
 | Ulåst etter «Forkast og endre» | Analyse, svar og tekst er borte; CV og annonse kan redigeres. Uten endring gir «Analyser kravene» meldingen om uendret analyse, og intet kall (FR-21). |
+
+**Midlertidig til story 3.5 (valgt 2026-11-30, #31):** de to siste radene er ikke bygget. Steg 1 er ikke låst etter analyse. Stegindikatoren lenker til steg 2, analysen forkastes når CV, annonse eller stilling faktisk endres, og «Analyser kravene» med uendret grunnlag går til steg 2 uten nytt kall.
 
 **Stillingstittel og arbeidsgiver (FR-9, valgt 4.1):**
 1. Første «Analyser kravene» kontrollerer CV og annonse. Er de gyldige, vises delen «Stilling og arbeidsgiver» **under annonsen** på samme side. Ingen modell kalles.
@@ -277,7 +286,7 @@ Atferd (NFR-1, NFR-3). Kontrast står i [DESIGN.md → Colors](DESIGN.md#colors)
 - Stegindikatoren er en nummerert liste i `nav` med `aria-current="step"` på aktivt steg.
 - Hvert felt har synlig `label`; hjelpetekst og feil kobles med `aria-describedby`.
 - Radiogruppen er `fieldset` med synlig `legend`. Veksleren er også en radiogruppe.
-- Symboler (`✓`, `?`, `!`) er skjult for skjermleser når ordet står ved siden av. Merker i huskelisten har teksten «Dokumentert», «Mangler dokumentasjon» eller «Gjort».
+- Symboler (`✓`, `?`, `!`) er skjult for skjermleser når ordet står ved siden av. Merker i huskelisten har teksten «Dokumentert», «Mangler dokumentasjon» eller «Gjort». Et åpent punkt som ikke er et krav (tom sirkel), har teksten «Gjenstår» (ny, valgt 2026-11-30).
 
 **Opplesing**
 - Feil bruker `role="alert"`. Status og bekreftelser («Analyserer …», «Kopiert», eksempel lastet inn) bruker `role="status"`.
@@ -286,7 +295,7 @@ Atferd (NFR-1, NFR-3). Kontrast står i [DESIGN.md → Colors](DESIGN.md#colors)
 
 **Kjent begrensning:** Fordi minstebredden er 1024 px (vedtak 15), må brukere med sterk zoom rulle sidelengs. Det oppfyller ikke WCAG 2.1 kriterium 1.4.10 (reflow). NFR-1 krever AA for kontrast; spesifikasjonen hevder ikke at hele appen oppfyller AA.
 
-**Ikke kontrollert:** Ingenting er testet med tastatur, skjermleser eller brukere, fordi det bare finnes statiske skisser. Kontrolleres i T-7 og i #37.
+**Ikke kontrollert:** Denne spesifikasjonen ble skrevet uten test med tastatur, skjermleser eller brukere, fordi det bare fantes statiske skisser. Tab-rekkefølge, fokus og handlingslinje i steg 1 og steg 2 er siden kontrollert med et nettleserskript i Edge ved 1024 og 1440 px (2026-11-30, #31). Skjermleser og brukere er ikke testet. Kontrolleres i T-7 og i #37.
 
 ## Responsive & Platform
 
@@ -376,6 +385,8 @@ Forslag fra Claude som ikke står i kildene. Helle godkjente dem uten endringer 
 | A16 | Etikett over teksten: «Søknadsbrev» eller «Forslag til formuleringer». |
 
 Etter godkjenningen er hjelpeteksten ved annonsefeltet rettet etter FR-7 (se [Avvik fra skissen](#avvik-fra-skissen)).
+
+Helle godkjente 2026-11-30 (#31) tekstene for stillingsfeltene, filvalget og eksempelet over egen tekst, meldingen for for stor fil uten filnavn og «Gjenstår» i huskelisten.
 
 ## Åpne punkter
 

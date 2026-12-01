@@ -3,6 +3,7 @@ import socket
 from dataclasses import replace
 from pathlib import Path
 
+import pypdf
 import pytest
 
 from app.models.contracts import Mockscenario, Modelladapter, Modellgrunnlag
@@ -11,6 +12,8 @@ from app.models.mock import MockAdapter
 TESTPAR = Path(__file__).parent / "fixtures" / "job-applications"
 PDF_MAPPE = Path(__file__).parent / "testgrunnlag" / "pdf"
 TEKSTVALG = ("helt_soknadsutkast", "forslag_til_formuleringer")
+# Meldingen «Egen tekst i mock» i EXPERIENCE.md
+MERKNAD = "Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold."
 SCENARIOER = (
     ("01-mangler-sertifikat", "forerkort-b"),
     ("02-mangler-verktoy", "tig-sveising"),
@@ -147,8 +150,7 @@ def test_egen_tekst_bruker_merket_eksempelgrunnlag(adapter, tekstvalg, endring):
 
     assert analyse.scenario.scenario_id == "01-mangler-sertifikat"
     assert analyse.scenario.fixtureversjon == 1
-    assert "Fiktivt eksempel" in analyse.scenario.merknad
-    assert "Din egen tekst er ikke analysert" in analyse.scenario.merknad
+    assert analyse.scenario.merknad == MERKNAD
     assert analyse.innhold == eksempelanalyse.innhold
 
     for svar in ("jeg har førerkort klasse B !", "jeg har ikke førerkort ..", "Ukjent svar"):
@@ -173,8 +175,6 @@ def test_testpar_gjenkjennes_med_crlf(adapter):
 
 @pytest.mark.parametrize("scenario_id", [scenario_id for scenario_id, _ in SCENARIOER])
 def test_pdf_gir_riktig_scenario_og_ordrette_sitater(adapter, scenario_id):
-    # Kjør med uv run --with pypdf==6.2.0 pytest (samme parser som i PR #14).
-    pypdf = pytest.importorskip("pypdf")
     grunnlag, _ = _testpar(scenario_id)
     cv = pypdf.PdfReader(PDF_MAPPE / f"{scenario_id}.pdf").pages[0].extract_text()
     fra_pdf = replace(grunnlag, cv=cv, annonse=" \n\t".join(grunnlag.annonse.split()))
@@ -198,5 +198,5 @@ def test_ordlik_cv_uten_ordrett_sitat_gir_merket_eksempel(adapter):
     resultat = adapter.analyser(replace(grunnlag, cv=cv))
 
     assert resultat.scenario.scenario_id == "01-mangler-sertifikat"
-    assert "Din egen tekst er ikke analysert" in resultat.scenario.merknad
+    assert resultat.scenario.merknad == MERKNAD
     assert all(rad["kilde"] != sitat for rad in resultat.innhold["kompetansekrav"])

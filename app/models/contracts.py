@@ -49,6 +49,10 @@ class Modellresultat[T]:
     scenario: Mockscenario | None = None
 
 
+class Modellkonfigurasjonsfeil(Exception):
+    """Adapteren krever endret konfigurasjon før et nytt kall kan lykkes."""
+
+
 class Modelladapter(Protocol):
     def analyser(self, grunnlag: Modellgrunnlag) -> Modellresultat[Analyse]: ...
 

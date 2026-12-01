@@ -590,7 +590,7 @@ slik at hele flyten kan bygges og testes uten språkmodell.
 
 **Gitt** egen tekst som ikke samsvarer med noe testpar
 **Når** `analyser` eller `lag_tekst` kalles
-**Så** brukes testpar 1 som eksempel, og resultatet merkes «Fiktivt eksempel fra testpar 1. Din egen tekst er ikke analysert.»
+**Så** brukes testpar 1 som eksempel, og resultatet merkes «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.»
 
 **Gitt** testene for adapteren
 **Når** de kjøres

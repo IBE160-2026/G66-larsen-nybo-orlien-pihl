@@ -11,11 +11,14 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.accounts import Kontolager
 from app.config import Settings
+from app.models.mock import MockAdapter
 from app.operasjoner import Operasjoner
-from app.routes import auth, pages
+from app.routes import auth, steg_1, steg_2
 from app.sessions import Okter
 
 logger = logging.getLogger(__name__)
@@ -46,6 +49,28 @@ async def _rydd_okter_jevnlig(app: FastAPI):
             await oppgave
 
 
+class IngenLagring:
+    """`Cache-Control: no-store` på alt utenom statiske filer, så arbeidsdata ikke mellomlagres.
+
+    En ren ASGI-mellomvare, så den ikke rører mottaket av opplastinger.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"].startswith("/static/"):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_med_hode(melding: Message) -> None:
+            if melding["type"] == "http.response.start":
+                MutableHeaders(scope=melding)["Cache-Control"] = "no-store"
+            await send(melding)
+
+        await self.app(scope, receive, send_med_hode)
+
+
 def create_app(
     settings: Settings | None = None, klokke: Callable[[], float] = time.monotonic
 ) -> FastAPI:
@@ -55,6 +80,10 @@ def create_app(
     templates.env.globals["settings"] = settings
 
     app = FastAPI(title="Supersøker", lifespan=_rydd_okter_jevnlig)
+    app.add_middleware(IngenLagring)
+    app.state.settings = settings
+    # API-adapteren er ikke bygget. Uten adapter sier analysen fra i stedet for å bruke mock.
+    app.state.modell = MockAdapter() if settings.mode == "mock" else None
     app.state.templates = templates
     lager = Kontolager(settings.database, api_modus=settings.mode == "api")
     if settings.mode == "mock":
@@ -63,6 +92,7 @@ def create_app(
     app.state.okter = Okter(klokke)
     app.state.operasjoner = Operasjoner(app.state.okter)
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
-    app.include_router(pages.router)
+    app.include_router(steg_1.router)
+    app.include_router(steg_2.router)
     app.include_router(auth.router)
     return app

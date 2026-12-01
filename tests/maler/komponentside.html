@@ -104,6 +104,10 @@
 <div class="to-kolonner">
   <div class="inndata-kort">
     <h3 class="seksjonstittel">CV</h3>
+    <fieldset class="veksler" role="radiogroup" aria-label="CV">
+      <label><input class="skjult" type="radio" name="cv-visning" value="tekst" form="komponentskjema" checked>Lim inn tekst</label>
+      <label><input class="skjult" type="radio" name="cv-visning" value="fil" form="komponentskjema">Last opp fil</label>
+    </fieldset>
     {% call melding("feil", tittel="«" ~ langt_filnavn ~ "» kan ikke leses") %}– Velg en TXT- eller PDF-fil, eller lim inn teksten.{% endcall %}
     {{ tekstfelt("cv", "CV-tekst", "cv", flerlinje=true, verdi=cv,
                  hjelpetekst="Lim inn hele CV-en.", teller=10000, attributter={"rows": 14}) }}
@@ -148,6 +152,13 @@ Inndataene dine er beholdt. Du kan prøve igjen.
 {% endcall %}
 {% call melding("info", tittel="Teksten din er ikke analysert.") %}Dette er et fast eksempel med fiktivt innhold.{% endcall %}
 {% call melding("info", rolle="status") %}Eksempelet er lagt inn. Du kan trykke «Analyser kravene».{% endcall %}
+{% call melding("info") %}
+<p>Feltene har allerede tekst. Eksempelet erstatter den.</p>
+<p class="valgknapper">
+  <button class="knapp-sekundar" type="button">Behold teksten</button>
+  <button class="knapp-sekundar" type="button">Last inn eksempelet</button>
+</p>
+{% endcall %}
 {% call melding("bekreftelse") %}Kopiert. Lim inn teksten der du skriver søknaden.{% endcall %}
 
 <h2 class="seksjonstittel">Knapper og lenker</h2>
@@ -217,7 +228,7 @@ Inndataene dine er beholdt. Du kan prøve igjen.
       <span class="huskeliste-tekst">CV lagt inn fra {{ langt_filnavn }}</span>
     </li>
     <li>
-      <span class="merke merke-apen"></span>
+      <span class="merke merke-apen"><span class="skjult">Gjenstår</span></span>
       <span class="huskeliste-tekst">Kopier teksten</span>
     </li>
     <li>
