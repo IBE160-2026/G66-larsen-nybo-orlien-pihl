@@ -48,10 +48,13 @@ def avvis_csrf(request: Request) -> HTMLResponse:
 
 
 @router.get("/logg-inn", response_class=HTMLResponse)
-def logg_inn_side(request: Request, utlopt: int = 0) -> Response:
+def logg_inn_side(request: Request) -> Response:
     if finn_okt(request):
         return RedirectResponse("/", status_code=303)
-    svar = _side(request, "logg_inn.html", epost="", utlopt=bool(utlopt))
+    okt_id = request.cookies.get(OKT_COOKIE)
+    utlopt = request.app.state.okter.er_utlopt(okt_id)
+    svar = _side(request, "logg_inn.html", epost="", utlopt=utlopt)
+    svar.headers["Cache-Control"] = "no-store"
     svar.delete_cookie(OKT_COOKIE, path="/")  # en utløpt økt-ID gir aldri en ny økt
     return svar
 
@@ -106,7 +109,11 @@ def opprett_konto(
 def logg_ut(request: Request, csrf: str = Form("")) -> Response:
     if not csrf_gyldig(request, csrf):
         return avvis_csrf(request)
-    request.app.state.okter.slett(request.cookies.get(OKT_COOKIE))
+    okt_id = request.cookies.get(OKT_COOKIE)
+    okter = request.app.state.okter
+    finn_okt(request)
+    okter.slett(okt_id)
     svar = RedirectResponse("/logg-inn", status_code=303)
-    svar.delete_cookie(OKT_COOKIE, path="/")
+    if not okter.er_utlopt(okt_id):
+        svar.delete_cookie(OKT_COOKIE, path="/")
     return svar
