@@ -16,10 +16,10 @@
 - [ ] 2026-11-25 [ux-spesifikasjon](996-2026-11-25-20-39-58-ux-spesifikasjon.md) — gruppa avgjør om .impeccable/config.json skal versjoneres
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — bygge #28 etter den godkjente spesifikasjonen `spec-gh-28-felles-mal-og-css.md` (frist 27.11) (løst 2026-11-26: bygget og gransket i commit 59d0fb6–eec21f5)
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — avtale hvem som flytter `steg_2.html` (PR #51) over til de felles stilene og steglisten, og når (forslag: Miranda, etter at #28 er merget) (løst 2026-11-29: avtalt at Miranda gjør det etter merge av #52, se kommentar i PR #51)
-- [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34 må dekke fokusflytting ved feil som oppdages i nettleseren, og slå på `autofokus` ved sidelasting
+- [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34 må dekke fokusflytting ved feil som oppdages i nettleseren, og slå på `autofokus` ved sidelasting (delvis 2026-12-01: gjort for steg 2 og 3 i #34 med felles `lagring.js`; steg 1 gjenstår)
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #31, #33 og #34: handlingslinjen skal ikke dekke flerlinjefelt med fokus (JavaScript), se deferred-work.md (løst 2026-12-01: `handlingslinje.js` brukes på steg 1, 2 og 3)
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — gruppa velger skjermlesertekst for åpne punkter i huskelisten som ikke er krav, og EXPERIENCE.md oppdateres før #31 og #34 (løst 2026-11-30: «Gjenstår», valgt av Helle)
-- [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — vurdere om brevarket skal ha synlig kant (DESIGN.md, #34 eller #37)
+- [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — vurdere om brevarket skal ha synlig kant (DESIGN.md, #34 eller #37) (løst 2026-12-01: 1,5 px `feltkant`, vedtatt av Helle i #34)
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — #37: kontrollere i nettleser hvilke farger komponentene pares med og at tilstandsreglene virker, og teste med skjermleser, andre nettlesere enn Edge og uten Segoe UI
 - [ ] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — når steg_2.html er flyttet til de felles klassene: test at malene ikke har egne fargeverdier
 - [x] 2026-11-26 [felles-mal-og-css](995-2026-11-26-12-17-24-felles-mal-og-css.md) — Miranda og Eli gjennomgår PR #52 (frist for #28 er 27.11) (løst 2026-11-27: PR #52 er merget)
@@ -79,7 +79,7 @@
 - [x] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — Deaktivert «Analyserer …» under analysen er ikke bygget (EXPERIENCE.md). (løst 2026-12-01)
 - [x] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — #70: «Prøv igjen» mangler ved tidsavbrudd i steg 1 (EXPERIENCE.md krever den), og varselet i steg 2 om at svarene ikke lagres, har ingen test. (løst 2026-12-01)
 - [ ] 2026-12-01 [steg-1-cv-og-annonse](987-2026-11-30-22-33-47-steg-1-cv-og-annonse.md) — `deferred-work.md`: punktet om «Prøv igjen» og «Analyserer …» står som «Delvis løst» uten noe som gjenstår.
-- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34: story 3.3 og 3.4 gjenstår i egne PR-er (frist 02.12)
+- [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34: story 3.4 gjenstår i egen PR (frist 02.12). Story 3.3 er bygget på grenen `gh-34-rediger-og-kopier` (bygger på PR #74)
 - [x] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — PR-en for story 3.1 og 3.2 må si at «Vennlig hilsen [ditt navn]» ikke er oppfylt; det bygges i story 4.1 (løst 2026-12-01: står i PR #74)
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — si fra til Elisabeth (#35, story 3.5) at låsen i steg 1 nå også gjelder når det finnes en tekst
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — gruppa bør se over de nye brukertekstene i EXPERIENCE.md (utdatert skjema, lås i steg 1 og kildelisten) i PR-en
@@ -87,3 +87,7 @@
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #37 eller story 5.2: kjøre de manuelle nettleserstegene for «Lag tekst» i deferred-work.md
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: avgjøre hvordan serveren skal kontrollere innholdet i teksten fra en ekte modell
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — story 4.1: bygge «Vennlig hilsen [ditt navn]» for en CV uten navn (del av story 3.1)
+- [ ] 2026-12-01 [rediger-og-kopier](985-2026-12-01-20-54-07-rediger-og-kopier.md) — #34 (story 3.3): gruppa bør se over de nye tekstene i EXPERIENCE.md (grensen på 10 000 tegn, «Erstatt teksten» i siden før dialogen i 3.4) og meldingen «Teksten inneholder tegn som ikke kan lagres. Fjern dem og prøv igjen.», som ikke står i planene
+- [ ] 2026-12-01 [rediger-og-kopier](985-2026-12-01-20-54-07-rediger-og-kopier.md) — #34/#37: kjøre de manuelle nettlesersteg for kopiering, omlasting før kvittering og fokus ved feil i Firefox og med skjermleser, se deferred-work.md
+- [ ] 2026-12-01 [rediger-og-kopier](985-2026-12-01-20-54-07-rediger-og-kopier.md) — story 3.4: bytte spørsmålet i steg 2 mot dialogen «Erstatt teksten» og gjenbruke serverregelen (`erstatt`-feltet bundet til tekstversjonen)
+- [ ] 2026-12-01 [rediger-og-kopier](985-2026-12-01-20-54-07-rediger-og-kopier.md) — PR for story 3.3 må ha `gh-34-lag-tekst` som base til PR #74 er merget, og så flyttes til `main`
