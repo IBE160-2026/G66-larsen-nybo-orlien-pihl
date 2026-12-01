@@ -100,7 +100,7 @@ def steg_1_side(request: Request) -> Response:
     with request.app.state.okter.las:
         okt = finn_okt(request)
         if okt is None:
-            return til_innlogging(request)
+            return til_innlogging()
         # Spørsmålet om eksempelet får fokus så lenge det vises
         fokus = "eksempel" if okt.arbeid.eksempelstatus == "spor" else okt.arbeid.fokus
         okt.arbeid.fokus = ""
@@ -113,7 +113,7 @@ async def steg_1_handling(request: Request) -> Response:
     with request.app.state.okter.las:
         okt = finn_okt(request)
         if okt is None:
-            return til_innlogging(request)
+            return til_innlogging()
         # Mottaksrekkefølgen måles før skjemaet lastes opp.
         okt.mottatte_steg_1_post += 1
         post_nr = okt.mottatte_steg_1_post
@@ -124,7 +124,7 @@ async def steg_1_handling(request: Request) -> Response:
     except _ForStorForesporsel:
         with request.app.state.okter.las:
             if finn_okt(request) is not okt:
-                return til_innlogging(request)
+                return til_innlogging()
             return _vis(request, okt, status=413, filfeil=_SKJEMA_FOR_STORT)
     except HTTPException:  # ugyldig skjema; CSRF-tokenet kan ikke kontrolleres
         return avvis_csrf(request)
@@ -151,7 +151,7 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
 
     with okter.las:
         if finn_okt(request) is not okt:
-            return til_innlogging(request)
+            return til_innlogging()
         if not csrf_gyldig(request, _felt(skjema, "csrf")):
             return avvis_csrf(request)
         if handling not in _HANDLINGER or (handling in _EKSEMPELHANDLINGER and not mock):
@@ -232,7 +232,7 @@ async def _analyser(
         if modell is None:
             with okter.las:
                 if finn_okt(request) is not okt:
-                    return til_innlogging(request)
+                    return til_innlogging()
                 return _vis(request, okt, status=502, modellfeil=application.MODELL_IKKE_SATT_OPP)
         if forsok_id is None:
             operasjon = await run_in_threadpool(
@@ -250,12 +250,12 @@ async def _analyser(
     except (UgyldigOkt, UgyldigForsok):
         with okter.las:
             if finn_okt(request) is not okt:
-                return til_innlogging(request)
+                return til_innlogging()
             return _vis(request, okt, status=409, modellfeil=_UTDATERT)
 
     with okter.las:
         if finn_okt(request) is not okt:
-            return til_innlogging(request)
+            return til_innlogging()
         if okt.revisjon != revisjon or okt.operasjoner.get("analyse") is not operasjon:
             return _vis(request, okt, status=409, modellfeil=_UTDATERT)
         if operasjon.status == "ferdig":
@@ -288,7 +288,7 @@ async def _les_fil(
     if not _valgt_fil(fil):
         with request.app.state.okter.las:
             if finn_okt(request) is not okt:
-                return til_innlogging(request)
+                return til_innlogging()
             return _vis(request, okt, status=422, filfeil=documents.Filfeil(VELG_FIL))
     innhold = await fil.read(documents.FILGRENSE + 1)  # nok til å se at fila er for stor
     lest, filfeil = None, None
@@ -300,7 +300,7 @@ async def _les_fil(
     okter = request.app.state.okter
     with okter.las:
         if finn_okt(request) is not okt:
-            return til_innlogging(request)
+            return til_innlogging()
         if okt.revisjon != revisjon or okt.siste_gyldige_steg_1_post != post_nr:
             return _vis(request, okt, status=409, modellfeil=_UTDATERT)
         if filfeil:

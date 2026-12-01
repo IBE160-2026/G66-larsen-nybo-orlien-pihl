@@ -55,8 +55,7 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter, og midlertidige arbeidsdata slettes. Fristen regnes foreløpig fra innlogging. Forlengelse ved brukeraktivitet kobles på i den integrerte søknadsflyten. Sideoppdatering forlenger ikke økten. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
-
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Bare knappene i steg 1 forlenger den. Lenkene mellom stegene, sideoppdatering og skriving uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
 

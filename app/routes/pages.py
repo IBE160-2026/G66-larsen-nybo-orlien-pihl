@@ -1,9 +1,8 @@
 """Felles for sidene som krever innlogging."""
 
-from fastapi import Request
 from fastapi.responses import RedirectResponse
 
 
-def til_innlogging(request: Request) -> RedirectResponse:
-    """Innloggingssiden utleder eventuell utløpsmelding fra økt-cookien."""
+def til_innlogging() -> RedirectResponse:
+    """Til innloggingssiden, som selv ser på økt-cookien om økten er utløpt."""
     return RedirectResponse("/logg-inn", status_code=303)

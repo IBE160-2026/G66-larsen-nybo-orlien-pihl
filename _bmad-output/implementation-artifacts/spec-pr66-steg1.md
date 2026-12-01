@@ -23,6 +23,8 @@ Behold den testede integrasjonen med main. Bruk øktlåsen, revisjoner og rekkef
 - Retry valideres før tilstanden oppdateres. Det bekreftede grunnlaget brukes ved nytt forsøk. Feilmeldinger fra adapteren normaliseres, og invalidert resultat vises aldri. Økten og den gjeldende analysen sjekkes ved bygging av steg 2-siden.
 - PDF-fristen sjekkes etter hver side. Svar i steg 2 merkes som midlertidige og ubrukte. Mottaksgrensen har en skjemamelding, og arbeidsgiverregelen beholder testparenes navn og avviser rekrutteringssetninger.
 
+- Før publisering oppdaterte Helle PR-grenen til ea3f5fa65267a5facb9c0427a4520a30dccdb085. Den andre flettingen hadde seks konfliktfiler. Beholdt alle oppfølgingspunktene i deferred-work, brukte Helles parameterløse innloggingshjelper gjennom begge stegrutene, beholdt felles RLock og slo sammen utløpstestene slik at innloggingssiden bare leses én gang. Den sentrale no-store-mellomvaren gjelder fortsatt.
+
 ## Review Triage Log
 
 - Rettet. Gammelt retry-skjema kan ikke lagre innhold eller forkaste nyere analyse ved avvist ID.

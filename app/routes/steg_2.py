@@ -74,7 +74,7 @@ def gap_analyse_side(request: Request) -> Response:
     with request.app.state.okter.las:
         okt = finn_okt(request)
         if okt is None:
-            return til_innlogging(request)
+            return til_innlogging()
         analysert = okt.arbeid.analysert
         if analysert is None:
             return RedirectResponse("/", status_code=303)

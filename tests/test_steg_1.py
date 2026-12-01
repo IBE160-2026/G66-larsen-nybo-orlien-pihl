@@ -851,8 +851,10 @@ def test_utlopt_okt_gir_utlopsmeldingen_og_lagrer_ingenting(klient, klokke, meto
     else:
         svar = send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE)
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
-    assert 'id="utlopsmelding"' in klient.get(svar.headers["location"]).text
     assert gammel.arbeid.cv == ""
+    side = klient.get(svar.headers["location"])
+    assert 'id="utlopsmelding"' in side.text
+    assert "Du ble logget ut etter 30 minutter uten aktivitet." in side.text
 
 
 def test_okt_som_utloper_mens_skjemaet_mottas_lagrer_ingenting(klient, klokke):
@@ -1261,8 +1263,10 @@ def test_steg_2_krever_aktiv_okt(klient, klokke, utlopt):
         klient.cookies.clear()
     svar = klient.get("/gap-analyse")
     assert (svar.status_code, svar.headers["location"]) == (303, "/logg-inn")
-    assert ('id="utlopsmelding"' in klient.get(svar.headers["location"]).text) is utlopt
     assert "Sommervikar" not in svar.text
+    side = klient.get(svar.headers["location"])
+    assert ('id="utlopsmelding"' in side.text) is utlopt
+    assert ("30 minutter uten aktivitet" in side.text) == utlopt
 
 
 def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
@@ -1276,6 +1280,7 @@ def test_visning_av_steg_2_teller_ikke_som_aktivitet_og_kaller_ikke_modellen(
     klokke.gaa(1 * MINUTT)
     svar = klient.get("/gap-analyse")
     assert svar.headers["location"] == "/logg-inn"
+    assert klient.app.state.okter.er_utlopt(klient.cookies["okt"])
     assert 'id="utlopsmelding"' in klient.get(svar.headers["location"]).text
 
 

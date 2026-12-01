@@ -16,8 +16,10 @@ from fastapi.testclient import TestClient
 from app import main
 from app.accounts import Konto
 from app.config import Settings
+from app.gap_analyse import GapAnalyse
 from app.main import create_app
-from app.sessions import CSRF_COOKIE, OKT_COOKIE, UTLOPSTID, Okter, csrf_gyldig
+from app.models.contracts import Modellgrunnlag
+from app.sessions import CSRF_COOKIE, OKT_COOKIE, UTLOPSTID, Analysert, Okter, csrf_gyldig
 
 MINUTT = 60
 TESTBRUKER = json.loads(
@@ -297,6 +299,12 @@ def test_repr_skjuler_okt_id_csrf_og_arbeidsdata(okter):
     assert okt.csrf not in repr(okt)
     assert okt.arbeid.cv not in repr(okt)
     assert okt.arbeid.cv not in repr(okt.arbeid)
+
+
+def test_repr_skjuler_den_lagrede_analysen():
+    grunnlag = Modellgrunnlag("privat CV-markør", "annonse-markør", "Tittel", "Arbeidsgiver AS")
+    analysert = Analysert(grunnlag, None, GapAnalyse("Tittel", "Arbeidsgiver AS", (), (), ()))
+    assert "markør" not in repr(analysert)
 
 
 def test_rydding_holder_lasen_fra_utvalg_til_sletting(okter, klokke, monkeypatch):
