@@ -1,15 +1,19 @@
 """Økter i RAM med arbeidsområde og utløp (story 1.6-1.7), og CSRF-vern."""
 
 import secrets
+import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from threading import Lock
+from typing import TYPE_CHECKING
 
 from fastapi import Request, Response
 
 from app.accounts import Konto
+
+if TYPE_CHECKING:
+    from app.operasjoner import Operasjon
 
 OKT_COOKIE = "okt"
 CSRF_COOKIE = "csrf"
@@ -34,6 +38,8 @@ class Okt:
     sist_aktiv: float
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
+    revisjon: int = 0  # øker når inndata endres og bekreftes
+    operasjoner: dict[str, "Operasjon"] = field(default_factory=dict)
 
 
 class Okter:
@@ -45,19 +51,30 @@ class Okter:
 
     def __init__(self, klokke: Callable[[], float] = time.monotonic) -> None:
         self._klokke = klokke
-        self._las = Lock()
+        self.las = threading.RLock()  # deles med modelloperasjonene
         self._okter: dict[str, Okt] = {}
         self._utlopte: OrderedDict[str, None] = OrderedDict()
 
+    def klokke(self) -> float:
+        return self._klokke()
+
+    def bekreft_endring(self, okt: Okt) -> None:
+        """Endret og bekreftet inndata gjør alle pågående operasjoner ugyldige."""
+        with self.las:
+            okt.revisjon += 1
+            for operasjon in okt.operasjoner.values():
+                operasjon.ugyldiggjor()
+            okt.operasjoner.clear()
+
     def ny(self, konto: Konto) -> Okt:
         okt = Okt(id=secrets.token_urlsafe(32), konto=konto, sist_aktiv=self._klokke())
-        with self._las:
+        with self.las:
             self._okter[okt.id] = okt
         return okt
 
     def hent(self, okt_id: str | None) -> Okt | None:
         """Økten hvis den er aktiv. En utløpt økt slettes før noe returneres."""
-        with self._las:
+        with self.las:
             return self._hent(okt_id, self._klokke())
 
     def _hent(self, okt_id: str | None, naa: float) -> Okt | None:
@@ -69,18 +86,18 @@ class Okter:
 
     def registrer_aktivitet(self, okt: Okt) -> None:
         """Kalles av brukerutløste endringer og stegbytte, ikke av sideoppdatering."""
-        with self._las:
+        with self.las:
             naa = self._klokke()
             if self._hent(okt.id, naa) is okt:
                 okt.sist_aktiv = naa
 
     def er_utlopt(self, okt_id: str | None) -> bool:
-        with self._las:
+        with self.las:
             return bool(okt_id) and okt_id in self._utlopte
 
     def rydd(self) -> int:
         """Sletter alle utløpte økter, også uten åpen fane. Gir antallet som ble slettet."""
-        with self._las:
+        with self.las:
             naa = self._klokke()
             utlopte = [
                 okt_id for okt_id, okt in self._okter.items() if naa - okt.sist_aktiv >= UTLOPSTID
@@ -91,13 +108,16 @@ class Okter:
 
     def slett(self, okt_id: str | None) -> None:
         if okt_id:
-            with self._las:
+            with self.las:
                 self._fjern(okt_id, utlopt=False)
 
     def _fjern(self, okt_id: str, *, utlopt: bool) -> None:
         okt = self._okter.pop(okt_id, None)
         if okt is None:
             return
+        for operasjon in okt.operasjoner.values():
+            operasjon.ugyldiggjor()  # et senere svar publiseres ikke
+        okt.operasjoner.clear()
         okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
         if utlopt:
             self._utlopte[okt_id] = None

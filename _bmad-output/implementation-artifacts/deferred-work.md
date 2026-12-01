@@ -24,3 +24,10 @@
 - source_spec: spec-pr63-csrf.md
   summary: Bruk samme øktoppslag for innlogget visning og skjematoken.
   evidence: De eksisterende doble oppslagene på forsiden og feilsiden kan gi innlogget visning med utløpt token dersom økten forsvinner mellom oppslagene.
+
+- source_spec: spec-pr64-operasjoner.md
+  summary: Koble modellinndata, økt og revisjon sammen ved snapshot, og sjekk dem igjen før ruten viser resultatet.
+  evidence: Operasjonstjenesten mottar en ferdig callback. De kommende rutene må unngå at callbacken fanger gamle inndata før registrering, og at et allerede returnert resultat vises etter utløp eller revisjonsbytte.
+- source_spec: spec-pr64-operasjoner.md
+  summary: Samordne adapterens tidsavbrudd med fristen for operasjonen og duplikater som venter.
+  evidence: Den eksisterende operasjonsfristen forkaster svar ved retur, mens et pågående adapterkall og ventende duplikater har egne ventetider.

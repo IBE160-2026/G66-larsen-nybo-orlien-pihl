@@ -306,10 +306,19 @@ def test_rydding_holder_lasen_fra_utvalg_til_sletting(okter, klokke, monkeypatch
     ferdig = Event()
 
     def lasen_er_opptatt():
-        if okter._las.acquire(blocking=False):
-            okter._las.release()
-            return False
-        return True
+        svar = []
+
+        def sjekk():
+            fikk_las = okter.las.acquire(blocking=False)
+            if fikk_las:
+                okter.las.release()
+            svar.append(not fikk_las)
+
+        traad = Thread(target=sjekk, daemon=True)
+        traad.start()
+        traad.join(2)
+        assert not traad.is_alive()
+        return svar[0]
 
     class VentendeOkter(dict):
         def items(self):
@@ -318,7 +327,7 @@ def test_rydding_holder_lasen_fra_utvalg_til_sletting(okter, klokke, monkeypatch
             return super().items()
 
         def pop(self, *args):
-            assert okter._las.locked()
+            assert lasen_er_opptatt()
             return super().pop(*args)
 
     monkeypatch.setattr(okter, "_okter", VentendeOkter(okter._okter))
