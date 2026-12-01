@@ -36,3 +36,5 @@
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Røykprøv avhengighetssettet ved implementering og verifiser siste redigering ved umiddelbar reload i T-10.
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Verifiser størrelsesgrenser og opprydding etter standard FastAPI-opplasting i T-5.
 - [ ] 2026-11-25 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Bekreft Miranda som ansvarlig for Teams-oversikten og testing i #36 og #38. Legg oppsummering av avstemte kostnader og testresultater i repoet i #38 etter betalt testing.
+
+- [ ] 2026-12-01 [Feilretting i PR #62](992-2026-12-01-07-30-53-feilretting-pr62-okter.md) — Rett og regresjonstest øktopprydding, utløpsmelding, lifespan, README og repr.
