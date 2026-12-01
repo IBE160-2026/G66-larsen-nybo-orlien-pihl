@@ -728,6 +728,7 @@ def test_bekreftede_og_rettede_stillingsfelt_beholdes(klient):
     analyser(klient)
     svar = analyser(klient, tittel=" Kontorvikar ", arbeidsgiver="Fabelvik Øvingskontor")
     assert (svar.status_code, svar.headers["location"]) == (303, "/gap-analyse")
+    steg_2(klient)  # steg 2 bruker opp overskriftsfokuset etter analysen
     side = vis(klient)
     assert feltverdi(side, "tittel") == "Kontorvikar"
     assert feltverdi(side, "arbeidsgiver") == "Fabelvik Øvingskontor"
@@ -1062,9 +1063,9 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     assert (modell.kall[0].cv, modell.kall[0].annonse) == (CV, ANNONSE)
     # Steg 2 har utlogging og vei tilbake. «Lag tekst» er ikke bygget ennå.
     assert TESTBRUKER["epost"] in side.en("header").tekst
-    assert side.en("nav").en("a").attributter["href"] == "/"
+    assert side.en("nav").en("a").attributter["href"] == "/?via=steg"
     linje = side.en("div", "handlingslinje")
-    assert linje.en("a").attributter["href"] == "/"
+    assert linje.en("a").attributter["href"] == "/?via=steg"
     knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
     assert "disabled" in knapper["Lag tekst →"].attributter
     assert "disabled" not in knapper["Lagre svar"].attributter
@@ -1184,8 +1185,8 @@ def test_tilbake_og_uendret_gar_til_steg_2_uten_nytt_kall(klient, modell):
     til_steg_2(klient)
     steg_2(klient)
     side = vis(klient)
-    assert side.en("nav").en("a").attributter["href"] == "/gap-analyse"
-    assert fokusert(steg_2(klient)) == []  # lenken i stegindikatoren
+    assert side.en("nav").en("a").attributter["href"] == "/gap-analyse?via=steg"
+    assert fokusert(steg_2(klient)) == []  # direkte adresse uten stegbytte
     # Nettleseren sender linjeskift som CRLF, og stillingsfeltene kan få mellomrom rundt
     svar = analyser(
         klient,

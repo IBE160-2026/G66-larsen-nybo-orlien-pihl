@@ -1,5 +1,6 @@
 {#- Stegindikatoren. Et annet steg enn det aktive er fullført når det har en lenke. -#}
 {% macro stegindikator(aktivt_steg, lenker) -%}
+{#- Lenkene har ?via=steg, så et stegbytte teller som aktivitet og flytter fokus til overskriften. -#}
 <nav class="stegindikator bredde" aria-label="Steg">
   <ol>
     {%- for navn in ["CV og annonse", "Gap-analyse", "Teksten"] %}
@@ -12,7 +13,7 @@
     {%- elif lenker.get(loop.index) %}
     <li class="steg steg-ferdig">
       <span class="steg-tall">{{ tall }}</span>
-      <a class="lenke" href="{{ lenker[loop.index] }}">{{ navn }}</a>
+      <a class="lenke" href="{{ lenker[loop.index] }}?via=steg">{{ navn }}</a>
       <span class="steg-status"><span aria-hidden="true">✓</span> Ferdig</span>
     </li>
     {%- else %}

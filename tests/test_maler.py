@@ -225,7 +225,9 @@ def stegene(aktivt_steg: int, steg_lenker: dict) -> list[Element]:
 def test_stegliste_med_aktivt_steg_2():
     ferdig, aktivt, kommende = stegene(2, {1: "/steg-1"})
 
-    assert ferdig.en("a").attributter["href"] == "/steg-1"
+    assert (
+        ferdig.en("a").attributter["href"] == "/steg-1?via=steg"
+    )  # stegbytte teller som aktivitet
     assert "Ferdig" in ferdig.tekst
     assert "aria-current" not in ferdig.attributter
 
@@ -241,7 +243,7 @@ def test_tilbake_til_steg_1_gir_to_fullforte_lenker():
     aktivt, andre, tredje = stegene(1, {2: "/steg-2", 3: "/steg-3"})
     assert aktivt.attributter["aria-current"] == "step"
     for steg, adresse in ((andre, "/steg-2"), (tredje, "/steg-3")):
-        assert steg.en("a").attributter["href"] == adresse
+        assert steg.en("a").attributter["href"] == adresse + "?via=steg"
         assert "Ferdig" in steg.tekst
 
 

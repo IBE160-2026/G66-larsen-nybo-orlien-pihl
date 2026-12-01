@@ -12,7 +12,8 @@
 
 {% block content %}
 {{ sideoverskrift("Legg inn CV-en", "og annonsen.", overtittel="Steg 1 av 3",
-     ingress="Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en.") }}
+     ingress="Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en.",
+     autofokus=fokus == "overskrift") }}
 {% if eksempelstatus == "lagt-inn" %}
 {% call melding("info", rolle="status") %}Eksempelet er lagt inn. Du kan trykke «Analyser kravene».{% endcall %}
 {% endif %}
