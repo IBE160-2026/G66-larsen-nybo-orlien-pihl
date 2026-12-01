@@ -6,6 +6,7 @@ import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
 
+from app.config import Settings
 from app.gap_analyse import (
     ALLE_DOKUMENTERT,
     ANALYSEFEIL,
@@ -204,7 +205,7 @@ def test_steg_2_viser_analyse_og_feltfeil(testpar):
         {"id": "turnus", "krav": "Turnusarbeid", "status": "mangler", "kilde": None}
     )
     analyse = valider_analyse(raasvar, **grunnlag)
-    app = create_app()
+    app = create_app(Settings(mode="mock", _env_file=None))
     svar = {"turnus": "ø" * 1001, "forerkort-b": "<script>" + "ø" * 1000}
 
     @app.get("/test-steg-2")
@@ -225,6 +226,7 @@ def test_steg_2_viser_analyse_og_feltfeil(testpar):
     assert [e for e in dokument.alle() if "autofocus" in e.attributter] == [felt]
     assert felt.attributter["aria-describedby"].split() == [
         "svar-1-hjelp",
+        "svar-1-demo",
         "svar-1-teller",
         "svar-1-varsel",
         "svar-1-feil",
@@ -263,7 +265,12 @@ def test_steg_2_bruker_felles_sideramme(testpar):
     assert "Gap-analyse" in aktivt_steg[0].tekst
 
     hoved = dokument.en("main")
-    hoved.en("h1", "sideoverskrift")
+    overskrift = hoved.en("h1", "sideoverskrift")
+    assert overskrift.attributter["tabindex"] == "-1"
+    assert "autofocus" not in overskrift.attributter
+    assert (
+        hoved.en("p", "ingress").tekst == "At noe ikke står i CV-en, betyr ikke at du mangler det."
+    )
     skjema = hoved.en("form")
     assert skjema.en("textarea", "felt-inndata").attributter["name"] == "svar[forerkort-b]"
     assert len(skjema.en("fieldset", "valggruppe").finn("label", "valgkort")) == 2
@@ -367,3 +374,63 @@ def test_steg_2_spesialtilstander(bruk_krav, vilkar, melding):
     assert "Forslag til formuleringer" in html
     assert 'href="/endre"' in html
     assert 'action="/lag-tekst"' in html
+
+
+@pytest.mark.parametrize("mode", ["mock", "api"])
+def test_steg_2_viser_demosvar_bare_i_mock(testpar, mode):
+    raasvar, grunnlag = testpar
+    raasvar["kompetansekrav"].append(
+        {"id": "annet", "krav": "Annet krav", "status": "mangler", "kilde": None}
+    )
+    analyse = valider_analyse(raasvar, **grunnlag)
+    app = create_app(Settings(mode=mode, openai_api_key="test", _env_file=None))
+
+    @app.get("/test-steg-2")
+    def side(request: Request):
+        return vis_steg_2(request, analyse)
+
+    dokument = les(TestClient(app).get("/test-steg-2").text)
+    felt = dokument.med_id("svar-1")
+    beskrivelser = felt.attributter["aria-describedby"].split()
+    if mode == "mock":
+        hint = dokument.med_id("svar-1-demo")
+        assert "svar-1-demo" in beskrivelser
+        assert [item.tekst for item in hint.finn("li")] == [
+            "«Jeg har førerkort klasse B»",
+            "«Jeg har ikke førerkort»",
+            "«Jeg øvelseskjører til klasse B»",
+        ]
+        assert "Andre svar brukes ikke i teksten." in hint.tekst
+        assert "Mock har ingen demosvar" in dokument.med_id("svar-2-demo").tekst
+    else:
+        assert "svar-1-demo" not in beskrivelser
+        assert "Mock bruker bare" not in dokument.tekst
+        assert "vi bruker ordene dine slik de står" in dokument.med_id("svar-1-hjelp").tekst
+
+
+@pytest.mark.parametrize("feiltype", ["ingen", "felt", "skjema", "langt"])
+def test_steg_2_overskriftsfokus_ved_stegbytte_har_lavere_prioritet_enn_feil(testpar, feiltype):
+    raasvar, grunnlag = testpar
+    analyse = valider_analyse(raasvar, **grunnlag)
+    app = create_app()
+    svarfeil = {
+        "felt": UgyldigSvar("Kontroller svaret.", krav_id="forerkort-b"),
+        "skjema": UgyldigSvar("Kontroller svarene."),
+    }.get(feiltype)
+
+    @app.get("/test-steg-2")
+    def side(request: Request):
+        return vis_steg_2(
+            request,
+            analyse,
+            fokuser_overskrift=True,
+            svarfeil=svarfeil,
+            svar={"forerkort-b": "a" * 1001} if feiltype == "langt" else None,
+        )
+
+    dokument = les(TestClient(app).get("/test-steg-2").text)
+    (fokusert,) = [element for element in dokument.alle() if "autofocus" in element.attributter]
+    assert (
+        fokusert.tag
+        == {"ingen": "h1", "felt": "textarea", "skjema": "div", "langt": "textarea"}[feiltype]
+    )
