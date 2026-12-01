@@ -9,6 +9,7 @@
 - source_spec: `spec-gh-28-felles-mal-og-css.md`
   summary: Vurder om brevarket skal ha synlig kant, i DESIGN.md og i #34 eller #37.
   evidence: Koden følger DESIGN.md. Kort mot papir er omtrent 1,1:1, og DESIGN.md bruker ellers `feltkant` der en kant viser at noe kan fylles ut (granskning BH10).
+  status: Løst 2026-12-01 (#34). Brevarket har 1,5 px `feltkant`, vedtatt av Helle. DESIGN.md og `stil.css` er oppdatert.
 - source_spec: `spec-gh-28-felles-mal-og-css.md`
   summary: Kontroller i nettleser (#37) hvilke farger komponentene faktisk pares med, og at tilstandsreglene i stilarket virker.
   evidence: Kontrasttestene bruker en håndskrevet liste over fargepar. Blekk tekst på blekk knapp besto alle testene. Tilstandsregler kan slettes uten at testene slår ut når klassen finnes i andre selektorer (granskning VG3 og VG4).
@@ -105,3 +106,20 @@
 - source_spec: `spec-gh-34-lag-tekst.md`
   summary: Serveren kontrollerer ikke innholdet i teksten. Før en ekte modell kobles til (story 4.1), må det avgjøres hvordan ubesvarte krav, tittel, arbeidsgiver og CV-eksempel kontrolleres.
   evidence: «Kravet er utelatt fra teksten» og «Ikke nevnt i teksten» bygger bare på om kravet er besvart. For mock er utdataene faste og testet mot de fire testparene. En ekte modell kan nevne et ubesvart krav uten at siden sier fra (granskning B8, alvorlighet medium). AD-5 krever kontroll mot fasit og brevsjekkliste.
+
+- source_spec: `spec-gh-34-rediger-og-kopier.md`
+  summary: Ventetilstand, kopiering, omlasting før kvittering og fokus ved feil i steg 3 har ingen automatisk test. Kontrolleres manuelt, i flere nettlesere og med skjermleser, til nettlesertesten i story 5.2 (#37).
+  evidence: >-
+    `uv run pytest` tester server og HTML, ikke nettleseren. Engangsskript utenfor repoet (Edge 1024 og 1440 px via DevTools-protokollen, 2026-12-01) ga forventet resultat på alle stegene under unntatt Windows sitt tillegg av CRLF i utklippstavlen. Skriptene er ikke i repoet. Ikke prøvd: Firefox og skjermleser (opplesing av «Lagrer …», kopieringsmeldingen og «Gjenstår»). Manuelle steg i mock med testpar 1, på steg 3 etter «Lag tekst»:
+    (1) Kopiering tillatt: skriv i brevet og trykk «Kopier tekst». Forventet: «Kopiert. Lim inn teksten der du skriver søknaden.» vises under arket, «Kopier teksten» i «Før du sender» er hakket av («Gjort»), og lim inn gir bare brevteksten, uten veiledningen.
+    (2) Kopiering sperret: nekt utklippstavlen i nettleseren og trykk «Kopier tekst». Forventet: hele teksten er markert, feltet har fokus, og «Nettleseren tillot ikke kopiering. Teksten er markert – trykk Ctrl+C.» vises. Ctrl+C hakker av punktet.
+    (3) Omlasting før kvittering: gjør lagringen treg (f.eks. nettverksstrupe i utviklerverktøyene), skriv, og last siden på nytt straks. Forventet: siden venter kort og viser siste redigering, uten ny tekst fra modellen. Når lagringen aldri kommer fram innen 3 sekunder: sist lagrede tekst, «Endringen er ikke lagret ennå. Vent litt før du går videre eller laster siden på nytt.» og fokus på meldingen.
+    (4) Fokus ved stoppet stegbytte: skriv, slå av nettverket og trykk «← Endre svar eller tekstvalg». Forventet: byttet venter, siden blir stående, og fokus går til lagringsfeilen. Fokus flyttes aldri mens du skriver.
+    (5) For lang tekst: lim inn mer enn 10 000 tegn. Forventet: telleren og «Teksten er over 10 000 tegn. Kort den ned.» står ved feltet, teksten kuttes ikke, og fokus blir i feltet. Trykk stegindikatoren: byttet stoppes, feltet får fokus, og det kommer ingen «ikke lagret ennå» i tillegg. Etter omlasting står den sist lagrede teksten.
+    (6) Uten JavaScript: slå av JavaScript og åpne steg 3. Forventet: «Kopier tekst» finnes ikke, «Lagre teksten» vises, og et trykk lagrer teksten og viser den igjen.
+- source_spec: `spec-gh-34-rediger-og-kopier.md`
+  summary: Midlertidig avvik: i stedet for den modale dialogen i story 3.4 spør steg 2 i siden før egenredigert tekst erstattes.
+  evidence: Vedtatt av Helle 2026-12-01. Spørsmålet har «Behold teksten» (lenke til steg 3) og «Lag ny tekst» (knapp med `erstatt` bundet til tekstversjonen brukeren så). Story 3.4 bytter det mot dialogen med fokusfelle og Escape og gjenbruker serverregelen.
+- source_spec: `spec-gh-34-rediger-og-kopier.md`
+  summary: Samordning mellom flere faner for teksten er ikke bygget. Sekvensen er per visning, så to faner mot samme tekst avviser hverandre med 409.
+  evidence: Valgfritt etter AD-4 og holdt utenfor 3.3. Den fanen som får 409, viser lagret tekst med melding. Etter 409 lagrer JavaScript ikke flere endringer før siden lastes på nytt, og en oppdatering forkaster da det som ikke er lagret.
