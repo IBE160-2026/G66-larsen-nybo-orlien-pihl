@@ -19,4 +19,5 @@ def forside(request: Request) -> Response:
         request, "index.html", {"epost": okt.konto.epost, "csrf_token": token}
     )
     sett_cookie(svar, request, CSRF_COOKIE, token)
+    svar.headers["Cache-Control"] = "no-store"  # arbeidsdata skal ikke ligge i nettleserens cache
     return svar
