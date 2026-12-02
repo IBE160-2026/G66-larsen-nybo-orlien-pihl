@@ -195,7 +195,7 @@ Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får
 
 **Elisabeth Kirkeland Orlien**
 
-[UTKAST – Elisabeth leser gjennom og skriver om med egne ord før dette godkjennes. Hakeparenteser må fylles inn av Elisabeth eller fjernes.]
+[UTKAST – Elisabeth kan endre teksten før innlevering.]
 
 Dette var første gang jeg jobbet med branch, pull request og merge. Jeg godkjente og merget Helles PR #2 selv, og det var en liten, men viktig mestringsopplevelse. Fra starten valgte jeg å bruke KI som coach. Jeg ville forstå hva som skjedde og ta flere av avgjørelsene selv, i stedet for å la KI-en velge for meg. Det betydde å tenke gjennom hvordan jeg ville prioritere og hvorfor, og hva som faktisk virker lurest i praksis.
 
