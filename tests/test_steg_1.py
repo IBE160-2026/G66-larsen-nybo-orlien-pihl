@@ -1171,7 +1171,8 @@ def test_api_modus_uten_tildeling_sperrer_og_bruker_aldri_mock(klokke, monkeypat
     svar = send(klient, "send-og-analyser", **felt)
     assert svar.status_code == 503
     boks = les(svar.text).en("div", "modellfeil")
-    assert boks.en(klasse="melding-tekst").tekst == application.KOSTNADSFEIL
+    assert boks.en(klasse="melding-tekst").tekst == application.API_DEAKTIVERT
+    assert "Prøv igjen" not in svar.text
     assert application.MODELL_IKKE_SATT_OPP == (
         "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen "
         "eller konfigurasjonen. Inndataene dine er beholdt."
