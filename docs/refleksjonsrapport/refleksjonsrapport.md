@@ -219,7 +219,9 @@ Tre ting ville jeg gjort annerledes. Jeg la mappestrukturen i skjelettet før ar
 
 Det viktigste jeg tar med meg til neste prosjekt, er å gå kritisk gjennom rettingene. Jeg trodde jeg hadde vært nøye med dette, men ser at det ikke har blitt gjort hundre prosent hver gang. Hvis jeg hadde vært enda flinkere med det, hadde det kanskje gått fortere, og vi hadde sluppet å vente så mye på hverandre med godkjenninger og gjennomganger.
 
-Jeg ser KI som et verktøy som gjør det raskt å få et utkast, men som flytter arbeidet over til å vurdere og kontrollere. Det ble tydelig for meg da gruppa førte passordgrensen som vedtak 17 i PRD-en, i stedet for at koden bare avvek stille fra kravet. [Skriv hva du tenker om KI i arbeidslivet og om læringen din, med egne ord.]
+Jeg ser KI som et verktøy som gjør det raskt å få et utkast, men som flytter arbeidet over til å vurdere og kontrollere. Det ble tydelig for meg da gruppa førte passordgrensen som vedtak 17 i PRD-en, i stedet for at koden bare avvek stille fra kravet.
+
+Jeg har vært i arbeidslivet i mange år, og jeg ser store muligheter med KI, samtidig som det gjør meg litt bekymret. Når man er usikker, er det lett å gjemme seg litt bak det KI-en foreslår og håpe at det stemmer. Ofte går det bra, og da kan KI være et kjempefortrinn. Men i en jobb der det ikke er rom for feil, kan det være skummelt hvis ingen egentlig har forstått og kontrollert det KI-en har foreslått. Det opplevde jeg selv i prosjektet, da både jeg og KI-en mente en feil var rettet, og det var de andre som fant at rettingen var feil.
 
 ## 8. Vedlegg (valgfritt)
 
