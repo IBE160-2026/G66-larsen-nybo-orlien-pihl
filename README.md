@@ -100,7 +100,7 @@ uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
 
 ## Kjente begrensninger i steg 1–3
 
-- Trykker du «Lag tekst» over en tekst du har redigert, og svar eller teksttype er endret, spør steg 2 i siden om du vil erstatte den («Behold teksten» eller «Lag ny tekst»). Den modale dialogen kommer med story 3.4. Kopiering, omlasting før kvittering og fokus ved feil har ingen automatisk test, bare manuelle steg i `deferred-work.md`.
+- Trykker du «Lag tekst» over en tekst du har redigert, og svar eller teksttype er endret, spør steg 2 i siden om du vil erstatte den («Behold teksten» eller «Lag ny tekst»). Den modale dialogen kommer med story 3.4. Omlasting før kvittering og fokus ved feil har ingen automatisk test, bare manuelle steg i `deferred-work.md`. «Kopier tekst» når utklippstavlen avviser, testes mot en falsk DOM i Node (se «Tester og kodestil»), men selve kopieringen i nettleseren er manuell.
 - Endrer du et svar etter at teksten er laget, varsler ikke steg 3 om at teksten er eldre enn svaret (story 3.4). Når ingen krav mangler, finnes det ingen autolagring, og da huskes et nytt valg av teksttype først når du trykker «Lag tekst».
 - I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
@@ -132,14 +132,14 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`. `tests/test_steg_3_kopiering.py` kjører `app/static/steg_3.js` i Node.js (`tests/js/kjor_steg_3.mjs`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
 
 ## Mappestruktur
 
 | Mappe eller fil | Innhold |
 |---|---|
 | `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg, og `lagring.py` med det steg 2 og 3 har felles for lagring underveis), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js`, `lagring.js` (felles lagring underveis), `steg_2-lagring.js` og `steg_3.js`) |
-| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
+| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. `tests/js/` har selen som kjører JavaScript i Node. |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |

@@ -62,16 +62,22 @@
       return;
     }
     const kopiert = felt.value;
+    let sperret = false;
     try {
       await navigator.clipboard.writeText(kopiert);
     } catch {
+      sperret = true;
+    }
+    // Brukeren skrev mens kopieringen ventet. Svaret gjelder en gammel tekst, og en markering
+    // nå ville latt neste tastetrykk overskrive det brukeren nettopp skrev.
+    if (felt.value !== kopiert) return;
+    if (sperret) {
       // Utklippstavlen mangler eller avvises: marker hele teksten, så Ctrl+C virker
       felt.focus();
       felt.select();
       visMelding("sperret-mal");
       return;
     }
-    if (felt.value !== kopiert) return; // brukeren skrev mens kopieringen ventet
     visMelding("kopiert-mal");
     hakAv(true);
   }
