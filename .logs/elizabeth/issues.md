@@ -19,7 +19,7 @@
 - [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — overflyt ved 375 px er ikke målt på nytt for Sjekkliste-variantene (løst 2026-11-23: målt med verktoy/skjermbilder.cjs, ingen overflyt)
 - [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — Elisabeth går gjennom runde 3 (Solnedgang, Elektrisk, Bento) før commit og deling med gruppa (løst 2026-11-23: godkjent, PR #18)
 - [ ] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — Bahnschrift finnes bare på Windows; velges Elektrisk, må en nettskrift vurderes
-- [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — rette `UX/helle/konsept-3/konsept.md` i samlet-forslag/README.md når PR #15 er merget (gjort i #27: lenken peker nå til `../helle/konsept-3/konsept.md`)
+- [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — rette `UX/helle/konsept-3/konsept.md` i samlet-forslag/README.md når PR #15 er merget (rettet i PR #56 (issue #27): lenken peker nå til `../helle/konsept-3/konsept.md`)
 - [x] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa bestemmer seg for NFR-2 (mobil) og dokumenterer begrunnelsen i PRD-en (løst 2026-11-23: vedtak 15, PR #20)
 - [ ] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa vurderer de åpne spørsmålene i samlet-forslag/README.md (lime, serif, klistremerke)
 - [x] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa merger PR #19 og #20 (begrunnelsen for vedtak 15 bekreftet 2026-11-23) (løst 2026-11-23: merget av Helle)
