@@ -19,7 +19,7 @@ from app.models.contracts import Mockscenario, Modellkonfigurasjonsfeil, Modellr
 from app.models.mock import EKSEMPELMERKNAD, MockAdapter
 from app.sessions import UTLOPSTID
 from app.soknadstekst import TEKSTFEIL, TEKSTVALG
-from tests.test_documents import TESTPAR
+from tests.test_documents import T9, T9_FASIT, TESTPAR
 from tests.test_maler import Element, les
 from tests.test_okter import MINUTT, Klokke, logg_inn_som_testbruker
 from tests.test_steg_1 import (
@@ -52,6 +52,7 @@ UTELATT = (
     f"{FORERKORT} er et krav i annonsen. CV-en dokumenterer det ikke. "
     "Kravet er utelatt fra teksten."
 )
+T9_RETTING = T9_FASIT["retting_av_funnet_stilling"]
 
 
 @pytest.fixture
@@ -263,6 +264,110 @@ def test_testparene_gir_tekst_og_kildegrunnlag_i_begge_typer(klient, scenario_id
     for krav in mangler:
         assert krav["krav"] not in tekst
     assert VEILEDNING not in tekst
+
+
+@pytest.mark.parametrize("valg", TEKSTVALG)
+@pytest.mark.parametrize("scenario_id", ["t8-kompetanse-og-vilkar", "t8-bare-vilkar"])
+def test_t8_vilkar_vises_separat_og_utelates_fra_teksten(klient, scenario_id, valg):
+    mappe = T9.parent / scenario_id
+    cv, annonse, fasit_json = (
+        (mappe / fil).read_text(encoding="utf-8") for fil in ("cv.txt", "annonse.txt", "fasit.json")
+    )
+    fasit = json.loads(fasit_json)
+    til_steg_2(klient, cv=cv, annonse=annonse)
+    side = steg_2(klient)
+    vilkar = side.en("section", "vilkar-boks")
+    assert [punkt.tekst for punkt in vilkar.finn("li")] == [
+        rad["vilkar"] for rad in fasit["ansettelsesvilkar"]
+    ]
+    assert not vilkar.finn(klasse="chip")
+    assert not vilkar.finn("textarea")
+    assert [felt.attributter["name"] for felt in side.finn("textarea")] == [
+        f"svar[{krav_id}]" for krav_id in fasit["forventet"]["svarfelt_for"]
+    ]
+    dokumentert = [krav for krav in fasit["krav"] if krav["status"] == "dekket"]
+    assert [
+        (kort.en("h3").tekst, kort.en("blockquote").tekst.split("«")[1].removesuffix("»"))
+        for kort in side.finn("article", "dok-flis")
+    ] == [(krav["krav"], krav["kilde"]) for krav in dokumentert]
+    assert all(krav["kilde"] in cv for krav in dokumentert)
+    if dokumentert:
+        assert side.en("p", "opptelling").tekst == "2 av 3 kompetansekrav er dokumentert i CV-en."
+        assert side.en("article", "mangler-kort").en("h3").tekst == FORERKORT
+    else:
+        assert side.en("p", "opptelling").tekst == fasit["forventet"]["melding"]
+
+    assert_laget(lag(klient, valg=valg))
+    resultat = steg_3(klient)
+    tekst = brevtekst(resultat)
+    assert EKSEMPELMERKNAD not in resultat.tekst
+    assert "politiattest" not in resultat.tekst.casefold()
+    assert FORERKORT.casefold() not in tekst.casefold()
+    assert "kundeservice ved disk" in tekst
+    if dokumentert:
+        assert "norsk som morsmål" in tekst
+    assert veiledning(resultat) == ([UTELATT] if dokumentert else [])
+
+
+@pytest.mark.parametrize("valg", TEKSTVALG)
+@pytest.mark.parametrize(
+    "variant",
+    [
+        *T9_FASIT["varianter"],
+        {
+            "id": "rettet-grunnscenario",
+            "annonsefil": "annonse.txt",
+            "brukersvar": T9_RETTING["brukerretting"],
+            "stilling_etter_avklaring": T9_RETTING["forventet_stilling"],
+        },
+    ],
+    ids=lambda v: v["id"],
+)
+def test_t9_tom_analyse_og_tekst_bruker_bekreftet_stilling(klient, variant, valg):
+    cv = (T9 / "cv.txt").read_text(encoding="utf-8")
+    annonse = (T9 / variant["annonsefil"]).read_text(encoding="utf-8")
+    til_steg_2(klient, cv=cv, annonse=annonse, **variant["brukersvar"])
+    tittel, arbeidsgiver = (
+        variant["stilling_etter_avklaring"][felt] for felt in ("tittel", "arbeidsgiver")
+    )
+    side = steg_2(klient)
+    assert f"{tittel} · {arbeidsgiver}" in side.tekst
+    assert side.en("p", "opptelling").tekst == T9_FASIT["forventet"]["melding"]
+    assert not side.finn("textarea")
+    assert not side.finn("article", "dok-flis")
+    assert not side.finn("section", "vilkar-boks")
+    assert EKSEMPELMERKNAD not in side.tekst
+
+    assert_laget(lag(klient, valg=valg))
+    resultat = steg_3(klient)
+    tekst = brevtekst(resultat)
+    assert f"Jeg søker stillingen «{tittel}» hos {arbeidsgiver}." in tekst
+    assert "serverte jeg kaffe og ryddet bord" in tekst
+    assert kildeliste(resultat) == [["Stilling og arbeidsgiver", f"{tittel}, {arbeidsgiver}"]]
+    assert not veiledning(resultat)
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [rad for rad in T9_FASIT["varianter"] if rad["etterspor"]],
+    ids=lambda v: v["id"],
+)
+def test_t9_avviser_blanke_avklaringer_for_analyse(klient, variant, monkeypatch):
+    def uventet_kall(*args, **kwargs):
+        pytest.fail("T-9 kan ikke analysere før stillingsfeltene er avklart")
+
+    monkeypatch.setattr(klient.app.state.modell, "analyser", uventet_kall)
+    cv = (T9 / "cv.txt").read_text(encoding="utf-8")
+    annonse = (T9 / variant["annonsefil"]).read_text(encoding="utf-8")
+    assert analyser(klient, cv=cv, annonse=annonse).status_code == 303
+    for felt in variant["etterspor"]:
+        for blankt in T9_FASIT["avklaringsregler"]["blanke_svar"]:
+            felter = {**variant["stilling_etter_avklaring"], felt: blankt}
+            svar = analyser(klient, cv=cv, annonse=annonse, **felter)
+            assert svar.status_code == 422
+            assert fokusert(les(svar.text)) == [felt]
+    svar = klient.get("/gap-analyse")
+    assert (svar.status_code, svar.headers["location"]) == (303, "/")
 
 
 @pytest.mark.parametrize("scenario_id", SCENARIOER)

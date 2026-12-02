@@ -2,7 +2,7 @@
 
 Grunnlaget bygger på [PRD-en](../../_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md), særlig FR-4–FR-18 og §8. Se baselinecommit og SHA-256 for originalfilene i [kildegrunnlag.json](kildegrunnlag.json). Brukerens plan er samlet i [BMAD-specen](spec-testgrunnlag.md).
 
-Materialet er klart for Mirandas gjennomgang. Det er ikke appkode, mock-svar eller dokumentasjon på beståtte app-/KI-tester. **Alle app-, mock-, KI- og installasjonstester: Ikke kjørt.** Bare kontroll av testmaterialet er utført; se [kontrollrapporten](kontrollrapport.md).
+Den opprinnelige datakontrollen er dokumentert i [kontrollrapporten](kontrollrapport.md). Appen bruker nå disse fiktive T-8- og T-9-scenarioene i mock-modus. Kjør HTTP-testene for begge tekstvalg med `uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"`.
 
 Alle nye personer, læresteder og arbeidsgivere er fiktive. E-postadresser bruker `example.com`. Ingen attest skal lastes opp eller kontrolleres. De fire [opprinnelige testparene](../fixtures/job-applications/README.md), inkludert deres fasiter, er uendret. Nye scenarioer utvider ikke automatisk PRD-ens serie med fire testpar for ekte modell.
 
@@ -49,9 +49,9 @@ De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens int
 
 Skriptet kontrollerer struktur, kildeutdrag og intern konsistens. Semantisk relevans og fravær av uuttalte krav er vurdert ved gjennomlesing av de fiktive dokumentene, se rapporten. Verken dette eller faste mock-svar dokumenterer kvaliteten på en ekte språkmodell.
 
-## Planlagt gjennomføring av T-1, T-8 og T-9
+## Gjennomføring av T-1, T-8 og T-9
 
-Status for alle trinnene under: **Ikke kjørt**. Når en app/testadapter finnes, bruk eksplisitt valgte scenarioer. Dagens nye data er ikke koblet til mock-oppsettet. FR-28 sier at vilkårlig egen tekst i ordinær mock-modus bare gir et merket, fast eksempel; det er ikke gyldig bevis for T-8/T-9.
+Bruk CV og annonse fra samme scenario. Mock gjenkjenner også de seks annonsevariantene til T-9. Vilkårlig egen tekst gir et merket, fast eksempel etter FR-28.
 
 **T-1:** Kjør hvert originalpar med innlimt originaltekst, original TXT og tilsvarende PDF her. Velg både helt søknadsutkast og forslag til formuleringer: 4 × 3 × 2 = 24 kombinasjoner. Kontroller scenario/fasit, innlest tekst, PDF-påminnelse om leserekkefølge, retting før analyse, navigasjon, redigering og kopiering. PDF-uttrekk med pypdf her erstatter ikke appens egen opplasting og tekstuttrekk.
 

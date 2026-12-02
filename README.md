@@ -71,7 +71,7 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 
 ## Steg 2: Gap-analyse
 
-Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
+Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Ansettelsesvilkår vises separat og inngår ikke i opptellingen eller svarfeltene.
 
 - «← Til CV og annonse» (eller «← Endre CV eller annonse» når ingen krav mangler) går tilbake til steg 1. Så lenge du verken har svar eller en tekst, kan feltene endres, og analysen forkastes hvis CV, annonse, stillingstittel eller arbeidsgiver faktisk endres. Finnes det svar eller en tekst, er feltene skrivebeskyttet til du trykker «Endre CV eller annonse» og bekrefter at analyse, svar og tekst skal forkastes. Den fulle låsen med dialog hører til story 3.5.
 - Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres.
@@ -86,16 +86,19 @@ I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for e
 
 ## Testdata i mock-modus
 
-Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). Slik bruker du ett av dem:
+Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). [Testgrunnlaget](tests/testgrunnlag/README.md) har også to T-8-scenarioer med ansettelsesvilkår og T-9 med tom kravliste. T-9 bruker samme CV for grunnannonsen og alle variantene i `varianter/`.
 
-1. Legg inn CV-en: lim inn `cv.txt` fra mappen til testparet, eller last opp PDF-en med samme navn i `tests/testgrunnlag/pdf/`.
-2. Lim inn `annonse.txt` fra den samme mappen.
-3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
+Slik bruker du ett av scenarioene:
+
+1. Lim inn `cv.txt` fra scenariomappen. For de fire originalparene kan du også laste opp den tilsvarende PDF-en i `tests/testgrunnlag/pdf/`.
+2. Lim inn `annonse.txt` fra samme mappe. For T-9 kan du velge en annonse fra `varianter/` for å prøve manglende eller tvetydig tittel og arbeidsgiver.
+3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
 Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
 
 ```sh
 uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
+uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 ```
 
 ## Kjente begrensninger i steg 1–3
