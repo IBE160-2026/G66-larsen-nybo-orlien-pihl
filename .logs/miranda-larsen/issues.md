@@ -41,3 +41,5 @@
 - [ ] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. T-2 og skjermleser følges i planlagt kvalitetssikring.
 
 - [ ] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side.
+
+- [ ] 2026-12-02 [API-adapter, leverandørvarsel og simulert budsjettsperre](990-2026-12-02-08-06-08-api-budsjettsperre.md) — Få ny godkjenning fra Helle eller Elisabeth for rettelsene til PR #78. Ved #38, verifiser sikker oppstart av én låst serverprosess, nøkkeltilbakekalling og håndhevet frist også for DNS med falsk transport før gruppa kan autorisere ekte KI-testing.
