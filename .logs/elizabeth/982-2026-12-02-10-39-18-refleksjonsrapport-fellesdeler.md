@@ -38,3 +38,5 @@ Fylle inn de fire hakeparentesene i Elisabeths 7.4 med hennes egne ord, med spø
 - Elisabeth leser gjennom hele 7.4, stryker gjentakelser fra 3.1 og 3.3 og fjerner UTKAST-merket når hun godkjenner teksten.
 - Sidegrense for rapporten er ikke avklart (#41).
 - Kortet ned Elisabeths 7.4 fra ca. 1350 til ca. 1000 ord (`9ab2c9e`): fjernet det som gjentok 2.2, 3.1 og 3.3 (funn A, mutasjonstesting, 30-sekundersgrensen, møtet 23.11) og gjorde «Tre ting» om til «To ting». Elisabeths egne svar fra i dag er urørt.
+- Utkast-merket i 7.4 endret til «Elisabeth kan endre teksten før innlevering» (`a3509e9`), og grenen er pushet som sikkerhetskopi (ingen PR).
+- Elisabeth leste gjennom: påstanden «første gang jeg jobbet med branch, pull request og merge» stemte ikke. Den og setningen om mestring ved å merge Helles PR #2 er fjernet (`79a20b6`, pushet). Påstanden kom fra det første utkastet laget fra notatene og var ikke sjekket med Elisabeth.
