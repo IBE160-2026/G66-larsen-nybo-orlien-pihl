@@ -37,3 +37,4 @@ Fylle inn de fire hakeparentesene i Elisabeths 7.4 med hennes egne ord, med spø
 ### Åpne punkter
 - Elisabeth leser gjennom hele 7.4, stryker gjentakelser fra 3.1 og 3.3 og fjerner UTKAST-merket når hun godkjenner teksten.
 - Sidegrense for rapporten er ikke avklart (#41).
+- Kortet ned Elisabeths 7.4 fra ca. 1350 til ca. 1000 ord (`9ab2c9e`): fjernet det som gjentok 2.2, 3.1 og 3.3 (funn A, mutasjonstesting, 30-sekundersgrensen, møtet 23.11) og gjorde «Tre ting» om til «To ting». Elisabeths egne svar fra i dag er urørt.
