@@ -40,7 +40,7 @@ Ved oppstart sammenligner skriptet SHA-256 for de 13 originale testfilene i arbe
 
 ## Fasitenes kontrakt
 
-De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens interne JSON-/API-format. `schema_versjon: 1` gjelder disse testfilene. Alle har `teststatus: "Ikke kjørt"`.
+De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens interne JSON-/API-format. `schema_versjon: 1` gjelder disse testfilene. Alle har fortsatt `teststatus: "Ikke kjørt"` fra da testdataene ble laget. Dette er **historisk metadata i fasitfilene**, ikke gjeldende teststatus for appen. PR #84 rapporterer 26 målrettede T-8/T-9-tester, 681 beståtte tester i hele pytest-pakken og avgrensede nettleserkontroller i mock-modus. Testresultatene gjelder PR-grenen; T-2 med ekte modell og faktisk skjermleseropplesing i #37 gjenstår. Fasitfilene er beholdt uendret.
 
 - `krav` inneholder bare kompetansekrav. `dekket` betyr «Dokumentert», og `mangler` betyr «Mangler dokumentasjon». `annonsekilde` er ordrett fra annonsen; `kilde` er ordrett fra CV-en og finnes bare for dokumenterte krav.
 - `ansettelsesvilkar` er en egen liste uten status eller dokumenterende CV-sitat. Vilkår gir aldri kompetansegap, svarfelt eller bidrag til kompetanseopptellingen. T-8-fasitene bruker objekter med `id`, `vilkar` og `annonsekilde` for å kunne spore forventede vilkår til annonsen. Modellkontrakten i `main` bruker en liste med ikke-tomme tekststrenger. Når adapteren bygger mock-svar fra fasitene, skal den bruke `vilkar`-teksten fra hvert objekt som streng i listen.
