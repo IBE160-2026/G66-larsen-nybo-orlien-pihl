@@ -3,7 +3,7 @@
 - [x] 2026-10-26 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — gruppa må bekrefte avkrysningslisten i brief.md (særlig svarfelt og tone/språk i v1) før PRD (løst 2026-10-30: alle punktene bekreftet, commit 03ef13d)
 - [x] 2026-10-18 [product-brief-oppdatering](998-2026-10-18-19-32-00-product-brief-oppdatering.md) — malen for refleksjonsnotater ligger bare i chatten fra 18.10; lagre den der du skriver notater (løst 2026-10-26: ligger i eget Word-dokument utenfor repoet)
 - [x] 2026-10-26 [testpar](997-2026-10-26-21-07-32-testpar.md) — gruppa må gå gjennom testparene og avklare politiattest-kategori og gråsoner (løst 2026-10-30: testparene godkjent av gruppa; politiattest og gråsoner flyttet til «Innspill til PRD» i addendum.md)
-- [ ] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — Elisabeth setter budsjettgrense på 100 kr i OpenAI-kontoen før betalte kall aktiveres
+- [ ] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — Elisabeth setter budsjettgrense på 100 kr i OpenAI-kontoen før betalte kall aktiveres (2026-12-02: ingen API-konto finnes ennå, så ingenting kan koste penger. Avgjøres på møtet 3.12: kjøres #38, opprettes konto med høyst 100 kr forhåndsbetalt og automatisk påfylling av)
 - [x] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — lage PRD basert på den ferdige briefen (et annet gruppemedlem starter; se «Innspill til PRD» i addendum.md) (løst 2026-11-05: samlet PRD-utkast merget til main via PR #9, commit 0e289e2; ferdigstilt 2026-11-12 i PR #11)
 - [x] 2026-11-05 [prd-sammenslaing](993-2026-11-03-17-21-50-prd-sammenslaing.md) — gruppa velger bestått-kriterium mot ekte modell (PRD §9 punkt 4: A = 4/4 i tre runder, B = null oppdiktede påstander + terskel for gap-status) (løst 2026-11-07: vedtak 4, fire av fire testpar i tre runder)
 - [ ] 2026-11-05 [prd-sammenslaing](993-2026-11-03-17-21-50-prd-sammenslaing.md) — oppdatere tests/fixtures/job-applications/README.md om politiattest når PRD §9 punkt 1 er vedtatt
@@ -52,7 +52,7 @@
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #75 (aktivitet ved stegbytte); tilbakeknappen i steg 3 (#74) må få `?via=steg` (tilbakeknappen løst 2026-12-02 i 88c3c4e; venter på review fra Helle)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
-- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
+- [x] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din (løst 2026-12-02: alle hakeparenteser fylt inn, 0bbd3bd)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #76 (del 1 av #39) trenger review; del 2 av #39 (README-status, begrensninger, skjermbilde) etter at #74 og #75 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #27 lukkes når #56 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — sjekk aldri ut `refleksjon-7-4-elisabeth` i OneDrive-mappen (gammel base gir igjenlatte filer); bruk eget arbeidstre utenfor OneDrive
@@ -60,3 +60,15 @@
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — avklar med gruppa hvordan #38 åpner ekte transport når #78 er merget
 - [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — PR #75 har konflikt med main etter steg 3 og må rebases (løst 2026-12-02: merget main inn, 5bdaa41)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — kjør `git worktree prune` for rest i .git/worktrees/pr78
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — #80 (story 5.1) trenger review fra Helle og merge
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.2 (nettlesertest med kopiering) venter på #77
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #77: ventLenke i steg_3.js og steg_2-lagring.js må sammenligne stien (?via=steg fra #75), og tilbakelenken i steg 3 kolliderer med #75; review postet 2026-12-02, venter på Helle
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98)
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot main
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom hele 7.4 (ca. 1350 ord), stryk gjentakelser og fjern UTKAST-merket; avklar sidegrensen (#41)
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — lukk #35 når #75 og #77 er merget
+- [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #56: ny ordlyd om T-8 i tests/fixtures/job-applications/README.md etter Mirandas review (løst 2026-12-02: c1b5563, venter på ny review)
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — refleksjonsrapporten: se Mirandas #85 og #86 før PR fra refleksjon-7-4-elisabeth
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — etter møtet 3.12: legg Elisabeths 7.4 (kortet til avtalt ordgrense) og hullene i 2.2, fase 3, 3.1/3.3 og 3.2 kort oppå Mirandas #86; ikke PR med dagens fellesdeler
