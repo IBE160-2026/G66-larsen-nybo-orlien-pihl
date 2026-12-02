@@ -92,10 +92,10 @@ Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-d
 2. Lim inn `annonse.txt` fra den samme mappen.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
 
-Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Denne testen går gjennom hele kjerneflyten, fra innlogging til teksten i steg 3, med alle fire testpar som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner). Den teller også modellkallene:
 
 ```sh
-uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
+uv run pytest tests/test_kjerneflyt.py
 ```
 
 ## Kjente begrensninger i steg 1–3
