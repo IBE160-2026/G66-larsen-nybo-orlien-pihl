@@ -13,7 +13,8 @@ from fastapi import Request, Response
 
 from app.accounts import Konto
 from app.gap_analyse import GapAnalyse
-from app.models.contracts import Mockscenario, Modellgrunnlag
+from app.models.contracts import Mockscenario, Modellgrunnlag, Tekstvalg
+from app.soknadstekst import STANDARDVALG, Soknadstekst
 
 if TYPE_CHECKING:
     from app.operasjoner import Operasjon
@@ -33,6 +34,23 @@ class Analysert:
     analyse: GapAnalyse
 
 
+@dataclass(frozen=True, repr=False)
+class Tekstgrunnlag:
+    """Alt en tekst lages av. Brukes som operasjonsnøkkel, så det må være uforanderlig."""
+
+    analysert: Analysert  # har med dokumentgrunnlaget
+    svar: tuple[tuple[str, str], ...]  # sortert etter krav-ID
+    tekstvalg: Tekstvalg
+
+
+@dataclass(frozen=True, repr=False)
+class LagetTekst:
+    """En godkjent tekst og grunnlaget den ble laget av."""
+
+    grunnlag: Tekstgrunnlag
+    resultat: Soknadstekst
+
+
 @dataclass(repr=False)
 class Svarlagring:
     """Ordner komplette svarsett i én visning. Endres bare under øktlåsen."""
@@ -40,6 +58,7 @@ class Svarlagring:
     visning: str = field(default_factory=lambda: secrets.token_urlsafe(16))
     sist_mottatt: int = 0
     sist_lagret: int = 0
+    sist_innhold: object = None  # siste mottatte innsending, så et duplikat kan kjennes igjen
     endret: Future[None] = field(default_factory=Future)
 
     def varsle(self) -> None:
@@ -63,7 +82,8 @@ class Arbeidsomrade:
     analysert: Analysert | None = None
     svar: dict[str, str] = field(default_factory=dict)
     svarlagring: Svarlagring = field(default_factory=Svarlagring)
-    tekst: str = ""
+    tekstvalg: Tekstvalg = STANDARDVALG
+    tekst: LagetTekst | None = None
 
 
 @dataclass(repr=False)

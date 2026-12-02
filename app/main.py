@@ -18,7 +18,7 @@ from app.accounts import Kontolager
 from app.config import Settings
 from app.models.mock import MockAdapter
 from app.operasjoner import Operasjoner
-from app.routes import auth, steg_1, steg_2
+from app.routes import auth, steg_1, steg_2, steg_3
 from app.sessions import Okter
 from app.stegnavigasjon import Stegnavigasjon
 
@@ -96,5 +96,6 @@ def create_app(
     app.mount("/static", StaticFiles(directory=STATIC_MAPPE), name="static")
     app.include_router(steg_1.router)
     app.include_router(steg_2.router)
+    app.include_router(steg_3.router)
     app.include_router(auth.router)
     return app

@@ -12,6 +12,7 @@ from app.models.contracts import Modellgrunnlag, Modellkonfigurasjonsfeil
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes.auth import avvis_csrf
 from app.routes.pages import til_innlogging
+from app.routes.steg_2 import TEKST_URL
 from app.sessions import CSRF_COOKIE, Okt, csrf_gyldig, finn_okt, sett_cookie
 
 router = APIRouter()
@@ -24,13 +25,12 @@ _PROV_IGJEN = "prov-igjen"
 _ENDRE = "endre-grunnlag"
 _FORKAST = "forkast-og-endre"
 _HANDLINGER = {_ANALYSER, _PROV_IGJEN, _ENDRE, _FORKAST, "les-fil", "behold"} | _EKSEMPELHANDLINGER
-_BESKYTTET = "Bekreft at analyse og svar skal forkastes før du endrer grunnlaget."
+_BESKYTTET = "Bekreft at analyse, svar og tekst skal forkastes før du endrer grunnlaget."
 _SKJEMA_FOR_STORT = documents.Filfeil(
     "Skjemaet er for stort.",
     "Kort ned teksten, eller velg en mindre fil. CV-filer kan være opptil 2 MB.",
 )
 _UTDATERT = "En nyere handling er allerede lagret. Kontroller innholdet før du fortsetter."
-_ADAPTERFEIL = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
 _TIDSFRISTFEIL = "Analysen tok for lang tid. Inndataene dine er beholdt. Du kan prøve igjen."
 
 
@@ -86,11 +86,12 @@ def _vis(
             "filfeil": filfeil,
             "modellfeil": modellfeil,
             "forsok_id": forsok_id,
-            "grunnlag_laast": bool(arbeid.svar),
+            "grunnlag_laast": application.er_laast(arbeid),
             "bekreft_endring": bekreft_endring,
             "bekreft_visning": arbeid.svarlagring.visning,
             "bekreft_sekvens": arbeid.svarlagring.sist_lagret,
             "steg_2_url": "/gap-analyse" if arbeid.analysert else None,
+            "steg_3_url": TEKST_URL if arbeid.tekst else None,
             # Ved feltfeil får det første ugyldige feltet fokus
             "fokus": next(iter(feil)) if feil else fokus,
             "filgrense": documents.FILGRENSE,
@@ -102,6 +103,11 @@ def _vis(
     )
     sett_cookie(svar, request, CSRF_COOKIE, token)
     return svar
+
+
+def vis_utdatert(request: Request, okt: Okt) -> HTMLResponse:
+    """Svaret på en handling som en nyere handling har gjort utdatert."""
+    return _vis(request, okt, status=409, modellfeil=_UTDATERT)
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -167,22 +173,22 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
         if handling not in _HANDLINGER or (handling in _EKSEMPELHANDLINGER and not mock):
             return avvis_csrf(request)
         if post_nr < okt.siste_gyldige_steg_1_post:
-            return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+            return vis_utdatert(request, okt)
         arbeid = okt.arbeid
-        if handling == _ENDRE and arbeid.svar:
+        if handling == _ENDRE and application.er_laast(arbeid):
             return _vis(request, okt, bekreft_endring=True)
         if handling == _FORKAST:
             lagring = arbeid.svarlagring
             if _felt(skjema, "bekreft_visning") != lagring.visning or _felt(
                 skjema, "bekreft_sekvens"
             ) != str(lagring.sist_lagret):
-                return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+                return vis_utdatert(request, okt)
             okt.siste_gyldige_steg_1_post = post_nr
             application.forkast_analyse(arbeid)
             okter.bekreft_endring(okt)
             okter.registrer_aktivitet(okt)
             return RedirectResponse("/", status_code=303)
-        if arbeid.svar:
+        if application.er_laast(arbeid):
             return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
         if handling == _ENDRE:
             return RedirectResponse("/", status_code=303)
@@ -191,7 +197,7 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
             try:
                 request.app.state.operasjoner.valider_forsok(okt, "analyse", forsok)
             except UgyldigForsok:
-                return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+                return vis_utdatert(request, okt)
             if _valgt_fil(fil):
                 return _vis(request, okt, status=422, filfeil=documents.Filfeil(*IKKE_LEST_INN))
             # En retry bruker det bekreftede snapshotet. Skjemaet kan stamme fra en gammel fane.
@@ -268,13 +274,13 @@ async def _analyser(
         with okter.las:
             if finn_okt(request) is not okt:
                 return til_innlogging()
-            return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+            return vis_utdatert(request, okt)
 
     with okter.las:
         if finn_okt(request) is not okt:
             return til_innlogging()
         if okt.revisjon != revisjon or okt.operasjoner.get("analyse") is not operasjon:
-            return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+            return vis_utdatert(request, okt)
         if operasjon.status == "ferdig":
             okt.arbeid.analysert = operasjon.resultat
             if okt.siste_gyldige_steg_1_post == post_nr:
@@ -289,11 +295,11 @@ async def _analyser(
                 case application.UgyldigModellresultat():
                     status, melding = 502, application.ANALYSEFEIL
                 case _:
-                    status, melding = 502, _ADAPTERFEIL
+                    status, melding = 502, application.INGEN_SVAR
             return _vis(
                 request, okt, status=status, modellfeil=melding, forsok_id=operasjon.forsok_id
             )
-        return _vis(request, okt, status=409, modellfeil=_UTDATERT)
+        return vis_utdatert(request, okt)
 
 
 def _valgt_fil(fil: UploadFile | str | None) -> bool:
@@ -321,8 +327,8 @@ async def _les_fil(
         if finn_okt(request) is not okt:
             return til_innlogging()
         if okt.revisjon != revisjon or okt.siste_gyldige_steg_1_post != post_nr:
-            return _vis(request, okt, status=409, modellfeil=_UTDATERT)
-        if okt.arbeid.svar:
+            return vis_utdatert(request, okt)
+        if application.er_laast(okt.arbeid):
             return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
         if filfeil:
             return _vis(request, okt, status=422, filfeil=filfeil)

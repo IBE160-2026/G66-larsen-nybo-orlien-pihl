@@ -1061,13 +1061,13 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     assert fokusert(steg_2(klient)) == []  # sideoppdatering
     assert len(modell.kall) == 1
     assert (modell.kall[0].cv, modell.kall[0].annonse) == (CV, ANNONSE)
-    # Steg 2 har utlogging og vei tilbake. «Lag tekst» er ikke bygget ennå.
+    # Steg 2 har utlogging og vei tilbake
     assert TESTBRUKER["epost"] in side.en("header").tekst
     assert side.en("nav").en("a").attributter["href"] == "/?via=steg"
     linje = side.en("div", "handlingslinje")
     assert linje.en("a").attributter["href"] == "/?via=steg"
     knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
-    assert "disabled" in knapper["Lag tekst →"].attributter
+    assert "disabled" not in knapper["Lag tekst →"].attributter
     assert "disabled" not in knapper["Lagre svar"].attributter
     assert "«Jeg har førerkort klasse B»" in side.med_id("svar-1-demo").tekst
     assert_viser_testpar(klient, "01-mangler-sertifikat")
@@ -1568,23 +1568,13 @@ def test_adapterens_konfigurasjonsfeil_gir_ikke_retry_eller_hemmelighet(
     assert len(kall) == 1
 
 
-@pytest.mark.parametrize("kan_lage_tekst", [False, True])
-def test_steg_2_opplyser_om_midlertidige_svar_nar_teksthandling_mangler(
-    klient, monkeypatch, kan_lage_tekst
-):
-    from app.routes import steg_2 as rute
-
-    vis = rute.vis_steg_2
-
-    def vis_med_tekstvalg(*args, **kwargs):
-        return vis(*args, lag_tekst_url="/lag-tekst" if kan_lage_tekst else None, **kwargs)
-
-    monkeypatch.setattr(rute, "vis_steg_2", vis_med_tekstvalg)
+def test_hjelpetekstene_i_steg_2_stemmer_med_at_svarene_brukes(klient):
     til_steg_2(klient)
-    side = les(klient.get("/gap-analyse").text)
-    assert ("De brukes foreløpig ikke i søknadsteksten." in side.tekst) is not kan_lage_tekst
-    hjelp = side.med_id("svar-1-hjelp").tekst
-    assert (
-        "Svaret lagres i økten og brukes foreløpig ikke i teksten." in hjelp
-    ) is not kan_lage_tekst
-    assert ("Svaret brukes bare i denne søknaden." in hjelp) is kan_lage_tekst
+    side = steg_2(klient)
+    assert "foreløpig" not in side.tekst
+    assert "tekstfunksjonen er tilgjengelig" not in side.tekst
+    assert "slettes ved utlogging eller utløp." in side.tekst
+    assert side.med_id("svar-1-hjelp").tekst == (
+        "Valgfritt. Skriv bare det som stemmer. Svaret brukes bare i denne søknaden."
+    )
+    assert "Mock bruker bare disse demosvarene i teksten:" in side.med_id("svar-1-demo").tekst

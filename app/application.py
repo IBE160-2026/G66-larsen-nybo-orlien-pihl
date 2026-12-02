@@ -1,8 +1,10 @@
 """Brukstilfellene i arbeidsflyten. Rutene kaller disse, og bare her endres grunnlaget (AD-1).
 
-Bare «Analyser kravene» med et bekreftet grunnlag kaller modellen. Brukerens tekst kuttes aldri.
+Modellen kalles bare for «Analyser kravene» med et bekreftet grunnlag og for «Lag tekst».
+Brukerens tekst kuttes aldri.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.documents import (
@@ -15,8 +17,15 @@ from app.documents import (
 from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_analyse
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
-from app.models.contracts import Modelladapter, Modellgrunnlag, Modellkonfigurasjonsfeil
-from app.sessions import Analysert, Arbeidsomrade, Svarlagring
+from app.models.contracts import (
+    Analyse,
+    Modelladapter,
+    Modellgrunnlag,
+    Modellkonfigurasjonsfeil,
+    Modellresultat,
+)
+from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Svarlagring, Tekstgrunnlag
+from app.soknadstekst import STANDARDVALG, TEKSTFEIL, UgyldigTekst, bygg_soknadstekst
 
 CV_TOMT = "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."
 ANNONSE_TOMT = "Annonsefeltet er tomt. Lim inn teksten fra stillingsannonsen."
@@ -33,6 +42,7 @@ MODELL_IKKE_SATT_OPP = (
     "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen eller "
     "konfigurasjonen. Inndataene dine er beholdt."
 )
+INGEN_SVAR = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
 
 
@@ -63,19 +73,26 @@ def grunnlag(arbeid: Arbeidsomrade) -> Modellgrunnlag:
 
 
 def _forkast_utdatert_analyse(arbeid: Arbeidsomrade) -> None:
-    """Steg 1 låses ikke før story 3.5 (midlertidig avvik fra AD-4). I stedet forkastes analysen
-    når CV, annonse eller stilling faktisk er endret.
+    """Uten svar og tekst er steg 1 ulåst til story 3.5 (midlertidig avvik fra AD-4). I stedet
+    forkastes analysen når CV, annonse eller stilling faktisk er endret.
     """
     if arbeid.analysert and arbeid.analysert.grunnlag != grunnlag(arbeid):
         forkast_analyse(arbeid)
 
 
 def forkast_analyse(arbeid: Arbeidsomrade) -> None:
-    """Fjern gammel analyse og svar i samme øktmutasjon."""
+    """Fjern gammel analyse, svar og tekst i samme øktmutasjon."""
     arbeid.analysert = None
     arbeid.svar.clear()
+    arbeid.tekst = None
+    arbeid.tekstvalg = STANDARDVALG
     arbeid.svarlagring.varsle()
     arbeid.svarlagring = Svarlagring()
+
+
+def er_laast(arbeid: Arbeidsomrade) -> bool:
+    """Finnes det svar eller tekst, må brukeren bekrefte før grunnlaget kan endres (FR-21)."""
+    return bool(arbeid.svar) or arbeid.tekst is not None
 
 
 def lagre_grunnlag(arbeid: Arbeidsomrade, innsendt: Innsending) -> None:
@@ -127,20 +144,29 @@ def _kontroller(arbeid: Arbeidsomrade) -> dict[str, str]:
     return feil
 
 
-def analyser_grunnlag(grunnlag: Modellgrunnlag, modell: Modelladapter) -> Analysert:
-    """Analyserer et uforanderlig grunnlag og validerer svaret (AD-5)."""
+def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T]:
+    """Kaller adapteren uten å slippe adapterens egne feiltekster videre."""
     try:
-        resultat = modell.analyser(grunnlag)
+        return kall()
     except Modellkonfigurasjonsfeil:
         raise Modellkonfigurasjonsfeil() from None
     except TimeoutError:
         raise TimeoutError() from None
     except Exception:
-        # Adaptertekst kan inneholde dokumentdata. Bare valideringen under får gi detaljert melding.
+        # Adaptertekst kan inneholde dokumentdata. Bare serverens validering gir detaljert melding.
         raise RuntimeError("Modelladapteren feilet.") from None
-    # Et merket eksempel gjelder testpar 1: den CV-en sitatene finnes i, og de stillingsfeltene
+
+
+def _kildegrunnlag(resultat: Modellresultat, grunnlag: Modellgrunnlag) -> Modellgrunnlag:
+    """Et merket eksempel gjelder testpar 1: CV-en sitatene finnes i, og de stillingsfeltene."""
     er_eksempel = resultat.scenario is not None and resultat.scenario.merknad is not None
-    kilde = mock.eksempel() if er_eksempel else grunnlag
+    return mock.eksempel() if er_eksempel else grunnlag
+
+
+def analyser_grunnlag(grunnlag: Modellgrunnlag, modell: Modelladapter) -> Analysert:
+    """Analyserer et uforanderlig grunnlag og validerer svaret (AD-5)."""
+    resultat = _kall_modellen(lambda: modell.analyser(grunnlag))
+    kilde = _kildegrunnlag(resultat, grunnlag)
     try:
         analyse = valider_analyse(
             resultat.innhold, cv=kilde.cv, tittel=kilde.tittel, arbeidsgiver=kilde.arbeidsgiver
@@ -148,6 +174,48 @@ def analyser_grunnlag(grunnlag: Modellgrunnlag, modell: Modelladapter) -> Analys
     except UgyldigAnalyse:
         raise UgyldigModellresultat(ANALYSEFEIL) from None
     return Analysert(grunnlag, resultat.scenario, analyse)
+
+
+def tekstgrunnlag(arbeid: Arbeidsomrade) -> Tekstgrunnlag | None:
+    """Et uforanderlig bilde av det en tekst lages av nå, eller None uten analyse."""
+    if arbeid.analysert is None:
+        return None
+    return Tekstgrunnlag(arbeid.analysert, tuple(sorted(arbeid.svar.items())), arbeid.tekstvalg)
+
+
+def lag_tekst(grunnlag: Tekstgrunnlag, modell: Modelladapter) -> LagetTekst:
+    """Lager teksten av et uforanderlig grunnlag og validerer svaret (AD-5)."""
+    analysert = grunnlag.analysert
+    analyse = analysert.analyse
+    svar = dict(grunnlag.svar)
+    kontraktanalyse: Analyse = {
+        "kompetansekrav": [krav.model_dump() for krav in (*analyse.mangler, *analyse.dokumentert)],
+        "ansettelsesvilkar": list(analyse.ansettelsesvilkar),
+    }
+    resultat = _kall_modellen(
+        lambda: modell.lag_tekst(analysert.grunnlag, kontraktanalyse, svar, grunnlag.tekstvalg)
+    )
+    if resultat.scenario != analysert.scenario:
+        raise UgyldigModellresultat(TEKSTFEIL)
+    # Bare mock har et scenario. Mock bruker bare demosvarene sine, og det skal brukeren få vite.
+    ubrukte_svar = {
+        krav_id
+        for krav_id, tekst in grunnlag.svar
+        if resultat.scenario is not None and mock.brukt_demosvar(krav_id, tekst) is None
+    }
+    try:
+        soknadstekst = bygg_soknadstekst(
+            resultat.innhold,
+            valg=grunnlag.tekstvalg,
+            analyse=analyse,
+            svar=dict(grunnlag.svar),
+            cv=_kildegrunnlag(resultat, analysert.grunnlag).cv,
+            scenario=resultat.scenario,
+            ubrukte_svar=ubrukte_svar,
+        )
+    except UgyldigTekst:
+        raise UgyldigModellresultat(TEKSTFEIL) from None
+    return LagetTekst(grunnlag, soknadstekst)
 
 
 def forbered_analyse(

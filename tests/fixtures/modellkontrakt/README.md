@@ -40,6 +40,8 @@ Vis manglende krav først. Meldingen om at alle kompetansekrav er dokumentert kr
 
 Alle feltene i tabellene er påkrevde. Tomme lister brukes når det mangler oppføringer. Kravreferanser må peke på et krav med riktig status i den godkjente analysen. Et svar endrer ikke analysestatusen. Under «Teksten bygger på» vises alle oppgitte svar som brukeropplysninger. For ubesvarte krav vises at de er utelatt fra teksten. Bruk merknaden «Grunnlag for den genererte teksten. Egne redigeringer kontrolleres ikke automatisk.»
 
+*Merknad 2026-12-01 (#34):* Serveren bygger ikke ennå veiledningen «Du har svart at …» som vises i [helt-soknadsutkast-negativt-svar.json](helt-soknadsutkast-negativt-svar.json). I mock sier veiledningen i stedet «Mock brukte ikke svaret ditt om <krav>.» for svar mock ikke har brukt.
+
 ## Fra råsvar til visning
 
 1. Mock- og API-adapteren leverer samme struktur for analyse. Serveren godkjenner analysen før visning eller bruk til tekst. For tekst leverer adapteren bare `resultattype` og `tekst`. Serveren validerer formen og tekstvalget og setter selv sammen `kildegrunnlag` og `veiledning`. Eventuelle kildepåstander fra modellen gir ingen autoritet som kildegrunnlag.

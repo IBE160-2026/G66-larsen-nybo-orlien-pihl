@@ -874,6 +874,8 @@ slik at jeg slipper å starte med et tomt ark.
 **Når** serveren validerer det
 **Så** vises «Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen.»
 
+*Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» for en CV uten navn er utsatt til story 4.1 (vedtatt av Helle). Denne delen av 3.1 er ikke oppfylt ennå.
+
 ### Story 3.2: «Teksten bygger på» og veiledning
 
 Som bruker,
@@ -1036,6 +1038,13 @@ slik at mock og API oppfører seg likt.
 **Gitt** en fiktiv markør i CV og svar
 **Når** kall, feil og tidsavbrudd kjøres i testene
 **Så** finnes markøren ikke i noen logg, og nøkkelen vises aldri
+
+**Gitt** «Helt søknadsutkast» for en CV uten navn
+**Når** brevet lages av API-adapteren
+**Så** er brevet signert med «Vennlig hilsen [ditt navn]»
+**Og** brevet er signert med navnet fra CV-en når CV-en har et navn (FR-16)
+
+*Merknad 2026-12-01 (#34):* Dette kriteriet er flyttet fra story 3.1, der det er utsatt (vedtatt av Helle). #34 kan ikke regnes som ferdig før dette er dekket her.
 
 ### Story 4.2: Varsel før data sendes til leverandøren
 

@@ -22,3 +22,9 @@
   </div>
 </div>
 {%- endmacro %}
+
+{#- Merkingen av det faste eksempelet i mock (AD-5). Første setning utheves. -#}
+{% macro eksempelmelding(merknad) -%}
+{%- set forste, skille, resten = merknad.partition(". ") %}
+{%- call melding("info", tittel=forste ~ skille|trim) %}{{ resten }}{% endcall %}
+{%- endmacro %}
