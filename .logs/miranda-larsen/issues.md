@@ -1,16 +1,16 @@
 
 # Åpne punkter
 
-- [ ] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Vis hvilke demosvar mock støtter i brukergrensesnittet, eller gi beskjed når et svar utelates.
+- [x] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Vis hvilke demosvar mock støtter i brukergrensesnittet, eller gi beskjed når et svar utelates. (Løst i PR #59, merget 01.12.2026: støttede svar og forklaring av utelatte svar vises i steg 2.)
 - [ ] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Koble T-8 og T-9 til mock-adapteren etter PR #48.
 - [ ] 2026-11-25 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Koble adapteren til brukstilfellene og vis eksempelmerknaden med riktig kildegrunnlag. Følg opp API-adapter og modusvalg i modellflyten ved senere integrasjon. Full nettleserdekning for T-1 og T-3 gjenstår.
 - [x] 2026-11-27 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Etter merge av PR #52, flytt steg 2 til fellesmalen, fjern den lokale stegindikatoren og kontroller at handlingslinjen ikke dekker fokuserte svarfelt. Verifiser fokus, varsler og svarstatus i nettleser og med skjermleser i den integrerte flyten. (Fellesmal og nettleserkontroll løst 2026-11-27. Skjermleser følges opp nedenfor.)
 
 - [ ] 2026-11-27 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — [#37](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/37): Verifiser at skjermleseren annonserer «Svar lagt til» første gang og etter tømming og nytt svar, uten gjentakelser under skriving. Kontroller forhåndsutfylt status, serverfeilfokus, feltfeil og grensevarsler i den integrerte søknadsflyten.
 
-- [ ] 2026-11-26 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Koble steg 2 til bekreftet grunnlag fra #31, råanalyse og eksempelgrunnlag fra #32 og aktiv økt med revisjoner fra #35. Verifiser integrert navigasjon, feilflyt og visning ved 1024 og 1440 px.
+- [ ] 2026-11-26 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Koble steg 2 til bekreftet grunnlag fra #31, råanalyse og eksempelgrunnlag fra #32 og aktiv økt med revisjoner fra #35. Verifiser integrert navigasjon, feilflyt og visning ved 1024 og 1440 px. (Delvis løst i #59, #66 og #72; helhetlig QA etter #34/#35 og skjermleser i #37 gjenstår.)
 
-- [ ] 2026-11-24 [Modellkontrakt for Supersøker V1](994-2026-11-24-19-00-27-modellkontrakt-supersoker-v1.md) — Miranda og gruppa gjennomgår kontraktforslaget i issue #22 før det låses for implementasjon.
+- [x] 2026-11-24 [Modellkontrakt for Supersøker V1](994-2026-11-24-19-00-27-modellkontrakt-supersoker-v1.md) — Miranda og gruppa gjennomgår kontraktforslaget i issue #22 før det låses for implementasjon. (Løst: PR #47 er merget, og issue #22 er lukket med alle tre kriterier avkrysset.)
 
 - [x] 2026-11-15 [BMAD kommunikasjonsspråk](997-2026-11-15-10-17-19-bmad-kommunikasjonssprak.md) — Konsept 1 – Stegvis veiviser er godkjent for bygging, men satt på vent under BMAD-rettelsen. Konsept 2 og 3 avventer godkjenning av konsept 1. (Løst 2026-11-15: arbeidet gjenopptatt og konsept 1 levert; videre vurdering følges i punktene under.)
 
@@ -31,7 +31,7 @@
 - [ ] 2026-11-07 [PRD Supersøker – revisjon](998-2026-11-03-14-45-00-prd-supersoker-revisjon.md) — Arkitekturen må definere øvrig brukeraktivitet, midlertidig lagring og tallfestede grenser/tidsavbrudd; konkret kostnadsplan må foreligge før betalte modellserier.
 
 
-- [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Samordne endelig JSON-kontrakt og felles testpareksempler i #22.
+- [x] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Samordne endelig JSON-kontrakt og felles testpareksempler i #22. (Løst via PR #47 og lukket issue #22; senere adapter- og integrasjonstester spores separat.)
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Verifiser bevilgning og avstemming på tvers av maskiner og omstarter, leverandørvilkår og konservativ kostnadsberegning før betalt API-modus.
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Røykprøv avhengighetssettet ved implementering og verifiser siste redigering ved umiddelbar reload i T-10.
 - [ ] 2026-11-24 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Verifiser størrelsesgrenser og opprydding etter standard FastAPI-opplasting i T-5.
@@ -40,4 +40,4 @@
 - [x] 2026-12-01 [Feilretting i PR #62](992-2026-12-01-07-30-53-feilretting-pr62-okter.md) — Rett og regresjonstest øktopprydding, utløpsmelding, lifespan, README og repr. (Løst 2026-12-01 i PR #67.)
 - [ ] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. T-2 og skjermleser følges i planlagt kvalitetssikring.
 
-- [ ] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side.
+- [x] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side. (Løst i PR #70 og #71, merget til Helles #66 og videre til main 01.12.2026. Betalt leverandørtransport/DNS-frist er et separat åpent punkt i #36/#38.)
