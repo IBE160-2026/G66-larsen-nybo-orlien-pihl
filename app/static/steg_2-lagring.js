@@ -28,7 +28,7 @@
       ? feil.dataset.feilmelding
       : (problem.melding || feil.dataset.feilmelding),
     ventLenke: (lenke) => lenke.hasAttribute("data-vent-pa-svar") ||
-      ["/", "/tekst"].includes(lenke.getAttribute("href")),
+      ["/", "/tekst"].includes(new URL(lenke.href).pathname),
     // Det ugyldige svarfeltet, ellers meldingen
     fokus: (problem) => problem?.krav_id &&
       felter.find((felt) => felt.name === "svar[" + problem.krav_id + "]"),
