@@ -212,10 +212,13 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     brev = side.med_id("brev")
     assert brev.tag == "textarea" and "readonly" not in brev.attributter
     assert brev.forelder.forelder.klasser == ["brev-ark"]
-    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == ["/", "/gap-analyse"]
+    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == [
+        "/?via=steg",
+        "/gap-analyse?via=steg",
+    ]
     linje = side.en("div", "handlingslinje")
     assert [a.tekst for a in linje.finn("a")] == ["← Endre svar eller tekstvalg"]
-    assert linje.en("a").attributter["href"] == "/gap-analyse"
+    assert linje.en("a").attributter["href"] == "/gap-analyse?via=steg"
     assert [s.attributter["src"] for s in side.finn("script")] == [
         "/static/handlingslinje.js",
         "/static/lagring.js",
@@ -223,7 +226,7 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     ]
     # Etter første tekst lenker de andre stegene til steg 3
     for annen_side in (steg_2(klient), vis(klient)):
-        assert "/tekst" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
+        assert "/tekst?via=steg" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
 
 
 @pytest.mark.parametrize("valg", TEKSTVALG)
