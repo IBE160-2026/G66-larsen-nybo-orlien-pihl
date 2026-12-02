@@ -197,7 +197,7 @@ Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får
 
 [UTKAST – Elisabeth kan endre teksten før innlevering.]
 
-Dette var første gang jeg jobbet med branch, pull request og merge. Jeg godkjente og merget Helles PR #2 selv, og det var en liten, men viktig mestringsopplevelse. Fra starten valgte jeg å bruke KI som coach. Jeg ville forstå hva som skjedde og ta flere av avgjørelsene selv, i stedet for å la KI-en velge for meg. Det betydde å tenke gjennom hvordan jeg ville prioritere og hvorfor, og hva som faktisk virker lurest i praksis.
+Fra starten valgte jeg å bruke KI som coach. Jeg ville forstå hva som skjedde og ta flere av avgjørelsene selv, i stedet for å la KI-en velge for meg. Det betydde å tenke gjennom hvordan jeg ville prioritere og hvorfor, og hva som faktisk virker lurest i praksis.
 
 Det vanskeligste med å bruke KI som coach var at jeg i starten ikke forsto noe av det. Jeg fulgte med på videoene og all undervisningen, men syntes det var altfor vanskelig, så jeg skjønte at jeg bare måtte begynne å prøve meg fram. Også etter at jeg hadde begynt, tenkte jeg at dette ble altfor vanskelig, men etter hvert begynte ting å gi mening. Det skjedde egentlig bare etter at jeg hadde prøvd en stund. Jeg spurte KI-en om det jeg ikke forsto, og begynte etter hvert å se hvor godt den kunne hjelpe meg, ikke bare med oppgaven, men også med å forstå. Det var også stressende i starten at KI-en prøvde å pushe og merge uten at jeg hadde bedt om det. Det virket så endelig og litt skummelt, selv om tillatelsessystemet stoppet det. Å jobbe slik tok lengre tid i starten, men det har gitt mer og mer mening, og det har absolutt vært verdt det. Det tar uansett ikke lengre tid enn jeg ville brukt uten KI.
 
