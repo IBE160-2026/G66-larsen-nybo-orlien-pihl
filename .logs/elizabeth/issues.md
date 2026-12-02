@@ -60,3 +60,6 @@
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — avklar med gruppa hvordan #38 åpner ekte transport når #78 er merget
 - [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — PR #75 har konflikt med main etter steg 3 og må rebases (løst 2026-12-02: merget main inn, 5bdaa41)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — kjør `git worktree prune` for rest i .git/worktrees/pr78
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — #80 (story 5.1) trenger review fra Helle og merge
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.2 (nettlesertest med kopiering) venter på #77
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle
