@@ -1,6 +1,14 @@
 // Lagring underveis, felles for steg 2 og 3 (AD-4). Hver innsending har en stigende sekvens, og
 // serveren avviser en eldre sekvens. En kort cookie markerer innsendingen, så en omlasting kan
-// vente på den. Et stegbytte venter på kvitteringen.
+// vente på den. Et stegbytte venter på kvitteringen, og forsøker lagringen på nytt hvis den feilet.
+
+// En innsending som ikke er besvart innen dette, regnes som feilet, så et stegbytte ikke henger.
+const TIDSAVBRUDD = 10_000; // ms
+
+// Nettleseren tillater bare ca. 64 KiB i pågående keepalive-forespørsler til sammen. En innsending
+// holder seg under halvparten, så den som pågår og den ekstra ved pagehide får plass samtidig.
+const KEEPALIVE_GRENSE = 30_000; // byte
+
 window.Lagring = {
   // valg: url, csrf, visning, nesteSekvens, cookieNavn, cookieSti, feil (elementet for
   // lagringsfeilen, med tabindex="-1"), standardfeil, bygg() (feltene i en innsending),
@@ -26,8 +34,13 @@ window.Lagring = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
-        keepalive: new Blob([body]).size < 60_000,
+        keepalive: new Blob([body]).size < KEEPALIVE_GRENSE,
+        signal: AbortSignal.timeout(TIDSAVBRUDD),
       });
+    }
+
+    function start() {
+      arbeid ??= lagre().finally(() => { arbeid = undefined; });
     }
 
     async function lagre() {
@@ -81,6 +94,15 @@ window.Lagring = {
           !valg.ventLenke(lenke) || (lagret && !arbeid)) return;
 
       hendelse.preventDefault();
+      // Feilet lagringen uten svar fra serveren (nettverk eller tidsavbrudd), sendes den nyeste
+      // innsendingen på nytt, med samme sekvens og innhold. Serveren tar den som duplikat hvis
+      // den første kom fram, så det kan ikke overskrive noe nyere. Et svar med feilmelding
+      // sendes ikke på nytt, for det ville gitt det samme svaret.
+      if (!lagret && !arbeid && problem === null && nyeste) {
+        sendt = undefined;
+        valg.status("Lagrer …");
+        start();
+      }
       await arbeid;
       if (lagret) {
         location.assign(lenke.href);
@@ -106,7 +128,7 @@ window.Lagring = {
         document.cookie = marker(nyeste) + cookieValg + "; Max-Age=30";
         valg.status("Lagrer …");
         lagret = false;
-        arbeid ??= lagre().finally(() => { arbeid = undefined; });
+        start();
       },
 
       // Et vanlig skjema med alle feltene tar over fra ventende lagringer. Det nye sekvensnummeret

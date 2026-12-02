@@ -132,7 +132,7 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`. `tests/test_steg_3_kopiering.py` kjører `app/static/steg_3.js` i Node.js (`tests/js/kjor_steg_3.mjs`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
 
 ## Mappestruktur
 
