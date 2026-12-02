@@ -217,7 +217,7 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     ]
     linje = side.en("div", "handlingslinje")
     assert [a.tekst for a in linje.finn("a")] == ["← Endre svar eller tekstvalg"]
-    assert linje.en("a").attributter["href"] == "/gap-analyse"
+    assert linje.en("a").attributter["href"] == "/gap-analyse?via=steg"
     assert not linje.finn("button")
     assert [s.attributter["src"] for s in side.finn("script")] == ["/static/handlingslinje.js"]
     # Etter første tekst lenker de andre stegene til steg 3
