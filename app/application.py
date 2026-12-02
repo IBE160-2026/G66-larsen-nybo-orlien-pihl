@@ -26,6 +26,7 @@ from app.models.contracts import (
     Modellkonfigurasjonsfeil,
     Modellresponsfeil,
     Modellresultat,
+    ModelltransportDeaktivert,
 )
 from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Svarlagring, Tekstgrunnlag
 from app.soknadstekst import STANDARDVALG, TEKSTFEIL, UgyldigTekst, bygg_soknadstekst
@@ -151,7 +152,7 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
     """Kaller adapteren uten å slippe adapterens egne feiltekster videre."""
     try:
         return kall()
-    except (Kostnadssperre, Modellinndatafeil) as feil:
+    except (Kostnadssperre, Modellinndatafeil, ModelltransportDeaktivert) as feil:
         raise type(feil)() from None
     except Modellresponsfeil:
         raise UgyldigModellresultat() from None
@@ -164,10 +165,11 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
         raise RuntimeError("Modelladapteren feilet.") from None
 
 
-KOSTNADSFEIL = (
-    "Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. "
-    "Inndataene dine er beholdt."
+API_DEAKTIVERT = "API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt."
+BUDSJETT_OPPBRUKT = (
+    "Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt."
 )
+KOSTNADSFEIL = "Kostnaden kunne ikke dekkes av en verifisert tildeling. Inndataene dine er beholdt."
 MODELLINNDATAFEIL = (
     "Grunnlaget er for stort for språkmodellen. Kort ned CV-en, annonsen eller svarene."
 )

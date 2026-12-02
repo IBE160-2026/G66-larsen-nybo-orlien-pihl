@@ -6,8 +6,12 @@ from starlette.requests import ClientDisconnect
 
 from app import application
 from app.gap_analyse import UgyldigSvar
-from app.models.budget import Kostnadssperre
-from app.models.contracts import Modellinndatafeil, Modellkonfigurasjonsfeil
+from app.models.budget import Kostnadssperre, UtilstrekkeligBudsjett
+from app.models.contracts import (
+    Modellinndatafeil,
+    Modellkonfigurasjonsfeil,
+    ModelltransportDeaktivert,
+)
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes import steg_1, steg_2
 from app.routes.auth import avvis_csrf
@@ -147,6 +151,10 @@ async def lag_tekst(request: Request) -> Response:
             match operasjon.feil:
                 case TimeoutError():
                     status, melding = 503, application.INGEN_SVAR
+                case ModelltransportDeaktivert():
+                    status, melding = 503, application.API_DEAKTIVERT
+                case UtilstrekkeligBudsjett():
+                    status, melding = 503, application.BUDSJETT_OPPBRUKT
                 case Kostnadssperre():
                     status, melding = 503, application.KOSTNADSFEIL
                 case Modellinndatafeil():

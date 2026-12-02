@@ -57,6 +57,10 @@ class Modellinndatafeil(Modellkonfigurasjonsfeil):
     """Inndata overskrider adapterens grenser."""
 
 
+class ModelltransportDeaktivert(Modellkonfigurasjonsfeil):
+    """Betalt transport er ennå ikke aktivert."""
+
+
 class Modellresponsfeil(Exception):
     """Leverandøren returnerte et ubrukelig svar."""
 
