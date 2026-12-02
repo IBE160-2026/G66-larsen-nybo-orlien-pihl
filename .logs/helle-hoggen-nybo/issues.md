@@ -90,3 +90,6 @@
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — #34 skal ikke lukkes før «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (kriteriet står nå i `epics.md`, commit 45fd4b7)
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — nevne i refleksjonsrapporten at PR #74 ble stor (29 filer, ca. 2 100 linjer) og vanskelig å gjennomgå grundig (Elis kommentar)
 - [ ] 2026-12-01 [lag-tekst-og-steg-3](986-2026-12-01-18-35-11-lag-tekst-og-steg-3.md) — legge til automatisk test av ventetilstanden og samspillet med autolagringen i «Lag tekst» (Elis kommentar, punkt 5)
+- [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: Eli1409 må rette åpen redirect (`//host`) og for vid middleware i `app/stegnavigasjon.py` med tester før merge
+- [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: rette `deferred-work.md` og PR-teksten om tilbakeknappen i steg 3, eller ta endringen ut til #74 er merget
+- [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: vurdere å sette reviewen som «Request changes» (kommentaren er postet som vanlig kommentar)
