@@ -79,7 +79,14 @@ def create_app(
     templates = Jinja2Templates(directory=MAL_MAPPE)
     templates.env.globals["settings"] = settings
 
-    app = FastAPI(title="Supersøker", lifespan=_rydd_okter_jevnlig)
+    # Ingen automatisk API-dokumentasjon: alle sider unntatt innlogging krever innlogging
+    app = FastAPI(
+        title="Supersøker",
+        lifespan=_rydd_okter_jevnlig,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
     app.add_middleware(IngenLagring)
     app.state.settings = settings
     # API-adapteren er ikke bygget. Uten adapter sier analysen fra i stedet for å bruke mock.
