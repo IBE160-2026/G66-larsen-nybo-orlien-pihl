@@ -124,9 +124,10 @@
     const lenke = hendelse.target.closest("a");
     if (hendelse.defaultPrevented || !lenke || hendelse.button !== 0 ||
         hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey || hendelse.altKey ||
-        // Stien sammenlignes, så stegindikatorens ?via=steg også venter på lagringen
+        // Stien sammenlignes, så stegindikatorens ?via=steg også venter på lagringen. Opprinnelsen
+        // sjekkes først, og en lenke uten href har tom opprinnelse og sti.
         !(lenke.hasAttribute("data-vent-pa-svar") ||
-          ["/", "/tekst"].includes(new URL(lenke.href).pathname)) ||
+          (lenke.origin === location.origin && ["/", "/tekst"].includes(lenke.pathname))) ||
         (lagret && !arbeid)) return;
 
     hendelse.preventDefault();

@@ -164,7 +164,7 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}?via=steg" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
+{% if endre_url %}<a class="knapp-sekundar" href="{{ steglenke(endre_url) }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
 {% if svar_url %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
