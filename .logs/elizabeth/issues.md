@@ -65,3 +65,5 @@
 - [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #77: ventLenke i steg_3.js og steg_2-lagring.js må sammenligne stien (?via=steg fra #75), og tilbakelenken i steg 3 kolliderer med #75; review postet 2026-12-02, venter på Helle
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98)
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot main
