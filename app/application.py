@@ -17,11 +17,14 @@ from app.documents import (
 from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_analyse
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
+from app.models.budget import Kostnadssperre
 from app.models.contracts import (
     Analyse,
     Modelladapter,
     Modellgrunnlag,
+    Modellinndatafeil,
     Modellkonfigurasjonsfeil,
+    Modellresponsfeil,
     Modellresultat,
 )
 from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Svarlagring, Tekstgrunnlag
@@ -148,6 +151,10 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
     """Kaller adapteren uten å slippe adapterens egne feiltekster videre."""
     try:
         return kall()
+    except (Kostnadssperre, Modellinndatafeil) as feil:
+        raise type(feil)() from None
+    except Modellresponsfeil:
+        raise UgyldigModellresultat() from None
     except Modellkonfigurasjonsfeil:
         raise Modellkonfigurasjonsfeil() from None
     except TimeoutError:
@@ -155,6 +162,15 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
     except Exception:
         # Adaptertekst kan inneholde dokumentdata. Bare serverens validering gir detaljert melding.
         raise RuntimeError("Modelladapteren feilet.") from None
+
+
+KOSTNADSFEIL = (
+    "Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. "
+    "Inndataene dine er beholdt."
+)
+MODELLINNDATAFEIL = (
+    "Grunnlaget er for stort for språkmodellen. Kort ned CV-en, annonsen eller svarene."
+)
 
 
 def _kildegrunnlag(resultat: Modellresultat, grunnlag: Modellgrunnlag) -> Modellgrunnlag:

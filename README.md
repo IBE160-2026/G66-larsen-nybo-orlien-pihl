@@ -120,7 +120,7 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` er ment for en ekte språkmodell, men den er ikke koblet til ennå: analysen svarer da at språkmodellen ikke er satt opp, og bruker aldri mock i stedet. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen verifisert tildeling, så utsending er sperret. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
 
@@ -208,3 +208,9 @@ uv run python -m tests.komponentside
 - Miranda Eriksen Larsen
 - Helle Hoggen Nybø
 - Elisabeth Kirkeland Orlien
+
+### Simulert budsjettsperre
+
+Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Øvelsen bruker fiktive beløp i hele øre. Oppgi simulert avstemt forbruk og uavklarte bevilgninger, også når de i øvelsen er null. Prosessen reserverer 11 fiktive øre for ett simulert kall med fiktive priser og avslutter. Teams-oversikten håndteres manuelt. Den lokale tildelingen utløper med prosessen.
+
+Ekte transport er sperret i denne leveransen. Før en senere betalt kjøring må gruppa verifisere pris, modell, kurs, fakturerbare tokenkategorier og prosedyren i AD-6.

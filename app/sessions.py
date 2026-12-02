@@ -93,6 +93,8 @@ class Okt:
     sist_aktiv: float
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
+    leverandor_bekreftet: bool = False
+    leverandorgrunnlag: tuple[int, bytes] | None = None
     revisjon: int = 0  # øker når inndata endres og bekreftes
     mottatte_steg_1_post: int = 0
     siste_gyldige_steg_1_post: int = 0

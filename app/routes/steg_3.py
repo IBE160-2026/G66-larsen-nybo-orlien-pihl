@@ -6,7 +6,8 @@ from starlette.requests import ClientDisconnect
 
 from app import application
 from app.gap_analyse import UgyldigSvar
-from app.models.contracts import Modellkonfigurasjonsfeil
+from app.models.budget import Kostnadssperre
+from app.models.contracts import Modellinndatafeil, Modellkonfigurasjonsfeil
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes import steg_1, steg_2
 from app.routes.auth import avvis_csrf
@@ -86,6 +87,8 @@ async def lag_tekst(request: Request) -> Response:
             return til_innlogging()
         if not csrf_gyldig(request, data.get("csrf")):
             return avvis_csrf(request)
+        if request.app.state.settings.mode == "api" and not okt.leverandor_bekreftet:
+            return avvis_csrf(request)
         if "tekstvalg" not in data:
             return _utdatert(request, okt)
         try:
@@ -144,6 +147,10 @@ async def lag_tekst(request: Request) -> Response:
             match operasjon.feil:
                 case TimeoutError():
                     status, melding = 503, application.INGEN_SVAR
+                case Kostnadssperre():
+                    status, melding = 503, application.KOSTNADSFEIL
+                case Modellinndatafeil():
+                    status, melding = 422, application.MODELLINNDATAFEIL
                 case Modellkonfigurasjonsfeil():
                     status, melding = 502, application.MODELL_IKKE_SATT_OPP
                 case application.UgyldigModellresultat():

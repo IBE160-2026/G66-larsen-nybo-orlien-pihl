@@ -1,0 +1,387 @@
+"""Simulerte Responses-kall. Ingen leverandørnøkkel eller ekstern transport."""
+
+import json
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from threading import Barrier, Event
+
+import pytest
+from fastapi.testclient import TestClient
+from styrt_modell import TIMEOUT, i_tradd
+
+from app import application
+from app.config import Settings
+from app.main import create_app
+from app.models import api
+from app.models.budget import Budsjett, Kostnadssperre, Kostnadstak, prosesslas, simulert_tildeling
+from app.models.contracts import Modellgrunnlag, Modellinndatafeil
+from app.sessions import UTLOPSTID
+from tests.test_maler import les
+from tests.test_okter import TESTBRUKER, Klokke, logg_inn_som_testbruker
+from tests.test_steg_1 import ANNONSE, CV, analyser, arbeid, okt, send, stilling
+
+TAK = Kostnadstak(16_000, 2_000, Decimal("0.25"), Decimal("2"), Decimal("11"), Decimal("1.25"))
+ANALYSE = {
+    "kompetansekrav": [
+        {"id": "sertifikat", "krav": "Sertifikat", "status": "mangler", "kilde": None}
+    ],
+    "ansettelsesvilkar": [],
+}
+
+
+def pakk(data):
+    return json.dumps(
+        {
+            "status": "completed",
+            "output": [
+                {"type": "message", "content": [{"type": "output_text", "text": json.dumps(data)}]}
+            ],
+        }
+    ).encode()
+
+
+@pytest.fixture(autouse=True)
+def avvis_nettverk(monkeypatch):
+    monkeypatch.setattr(api, "HTTPSConnection", lambda *a, **kw: pytest.fail("Ekte transport"))
+
+
+class FalskTransport:
+    def __init__(self):
+        self.kall = []
+        self.status = 200
+        self.vent = None
+
+    def __call__(self, kropp, nokkel, timeout):
+        data = json.loads(kropp)
+        self.kall.append(data)
+        assert nokkel == "fiktiv-nokkel"
+        assert timeout == 30
+        if self.vent is not None:
+            self.vent()
+        if self.status != 200:
+            return self.status, b"FIKTIV-HEMMELIGHET"
+        if data["text"]["format"]["name"] == "analyse":
+            return 200, pakk(ANALYSE)
+        valg = json.loads(data["input"])["resultattype"]
+        tekst = "Jeg søker på stillingen.\n\nVennlig hilsen\nOppdiktet Navn"
+        if valg == "forslag_til_formuleringer":
+            tekst = "- Jeg søker på stillingen."
+        return 200, pakk({"resultattype": valg, "tekst": tekst})
+
+
+@pytest.fixture
+def flyt():
+    klokke = Klokke()
+    transport = FalskTransport()
+    budsjett = Budsjett()
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=transport
+    )
+    settings = Settings(mode="api", openai_api_key="fiktiv-nokkel", _env_file=None)
+    app = create_app(settings, klokke, api_adapter=adapter)
+    app.state.kontoer.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
+    with TestClient(app, follow_redirects=False) as klient:
+        logg_inn_som_testbruker(klient)
+        assert analyser(klient).status_code == 303
+        yield klient, klokke, transport, budsjett
+
+
+def varsel(klient):
+    felt = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    respons = send(klient, "analyser", **felt)
+    assert respons.status_code == 200
+    assert "autofocus" in les(respons.text).med_id("leverandor-avbryt").attributter
+    return felt
+
+
+def test_bekreftelse_csrf_budsjett_og_ingen_mock_fallback(flyt):
+    klient, _, transport, _ = flyt
+    felt = varsel(klient)
+    assert transport.kall == []
+    assert not okt(klient).leverandor_bekreftet
+    assert arbeid(klient).cv == CV
+    klient.get("/")
+    assert not okt(klient).leverandor_bekreftet
+    nytt = {**felt, "cv": "Nye fiktive CV-opplysninger"}
+    assert send(klient, "analyser", **nytt).status_code == 200
+    avbrutt = send(klient, "avbryt-leverandor", **nytt)
+    assert "Nye fiktive CV-opplysninger" in avbrutt.text
+    assert arbeid(klient).cv == CV
+    assert send(klient, "send-og-analyser", **nytt).status_code == 409
+    assert not transport.kall
+    varsel(klient)
+    assert send(klient, "send-og-analyser", token="feil", **felt).status_code == 403
+    assert send(klient, "send-og-analyser", **{**felt, "cv": "endret"}).status_code == 409
+    assert transport.kall == []
+    respons = send(klient, "send-og-analyser", **felt)
+    assert respons.status_code == 503
+    assert application.KOSTNADSFEIL in respons.text
+    assert "Prøv igjen" not in respons.text
+    assert okt(klient).leverandor_bekreftet
+    assert transport.kall == []
+
+
+@pytest.mark.parametrize("tekstvalg", ["helt_soknadsutkast", "forslag_til_formuleringer"])
+def test_simulert_api_flyt_med_begge_operasjoner(flyt, tekstvalg):
+    klient, _, transport, budsjett = flyt
+    budsjett._tildel(100, 0, 0)
+    felt = varsel(klient)
+    assert send(klient, "send-og-analyser", **felt).status_code == 303
+    assert send(klient, "analyser", **felt).status_code == 303  # gjenbruker analysen
+    assert len(transport.kall) == 1
+    data = transport.kall[0]
+    assert data["tools"] == []
+    assert data["store"] is False
+    assert data["max_output_tokens"] == 2_000
+    assert data["text"]["format"]["strict"] is True
+    assert TESTBRUKER["epost"] not in json.dumps(data)
+    assert "OpenAI" not in klient.get("/gap-analyse").text
+    oktverdi = okt(klient)
+    data = {
+        "csrf": oktverdi.csrf,
+        "visning": oktverdi.arbeid.svarlagring.visning,
+        "sekvens": "1",
+        "tekstvalg": tekstvalg,
+        "svar[sertifikat]": "Fiktivt svar",
+    }
+    respons = klient.post("/tekst", data=data)
+    assert respons.status_code == 303
+    assert len(transport.kall) == 2
+    tekst = arbeid(klient).tekst.resultat.tekst
+    if tekstvalg == "helt_soknadsutkast":
+        assert tekst.endswith("Vennlig hilsen\nIda Testesen")
+    else:
+        assert tekst.startswith("- ")
+    assert json.loads(transport.kall[-1]["input"])["resultattype"] == tekstvalg
+    assert "Fiktivt svar" in transport.kall[-1]["input"]
+
+
+@pytest.mark.parametrize("status,har_retry", [(401, False), (503, True)])
+def test_leverandorfeil_trygg_og_manuell_retry(flyt, caplog, status, har_retry):
+    klient, _, transport, budsjett = flyt
+    budsjett._tildel(100, 0, 0)
+    transport.status = status
+    felt = varsel(klient)
+    respons = send(klient, "send-og-analyser", **felt)
+    assert respons.status_code == 502
+    assert ("Prøv igjen" in respons.text) == har_retry
+    assert len(transport.kall) == 1
+    assert arbeid(klient).cv == CV
+    assert "FIKTIV-HEMMELIGHET" not in respons.text + caplog.text
+    assert "fiktiv-nokkel" not in respons.text + caplog.text
+    assert CV not in caplog.text
+    if har_retry:
+        gjeldende = okt(klient).operasjoner["analyse"]
+        transport.status = 200
+        assert send(klient, "prov-igjen", forsok_id=gjeldende.forsok_id, **felt).status_code == 303
+        assert len(transport.kall) == 2
+
+
+def test_utlopt_okt_for_bekreftelse_sender_ingenting(flyt):
+    klient, klokke, transport, budsjett = flyt
+    budsjett._tildel(100, 0, 0)
+    felt = varsel(klient)
+    csrf = okt(klient).csrf
+    klokke.gaa(UTLOPSTID + 1)
+    assert send(klient, "send-og-analyser", token=csrf, **felt).status_code == 303
+    assert transport.kall == []
+
+
+def test_sen_og_duplisert_modelloperasjon(flyt):
+    klient, klokke, transport, budsjett = flyt
+    budsjett._tildel(11, 0, 0)
+    felt = varsel(klient)
+    csrf = okt(klient).csrf
+    startet, avslutt = Event(), Event()
+
+    def vent():
+        startet.set()
+        assert avslutt.wait(TIMEOUT)
+
+    transport.vent = vent
+    tråd, resultat = i_tradd(lambda: send(klient, "send-og-analyser", token=csrf, **felt))
+    try:
+        assert startet.wait(TIMEOUT)
+        klokke.gaa(31)
+        respons = send(klient, "analyser", token=csrf, **felt)
+        assert respons.status_code == 503
+    finally:
+        avslutt.set()
+        tråd.join(TIMEOUT)
+    assert resultat[0].status_code == 503
+    assert len(transport.kall) == 1
+    assert arbeid(klient).analysert is None
+    with pytest.raises(Kostnadssperre):
+        budsjett.reserver(1)
+
+
+def test_ukjent_kostnad_overskridelse_og_ekte_transport_er_sperret():
+    budsjett = Budsjett()
+    budsjett._tildel(100, 0, 0)
+    falsk = FalskTransport()
+    grunnlag = Modellgrunnlag("CV", "Annonse", "Tittel", "Firma")
+    with pytest.raises(Kostnadssperre):
+        api.ApiAdapter("fiktiv-nokkel", "fiktiv-modell", budsjett, transport=falsk).analyser(
+            grunnlag
+        )
+    with pytest.raises(Kostnadssperre):
+        api.ApiAdapter("fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK).analyser(
+            grunnlag
+        )
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=falsk
+    )
+    with pytest.raises(Modellinndatafeil):
+        adapter.analyser(Modellgrunnlag("ø" * 9_000, "Annonse", "Tittel", "Firma"))
+    assert not falsk.kall
+
+
+def test_reservasjon_vinner_atomisk_og_bare_dokumentert_belop_frigis():
+    budsjett = Budsjett()
+    budsjett._tildel(11, 9_980, 9)
+    assert TAK.ore(1_000, 2_000) == 11
+    with pytest.raises(Kostnadssperre):
+        budsjett.reserver(12)
+    port = Barrier(2)
+
+    def reserver():
+        port.wait(TIMEOUT)
+        try:
+            return budsjett.reserver(11)
+        except Kostnadssperre:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as arbeidere:
+        jobber = [arbeidere.submit(reserver) for _ in range(2)]
+        referanser = [jobb.result(TIMEOUT) for jobb in jobber]
+    assert referanser.count(None) == 1
+    referanse = next(r for r in referanser if r is not None)
+    budsjett.avstem_dokumentert(referanse, 8)
+    budsjett.reserver(3)
+    with pytest.raises(Kostnadssperre):
+        Budsjett().reserver(1)
+
+
+def test_terminalavstemming_og_eksklusiv_prosesslas():
+    class Terminal:
+        def __init__(self, *svar):
+            self.svar = iter(svar)
+
+        def isatty(self):
+            return True
+
+        def les(self, ledetekst):
+            return next(self.svar)
+
+    with pytest.raises(Kostnadssperre), simulert_tildeling(Terminal("NEI")):
+        pytest.fail("Uavstemt tildeling")
+    with simulert_tildeling(Terminal("AVSTEMT", "20", "9000", "980")) as budsjett:
+        budsjett.reserver(20)
+        with pytest.raises(Kostnadssperre), prosesslas():
+            pytest.fail("Parallelle budsjetter")
+    with pytest.raises(Kostnadssperre):
+        budsjett.reserver(1)
+    with prosesslas():
+        pass
+
+
+def test_prosesslas_ved_krasj_og_ny_prosess():
+    kommando = [
+        sys.executable,
+        "-c",
+        "import os; from app.models.budget import prosesslas; "
+        "las = prosesslas(); las.__enter__(); os._exit(9)",
+    ]
+    with prosesslas():
+        # En annen prosess kommer ikke til os._exit(9) mens denne kjøringen har låsen.
+        resultat = subprocess.run(kommando, capture_output=True, timeout=20, check=False)
+        assert resultat.returncode != 9
+        assert b"Kostnadssperre" in resultat.stderr
+    resultat = subprocess.run(kommando, capture_output=True, timeout=20, check=False)
+    assert resultat.returncode == 9
+    with prosesslas(), pytest.raises(Kostnadssperre):
+        Budsjett().reserver(1)
+
+
+def test_ugyldig_respons_gir_egen_feil_og_sender_bare_en_gang(flyt):
+    klient, _, _, budsjett = flyt
+    budsjett._tildel(11, 0, 0)
+    antall = []
+
+    def ubrukelig_respons(*args):
+        antall.append(1)
+        return 200, b'{"status":"incomplete"}'
+
+    klient.app.state.modell = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=ubrukelig_respons
+    )
+    respons = send(klient, "send-og-analyser", **varsel(klient))
+    assert respons.status_code == 502
+    assert application.ANALYSEFEIL in respons.text
+    assert arbeid(klient).analysert is None
+    assert antall == [1]
+
+
+def test_api_omstart_og_manglende_tall_gir_ingen_reservasjon(flyt):
+    _, _, transport, budsjett = flyt
+    for verdier in [(20, None, 0), (20, 9_900, 81), (True, 0, 0)]:
+        with pytest.raises(Kostnadssperre):
+            budsjett._tildel(*verdier)
+    med_ukjent_valuta = Kostnadstak(
+        16_000, 2_000, Decimal(1), Decimal(1), Decimal("NaN"), Decimal(1)
+    )
+    with pytest.raises(Kostnadssperre):
+        med_ukjent_valuta.ore(1_000, 2_000)
+    assert not transport.kall
+
+
+def test_signatur_uten_navn_ignorerer_stillingstittel_fra_cv():
+    budsjett = Budsjett()
+    budsjett._tildel(11, 0, 0)
+    transport = FalskTransport()
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=transport
+    )
+    resultat = adapter.lag_tekst(
+        Modellgrunnlag("Oppdiktet Navn\nErfaring: testarbeid", "Annonse", "Stilling", "Firma"),
+        ANALYSE,
+        {},
+        "helt_soknadsutkast",
+    )
+    assert resultat.innhold["tekst"].endswith("Vennlig hilsen\n[ditt navn]")
+
+
+def test_https_grense_med_falsk_forbindelse(monkeypatch):
+    kall = []
+
+    class Forbindelse:
+        sock = object()
+
+        def __init__(self, vert, *, timeout):
+            assert vert == "api.openai.com"
+            assert timeout == 30
+
+        def connect(self):
+            pass
+
+        def request(self, metode, sti, *, body, headers):
+            kall.append((metode, sti, body, headers["Authorization"]))
+
+        def getresponse(self):
+            class Respons:
+                status = 200
+
+                def read(self, maks):
+                    assert maks == 100_001
+                    return b"simulert"
+
+            return Respons()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(api, "HTTPSConnection", Forbindelse)
+    assert api._post_openai(b"{}", "fiktiv-nokkel", 30) == (200, b"simulert")
+    assert kall == [("POST", "/v1/responses", b"{}", "Bearer fiktiv-nokkel")]

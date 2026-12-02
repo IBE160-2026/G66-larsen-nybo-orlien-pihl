@@ -1,5 +1,9 @@
 """Steg 1: CV og annonse (story 2.2–2.5)."""
 
+import hashlib
+import json
+from dataclasses import replace
+
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
@@ -8,7 +12,8 @@ from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
 from app import application, documents
-from app.models.contracts import Modellgrunnlag, Modellkonfigurasjonsfeil
+from app.models.budget import Kostnadssperre
+from app.models.contracts import Modellgrunnlag, Modellinndatafeil, Modellkonfigurasjonsfeil
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes.auth import avvis_csrf
 from app.routes.pages import til_innlogging
@@ -22,9 +27,20 @@ IKKE_LEST_INN = ("Du har valgt en fil, men ikke lest den inn.", "Trykk «Les inn
 _EKSEMPELHANDLINGER = {"eksempel", "bruk-eksempel"}  # bare i mock-modus
 _ANALYSER = "analyser"
 _PROV_IGJEN = "prov-igjen"
+_SEND_TIL_LEVERANDOR = "send-og-analyser"
+_AVBRYT_LEVERANDOR = "avbryt-leverandor"
 _ENDRE = "endre-grunnlag"
 _FORKAST = "forkast-og-endre"
-_HANDLINGER = {_ANALYSER, _PROV_IGJEN, _ENDRE, _FORKAST, "les-fil", "behold"} | _EKSEMPELHANDLINGER
+_HANDLINGER = {
+    _SEND_TIL_LEVERANDOR,
+    _AVBRYT_LEVERANDOR,
+    _ANALYSER,
+    _PROV_IGJEN,
+    _ENDRE,
+    _FORKAST,
+    "les-fil",
+    "behold",
+} | _EKSEMPELHANDLINGER
 _BESKYTTET = "Bekreft at analyse, svar og tekst skal forkastes før du endrer grunnlaget."
 _SKJEMA_FOR_STORT = documents.Filfeil(
     "Skjemaet er for stort.",
@@ -63,6 +79,7 @@ def _vis(
     modellfeil: str = "",
     forsok_id: str | None = None,
     bekreft_endring: bool = False,
+    leverandorvarsel: bool = False,
     fokus: str = "",
 ) -> HTMLResponse:
     arbeid = okt.arbeid
@@ -88,6 +105,7 @@ def _vis(
             "forsok_id": forsok_id,
             "grunnlag_laast": application.er_laast(arbeid),
             "bekreft_endring": bekreft_endring,
+            "leverandorvarsel": leverandorvarsel,
             "bekreft_visning": arbeid.svarlagring.visning,
             "bekreft_sekvens": arbeid.svarlagring.sist_lagret,
             "steg_2_url": "/gap-analyse" if arbeid.analysert else None,
@@ -192,6 +210,59 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
             return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
         if handling == _ENDRE:
             return RedirectResponse("/", status_code=303)
+        if handling in {_SEND_TIL_LEVERANDOR, _AVBRYT_LEVERANDOR} and mock:
+            return avvis_csrf(request)
+        if not mock and not okt.leverandor_bekreftet:
+            if forsok is not None:
+                return avvis_csrf(request)
+            if handling in {_ANALYSER, _SEND_TIL_LEVERANDOR, _AVBRYT_LEVERANDOR} and (
+                "tittel" in skjema and "arbeidsgiver" in skjema and not _valgt_fil(fil)
+            ):
+                felter = {
+                    navn: _felt(skjema, navn)
+                    for navn in ("cv", "annonse", "tittel", "arbeidsgiver")
+                }
+                normalisert = {
+                    "cv": application.normaliser_linjeskift(felter["cv"]),
+                    "annonse": application.normaliser_linjeskift(felter["annonse"]),
+                    "tittel": felter["tittel"].strip(),
+                    "arbeidsgiver": felter["arbeidsgiver"].strip(),
+                }
+                avtrykk = hashlib.sha256(json.dumps(normalisert).encode()).digest()
+                grunnlag = (okt.revisjon, avtrykk)
+                if handling in {_ANALYSER, _AVBRYT_LEVERANDOR}:
+                    kopi = replace(arbeid, analysert=None, svar={}, tekst=None)
+                    application.lagre_grunnlag(kopi, application.Innsending(**felter))
+                    forhåndsvisning = replace(okt, arbeid=kopi)
+                    if handling == _AVBRYT_LEVERANDOR:
+                        if okt.leverandorgrunnlag != grunnlag:
+                            return vis_utdatert(request, okt)
+                        okt.leverandorgrunnlag = None
+                        return _vis(request, forhåndsvisning, fokus="analyser")
+                    feil, preview = application.forbered_analyse(kopi, stilling_sendt=True)
+                    if feil:
+                        return _vis(request, forhåndsvisning, status=422, feil=feil)
+                    if preview is None:
+                        okt.siste_gyldige_steg_1_post = post_nr
+                        application.lagre_grunnlag(arbeid, application.Innsending(**felter))
+                        application.forbered_analyse(arbeid, stilling_sendt=True)
+                        okter.bekreft_endring(okt)
+                        okter.registrer_aktivitet(okt)
+                        return RedirectResponse("/", status_code=303)
+                    okt.siste_gyldige_steg_1_post = post_nr
+                    okt.leverandorgrunnlag = grunnlag
+                    return _vis(request, forhåndsvisning, leverandorvarsel=True)
+                if okt.leverandorgrunnlag != grunnlag:
+                    return vis_utdatert(request, okt)
+                okt.leverandorgrunnlag = None
+                # Bekreftelsen lagres først når serveren har validert inndataene nedenfor.
+            elif handling in {_SEND_TIL_LEVERANDOR, _AVBRYT_LEVERANDOR}:
+                return avvis_csrf(request)
+        if handling == _AVBRYT_LEVERANDOR:
+            return RedirectResponse("/", status_code=303)
+        bekreftet_na = handling == _SEND_TIL_LEVERANDOR
+        if bekreftet_na:
+            handling = _ANALYSER
         forrige_grunnlag = application.grunnlag(arbeid)
         if forsok is not None:
             try:
@@ -239,9 +310,14 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
             if feil or filfeil:
                 return _vis(request, okt, status=422, feil=feil, filfeil=filfeil)
 
+        if bekreftet_na and modellgrunnlag is not None:
+            okt.leverandor_bekreftet = True
+
     if handling == "les-fil":
         return await _les_fil(request, okt, post_nr, revisjon, fil)
     if modellgrunnlag is not None:
+        if not mock and not okt.leverandor_bekreftet:
+            return avvis_csrf(request)
         return await _analyser(request, okt, modellgrunnlag, post_nr, revisjon, forsok)
     return RedirectResponse("/", status_code=303)
 
@@ -289,7 +365,16 @@ async def _analyser(
         if operasjon.status == "feil":
             match operasjon.feil:
                 case TimeoutError():
-                    status, melding = 503, _TIDSFRISTFEIL
+                    status = 503
+                    melding = (
+                        _TIDSFRISTFEIL
+                        if request.app.state.settings.mode == "mock"
+                        else application.INGEN_SVAR
+                    )
+                case Kostnadssperre():
+                    status, melding = 503, application.KOSTNADSFEIL
+                case Modellinndatafeil():
+                    status, melding = 422, application.MODELLINNDATAFEIL
                 case Modellkonfigurasjonsfeil():
                     status, melding = 502, application.MODELL_IKKE_SATT_OPP
                 case application.UgyldigModellresultat():

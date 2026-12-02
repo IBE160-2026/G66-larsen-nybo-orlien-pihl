@@ -98,6 +98,15 @@
   {% endcall %}
   {% endif %}
 </form>
+{% if leverandorvarsel %}
+<dialog id="leverandorvarsel" open aria-labelledby="leverandor-tittel" aria-describedby="leverandor-tekst">
+  <h2 id="leverandor-tittel">Send til OpenAI?</h2>
+  <p id="leverandor-tekst">CV-teksten, annonsen og svarene dine sendes til OpenAI, en ekstern leverandør.</p>
+  <button id="leverandor-avbryt" class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="avbryt-leverandor" autofocus>Avbryt</button>
+  <button class="knapp-primar" type="submit" form="steg-1" name="handling" value="send-og-analyser">Send og analyser</button>
+</dialog>
+<script src="/static/leverandorvarsel.js" defer></script>
+{% endif %}
 
 <template id="cv-for-stor">
   {% call melding("feil", tittel=for_stor_mal.tittel) %}{{ for_stor_mal.tekst }}{% endcall %}
@@ -148,7 +157,7 @@
 {% if settings.mode == "mock" %}
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="eksempel">Last inn eksempel (testpar 1)</button>
 {% endif %}
-<button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser">Analyser kravene →</button>
+<button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser"{% if fokus == "analyser" %} autofocus{% endif %}>Analyser kravene →</button>
 <span class="skjult" id="analysestatus" role="status"></span>
 {% endif %}
 {% endblock %}
@@ -185,6 +194,7 @@
     const skjema = document.getElementById("steg-1");
     const status = document.getElementById("analysestatus");
     const analyseknapp = document.querySelector('button[form="steg-1"][value="analyser"]');
+    const leverandorknapp = document.querySelector('button[value="send-og-analyser"]');
     const retryknapp = document.querySelector('button[form="steg-1"][value="prov-igjen"]');
     const knappetekst = analyseknapp.textContent;
     let analyserer = false;
@@ -230,7 +240,7 @@
         return tekst.trim() && Array.from(tekst).length <= {{ tekstgrense|tojson }};
       });
       if (!hendelse.defaultPrevented &&
-          (handling === "prov-igjen" ||
+          (handling === "prov-igjen" || handling === "send-og-analyser" ||
            (handling === "analyser" && bekreftede_felt && gyldige_dokumenter))) {
         analyserer = true;
         // Skjemadata må inneholde knappen som startet innsendingen.
@@ -238,6 +248,11 @@
           analyseknapp.disabled = true;
           analyseknapp.textContent = "Analyserer …";
           if (retryknapp) retryknapp.disabled = true;
+          if (leverandorknapp) {
+            leverandorknapp.disabled = true;
+            leverandorknapp.textContent = "Analyserer …";
+            document.getElementById("leverandor-tittel").textContent = "Analyserer …";
+          }
           status.textContent = "Analyserer …";
         }, { once: true });
       }
