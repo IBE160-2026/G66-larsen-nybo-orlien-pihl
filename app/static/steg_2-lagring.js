@@ -124,8 +124,9 @@
     const lenke = hendelse.target.closest("a");
     if (hendelse.defaultPrevented || !lenke || hendelse.button !== 0 ||
         hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey || hendelse.altKey ||
+        // Stien sammenlignes, så stegindikatorens ?via=steg også venter på lagringen
         !(lenke.hasAttribute("data-vent-pa-svar") ||
-          ["/", "/tekst"].includes(lenke.getAttribute("href"))) ||
+          ["/", "/tekst"].includes(new URL(lenke.href).pathname)) ||
         (lagret && !arbeid)) return;
 
     hendelse.preventDefault();
