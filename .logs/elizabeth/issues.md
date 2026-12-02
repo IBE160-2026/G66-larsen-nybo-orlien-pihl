@@ -38,3 +38,25 @@
 - [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — PR «Story 1.3–1.5» fra gh-30-konto må opprettes etter push (reviewer Helle) (løst 2026-11-30: PR #53 opprettet)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — 19 ruff-feil i Mirandas tests/testgrunnlag/kontroller.py gjør at `ruff check .` feiler på main (løst 2026-11-30: Miranda rettet i PR #57)
+- [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #51: Miranda løser loggkonflikten (`.logs/miranda-larsen/issues.md`) før merge (løst 2026-11-30: Miranda merget #51)
+- [ ] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #53 og #56
+- [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35 (økt og 30 minutter, frist 2.12) starter når #53 er merget (løst 2026-11-30: startet, PR #62-#64)
+- [ ] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #17 (arkitektur) og #16 (refleksjon) mangler gjennomgang
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #53: funn A (retting av Miranda), funn B (dokumenter CSRF-valget) og funn C (maks 256 tegn i passord, gruppa avgjør og PRD oppdateres) (løst 2026-11-30: PR #58, vedtak 17 og CSRF avgrenset; #53 merget)
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — lokal gren `funn-a-forslag` (`d3df46c`): bruk som forslag eller kast når Miranda har pushet funn A (løst 2026-11-30: grenen slettet; Mirandas #58 brukt)
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review av #16 (refleksjonsrapport) ikke postet på GitHub; merge deretter
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skrive egne deler av refleksjonsrapporten (felles innlevering): 7.4, 2.2–2.4, 3.1/3.3; oppdater #41
+- [x] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av PR #62, #63 og #64 (#35); bytt base til `main` etter hver merge (løst 2026-12-01: alle tre er merget)
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #35: story 1.8 og loggmarkør-testen venter på #34 og #31
+- [ ] 2026-11-30 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #59: Miranda løser README-konflikten; #33 holdes åpen til steg 1 og 3 er koblet inn
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #75 (aktivitet ved stegbytte); tilbakeknappen i steg 3 (#74) må få `?via=steg` (tilbakeknappen løst 2026-12-02 i 88c3c4e; venter på review fra Helle)
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #76 (del 1 av #39) trenger review; del 2 av #39 (README-status, begrensninger, skjermbilde) etter at #74 og #75 er merget
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #27 lukkes når #56 er merget
+- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — sjekk aldri ut `refleksjon-7-4-elisabeth` i OneDrive-mappen (gammel base gir igjenlatte filer); bruk eget arbeidstre utenfor OneDrive
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — PR #78: følg opp Mirandas svar på sperre/melding, kompleksitet og commit-oppdeling før merge
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — avklar med gruppa hvordan #38 åpner ekte transport når #78 er merget
+- [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — PR #75 har konflikt med main etter steg 3 og må rebases (løst 2026-12-02: merget main inn, 5bdaa41)
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — kjør `git worktree prune` for rest i .git/worktrees/pr78
