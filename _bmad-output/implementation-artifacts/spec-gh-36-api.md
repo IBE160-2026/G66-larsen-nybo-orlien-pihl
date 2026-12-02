@@ -30,7 +30,7 @@ Implementer story 4.1–4.4. API-modus krever servernøkkel og øktbekreftelse. 
 
 ## Implementation Notes
 
-Den vanlige appoppstarten velger Responses-adapteren i API-modus, men betalt sending er sperret ved transportgrensen. Terminaløvelsen tildeler bare fiktive hele øre, bruker en kunstig priskonvolutt og sender gjennom falsk transport under maskinlåsen. Appen fristiller ingen reservasjon på grunnlag av HTTP-status eller estimerte brukstall. Funksjonen for dokumentert oppgjør er testet separat.
+Den vanlige appoppstarten velger Responses-adapteren i API-modus. Adapteren har ingen transport ved ordinær oppstart. Terminaløvelsen tildeler fiktive hele øre, beregner kostnad med fiktive priser og sender gjennom falsk transport under maskinlåsen. Reservasjonen beholdes ved HTTP-feil, tidsavbrudd og uavklart fakturering. Funksjonen for dokumentert oppgjør er testet separat.
 
 ## Review Triage Log
 
@@ -44,3 +44,27 @@ Den vanlige appoppstarten velger Responses-adapteren i API-modus, men betalt sen
 - Middels, rettet. Godta eksplisitt navn eller en gjenkjennelig kontaktblokk, ellers bruk plassholder. Modellen velger ikke den endelige signaturen.
 - Middels, rettet. Begge tekstvalg og HTTPS-grensen er testet med falske svar og forbindelser.
 - Middels, avgrenset. Appen beholder hele reservasjonen. Automatisk kobling til leverandørens sluttfaktura inngår ikke i denne simulerte øvelsen.
+
+## Oppfølging av PR #78
+
+Deaktivert transport, utilstrekkelig bekreftet restbudsjett og manglende verifisert kostnadsdekning har hver sin feilmelding. Alle tre stopper før utsending og gir ingen «Prøv igjen»-handling. Den tidligere `send_openai` var en sperret standardfunksjon. Den separate `_post_openai` kunne opprette en HTTPS-forbindelse, men var bare koblet til en test med falsk forbindelse. Begge er fjernet. Adapterens ordinære transport er nå fraværende, og simuleringen får sin falske transport eksplisitt.
+
+Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og utheving kan variere. Serveren godtar én avslutning med en signaturlinje, forkaster den modellskrevne signaturen og setter inn navnet utledet fra CV-en eller plassholderen. Ekstra tekstlinjer etter hilsenen blir avvist. Gjenkjennelig søkeridentitet tas ut av CV-grunnlaget før sending. Brevåpningen og brødteksten omfattes fortsatt av modellkontrakten og må vurderes mot de fiktive fasitene før ekte testing.
+
+### Hvorfor AD-6 har flere mekanismer
+
+| Mekanisme | Hva den sikrer |
+|---|---|
+| Manuell tildeling fra ansvarlig i terminal | Kobler beløpet til en konkret prosess og en Teams-avstemming som trekker både dokumentert forbruk og uavklarte bevilgninger fra gruppens 100 kr. |
+| OS-lås på samme maskin | Sperrer parallelle kjøringer selv om prosessene har hver sin teller. På Windows brukes navngitt mutex, og på Unix en låst fil. Teams og tilbakekalling av tidligere nøkkel håndterer andre maskiner. |
+| Atomisk reservasjon | Gjør kontroll og trekk under samme lås slik at samtidige kall ikke kan bruke samme øre. |
+| Eksakt og konservativ beregning | Regner med heltall, desimalpriser og eksakte brøker fram til avrunding opp til hele øre. Dekker beregnet maksimal eksponering. Ukjent pris, kostnadsgrunnlag eller restbeløp stopper utsending. |
+| Prosessbundet tildeling | En ny prosess starter sperret. Tildelingen kan bare skje én gang per budsjettobjekt, og oppgjør frigjør kun dokumentert ubrukt beløp mens tildelingen er aktiv. Etter krasj står hele bevilgningen som uavklart i Teams fram til avstemming. |
+
+### Før #38 kan autoriseres
+
+1. Bekreft ansvarlig og godkjenning fra gruppa. Opprett et dedikert leverandørprosjekt og avklar databehandling og vilkår. Avstem Teams mot faktiske leverandørtall og utestående eksponering. Stopp tidligere prosess og verifiser tilbakekalling av gammel nøkkel før en ny prosess får tilgang.
+2. Verifiser modell-ID, gjeldende makspriser for alle fakturerbare kategorier, hard grense for hele forespørselen med prompt og skjema, hard utgrense, konservativ valutakurs, avgifter og forsinkelse i fakturering. Knytt de kontrollerte verdiene til akkurat den godkjente modellen. Ukjent verdi eller usikker tidligere tilgang holder kjøringen sperret.
+3. Implementer en eksplisitt terminaloppstart som holder OS-låsen i hele serverens levetid, tildeler midler én gang og injiserer samme budsjett og prisgrunnlag i modellen. Håndhev én godkjent serverprosess uten flere workers eller reload. Koble HTTPS-transport først i denne inngangen. Krev fast TLS-vert, ingen omdirigeringer eller automatiske nye forsøk, avgrenset svar og en håndhevet frist også for DNS og ressursopprydding.
+4. Kjør hele oppstarts- og faktureringsforløpet med fiktiv transport, inkludert to prosesser, omstart, nøkkeltilbakekalling, tidsavbrudd, uavklart faktura og manuell retry. Verifiser samtykke og personvern for godkjent testdata. Dokumenter resultatet og få uttrykkelig godkjenning før en ekte nøkkel gis til den ene prosessen.
+5. Bruk bare fiktive testpar i godkjent serie. Avstem etter kjøring og publiser dato, modell-/testversjon, antall kall, resultat og avstemt kostnad i #38. Trekk tilbake nøkkel ved avslutning. Hold reell tildeling og kostnadsmetadata i Teams.
