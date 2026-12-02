@@ -10,6 +10,7 @@ import json
 import logging
 from threading import Event
 from types import SimpleNamespace
+from urllib.parse import urlencode
 
 import pytest
 from fastapi.testclient import TestClient
@@ -303,6 +304,32 @@ def test_uleselig_eller_for_stor_foresporsel_endrer_ingenting(
         assert respons.json() == {"melding": lagring.LAGRINGSFEIL}
     else:
         assert "Forespørselen kunne ikke godkjennes." in respons.text
+    assert arbeid(klient).redigert is None and aktivitet == []
+
+
+def test_ugyldig_utf8_i_skjemaet_lagres_ikke_som_erstatningstegn(flyt, monkeypatch):
+    klient, _ = flyt
+    aktivitet = tell_aktivitet(klient, monkeypatch)
+    felter = {k: v for k, v in innsending(klient).items() if k != "brev"}
+    # %FF er ikke gyldig UTF-8. Uten streng dekoding ble det lagret som U+FFFD.
+    respons = klient.post(
+        LAGRE_URL,
+        content=urlencode(felter) + "&brev=a%FFb",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert respons.status_code == 403
+    assert "Forespørselen kunne ikke godkjennes." in respons.text
+    assert arbeid(klient).redigert is None and aktivitet == []
+
+
+def test_ugyldig_utf8_i_json_lagres_ikke_som_erstatningstegn(flyt, monkeypatch):
+    klient, _ = flyt
+    aktivitet = tell_aktivitet(klient, monkeypatch)
+    # Byte-verdien 0xFF finnes ikke i UTF-8. JSON-lesingen var allerede streng, og testen låser det
+    kropp = json.dumps(innsending(klient, brev="a#b")).encode().replace(b"#", bytes([0xFF]))
+    respons = klient.post(LAGRE_URL, content=kropp, headers={"Content-Type": "application/json"})
+    assert respons.status_code == 400
+    assert respons.json() == {"melding": lagring.LAGRINGSFEIL}
     assert arbeid(klient).redigert is None and aktivitet == []
 
 

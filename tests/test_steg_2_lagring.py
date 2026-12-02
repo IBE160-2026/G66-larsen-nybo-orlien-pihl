@@ -2,6 +2,7 @@ import asyncio
 import json
 from threading import Event
 from types import SimpleNamespace
+from urllib.parse import quote, urlencode
 
 import pytest
 from fastapi.testclient import TestClient
@@ -96,6 +97,21 @@ def test_validering_csrf_og_html_skjema(flyt):
     )
     assert respons.status_code == 422
     assert "Gyldig" in klient.get("/gap-analyse").text
+
+
+def test_ugyldig_utf8_i_skjemaet_lagres_ikke_som_erstatningstegn(flyt):
+    klient, _ = flyt
+    data = skjema(klient)
+    krav = next(iter(data["svar"]))
+    felter = {k: v for k, v in data.items() if k != "svar"}
+    # %FF er ikke gyldig UTF-8. Uten streng dekoding ble det lagret som U+FFFD.
+    respons = klient.post(
+        steg_2.SVAR_URL,
+        content=urlencode(felter) + "&" + quote(f"svar[{krav}]") + "=a%FFb",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert respons.status_code == 400
+    assert arbeid(klient).svar == {}
 
 
 def test_utlopt_okt_kan_ikke_lagre(flyt):

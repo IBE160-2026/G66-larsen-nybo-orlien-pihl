@@ -56,7 +56,9 @@ async def les_innsending(request: Request, som_json: bool) -> dict:
         if not isinstance(data, dict):
             raise ValueError
         return data
-    felter = dict(parse_qsl(kropp.decode(), keep_blank_values=True, max_num_fields=512))
+    felter = dict(
+        parse_qsl(kropp.decode(), keep_blank_values=True, max_num_fields=512, errors="strict")
+    )
     return {
         **felter,
         "svar": {
