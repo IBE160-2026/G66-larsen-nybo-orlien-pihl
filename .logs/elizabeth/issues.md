@@ -52,7 +52,7 @@
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #75 (aktivitet ved stegbytte); tilbakeknappen i steg 3 (#74) må få `?via=steg` (tilbakeknappen løst 2026-12-02 i 88c3c4e; venter på review fra Helle)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
-- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
+- [x] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din (løst 2026-12-02: alle hakeparenteser fylt inn, 0bbd3bd)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #76 (del 1 av #39) trenger review; del 2 av #39 (README-status, begrensninger, skjermbilde) etter at #74 og #75 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #27 lukkes når #56 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — sjekk aldri ut `refleksjon-7-4-elisabeth` i OneDrive-mappen (gammel base gir igjenlatte filer); bruk eget arbeidstre utenfor OneDrive
@@ -67,3 +67,4 @@
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98)
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot main
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom hele 7.4 (ca. 1350 ord), stryk gjentakelser og fjern UTKAST-merket; avklar sidegrensen (#41)

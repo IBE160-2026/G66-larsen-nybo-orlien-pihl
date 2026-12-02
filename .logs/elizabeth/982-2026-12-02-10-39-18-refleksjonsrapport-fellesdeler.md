@@ -20,3 +20,20 @@ Begynne på refleksjonsrapporten: lage en arbeidsmappe utenfor OneDrive og skriv
 - Utdatert status i 2.1 og andre punkter fra reviewen av #16 (30.11) er ikke rettet.
 - Avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot `main`.
 - «Rundt 680 tester» i fase 5 må oppdateres ved innlevering.
+
+## 2026-12-02 kl. 11:16 — elizabeth
+
+### Oppgave
+Fylle inn de fire hakeparentesene i Elisabeths 7.4 med hennes egne ord, med spørsmål som støtte og refleksjonsnotatene (`.logs/elizabeth/refleksjonsnotater-utkast.md`, utenfor git) som påminnelse.
+
+### Plan
+- Ett spørsmålssett per hakeparentes. Elisabeth svarer, og Claude strukturerer og retter språket uten å legge til tanker hun ikke har skrevet.
+- Faktafeil rettes mot loggene (KI *prøvde* å pushe og merge, stoppet av tillatelsessystemet).
+
+### Resultat
+- Commits `2affa1b`, `0ceca20`, `17aceee` og `0bbd3bd` på `refleksjon-7-4-elisabeth` (lokalt): det vanskeligste med KI som coach, samarbeidet, det hun tar med seg videre (gå kritisk gjennom rettinger), og KI i arbeidslivet.
+- Alle fire hakeparentesene er fylt inn. Elisabeths 7.4 er på ca. 1350 ord, mot Mirandas ca. 440.
+
+### Åpne punkter
+- Elisabeth leser gjennom hele 7.4, stryker gjentakelser fra 3.1 og 3.3 og fjerner UTKAST-merket når hun godkjenner teksten.
+- Sidegrense for rapporten er ikke avklart (#41).
