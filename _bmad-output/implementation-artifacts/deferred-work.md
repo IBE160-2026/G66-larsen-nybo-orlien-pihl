@@ -132,6 +132,7 @@
 - source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
   summary: Kopiering av teksten og T-10 i steg 3 mangler i nettlesertestene.
   evidence: Begge avhenger av story 3.3 i PR #77, som ble merget 3.12 rett før #94. Legges til i nettlesertestene i en oppfølgings-PR. Eier: Elisabeth.
+  status: Løst 2026-12-03 i oppfølgingen av 5.2 (`spec-5-2b-nettlesertest-steg-3.md`): kopiering tillatt og sperret, og T-10 i steg 3. Hver test feiler mot sin egen mutasjon.
 - source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
   summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
   evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.

@@ -48,13 +48,21 @@ Kopiering og fokus i nettleseren dekkes av story 5.2.
 | Mutasjon | Test som feilet |
 |---|---|
 | `autofocus` fjernet fra overskriften i `makroer/sideoverskrift.html` | `test_fokus_pa_overskriften_ved_stegbytte` (`h1` ikke fokusert) |
-| Linjen som setter cookien `steg2_venter` i `planlegg()` i `steg_2-lagring.js` fjernet | `test_ukvittert_svar_overlever_sideoppdatering` (svarfeltet tomt etter omlasting) |
+| Linjen som setter cookien `steg2_venter` i `planlegg()` fjernet (lå i `steg_2-lagring.js` før #77, nå i den felles `lagring.js`) | `test_ukvittert_svar_overlever_sideoppdatering` (svarfeltet tomt etter omlasting) |
 | Fokus på første ugyldige felt fjernet i `routes/steg_1.py` | `test_fokus_pa_forste_ugyldige_felt_i_steg_1` (`#cv` ikke fokusert) |
 | Mock lar være å ta med svaret i teksten (`models/mock.py`) | `test_hele_flyten_fra_innlogging_til_tekst` |
 
 **Funn under arbeidet:** Den første KI-genererte T-10-testen holdt ikke lagringen igjen. Siden serveren kjører i samme prosess, rakk lagringen som regel å bli kvittert før omlastingen, så testen ville bestått også uten cookie-markeringen i `steg_2-lagring.js`. Alle tre gjennomgangslagene fant dette. Testen holder nå `POST /gap-analyse/svar` på serveren til omlastingen har startet, og kontrollerer at lagringen måtte vente på omlastingen. En lagring telles bare når den faktisk venter. Mutasjonen over viser at den nå feiler uten markeringen. Gjennomgangen fant også at `Tellemodell` var duplisert og at oppsettet kunne henge uten melding. Begge er rettet.
 
-Kopiering av teksten og T-10 i steg 3 legges til når story 3.3 (PR #77) er på `main`.
+**Oppfølging 3.12 (etter #77):** tre tester til i `tests_nettleser/`, til sammen 7. `uv run --group nettleser pytest tests_nettleser`: 7 av 7 bestått. Hver mutasjon slo ut nøyaktig én test, den som står i tabellen.
+
+| Test | Kontrollerer | Mutasjon som får bare denne testen til å feile |
+|---|---|---|
+| `test_kopier_tekst_kopierer_bare_brevet_og_hakker_av` | «Kopier tekst» gir «Kopiert. …» og hakker av «Kopier teksten». Utklippstavlen har bare brevet, ikke veiledningen som står på siden. En endring etter kopiering åpner punktet igjen og fjerner meldingen | `hakAv(false)` ved endring fjernet i `steg_3.js` |
+| `test_sperret_utklippstavle_markerer_teksten_og_ber_om_ctrl_c` | Nektet utklippstavle: hele teksten er markert, feltet har fokus, meldingen ber om Ctrl+C, og punktet står som «Gjenstår». Ctrl+C hakker det så av | Avhakingen ved `copy` fjernet i `steg_3.js` |
+| `test_ukvittert_redigering_i_steg_3_overlever_sideoppdatering` | `POST /tekst/lagre` holdes til omlastingen har startet. Redigeringen står etter omlasting med «Lagret i økten», uten modellkall, og en ny omlasting forlenger ikke økten | Feil cookienavn i stedet for `steg3_venter` i `steg_3.js` |
+
+**Funn i KI-gjennomgangen av oppfølgingen (Blind Hunter, 11 funn):** Den første mutasjonen for T-10 i steg 3 var feil beskrevet. Den fjernet linjen i den felles `lagring.js` og slo derfor ut testene i både steg 2 og steg 3, ikke bare steg 3. Den er byttet mot en mutasjon som bare treffer steg 3. Testen for sperret kopiering stoppet før Ctrl+C, og en endring etter kopiering var ikke testet. Begge er lagt til. Resten var dokumentasjon og kommentarer. Alle funn står i triageloggen i `spec-5-2b-nettlesertest-steg-3.md`.
 
 ## Runder mot ekte modell
 
