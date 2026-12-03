@@ -448,6 +448,69 @@ def test_signatur_avviser_ekstra_innhold_eller_flere_avslutninger(avslutning):
         api._signer(f"Jeg søker på stillingen.\n\n{avslutning}", "Navn: Ida Testesen")
 
 
+@pytest.mark.parametrize(
+    ("etikett", "navn"),
+    [
+        ("Navn : Anne-Marie Hansen", "Anne-Marie Hansen"),
+        ("navn:\tKari O'Brien", "Kari O'Brien"),
+        ("NAVN : Kari O’Brien", "Kari O’Brien"),
+    ],
+)
+def test_navn_med_bindestrek_apostrof_og_varierende_kolon_behandles_likt(etikett, navn):
+    cv = f"{etikett}\nErfaring: {navn} jobbet med fiktiv kundeservice."
+    grunnlag = Modellgrunnlag(cv, "Fiktiv annonse", "Medarbeider", "Fiktivt AS")
+    assert api._cv_navn(cv) == navn
+    sendt = api.ApiAdapter._grunnlag(grunnlag)
+    assert "navn:" not in sendt["cv"].casefold()
+    assert navn not in sendt["cv"]
+    assert "[navn fjernet]" in sendt["cv"]
+    assert api._signer(
+        "Jeg søker på stillingen.\n\nMed vennlig hilsen\n[ditt navn]", cv
+    ).endswith(f"Vennlig hilsen\n{navn}")
+
+
+@pytest.mark.parametrize(
+    ("tekstvalg", "tekst"),
+    [
+        (
+            "helt_soknadsutkast",
+            "Jeg, [navn fjernet], søker på stillingen.\n\nVennlig hilsen\n[ditt navn]",
+        ),
+        (
+            "forslag_til_formuleringer",
+            "- Kontakt meg på [e-post fjernet] om stillingen.",
+        ),
+    ],
+)
+def test_api_avviser_interne_personvernmarkorer_i_generert_tekst(tekstvalg, tekst):
+    budsjett = Budsjett()
+    budsjett._tildel(100, 0, 0)
+    kall = []
+
+    def falsk_transport(kropp, nokkel, tidsavbrudd):
+        kall.append(json.loads(kropp))
+        assert nokkel == "fiktiv-nokkel"
+        return 200, pakk({"resultattype": tekstvalg, "tekst": tekst})
+
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK,
+        transport=falsk_transport,
+    )
+    with pytest.raises(Modellresponsfeil):
+        adapter.lag_tekst(
+            Modellgrunnlag(
+                "Navn: Ida Testesen\nKundeservice ved disk", "Annonse",
+                "Medarbeider", "Fiktivt AS",
+            ),
+            ANALYSE,
+            {},
+            tekstvalg,
+        )
+    assert len(kall) == 1
+    assert "[navn fjernet]" in kall[0]["instructions"]
+    assert "[e-post fjernet]" in kall[0]["instructions"]
+
+
 def test_terminalovelsen_bruker_bare_fiktiv_transport(monkeypatch, capsys):
     svar = iter(["AVSTEMT", "11", "0", "0"])
     monkeypatch.setattr(simuler_budsjett.Terminal, "isatty", lambda selv: True)
