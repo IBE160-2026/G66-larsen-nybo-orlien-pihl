@@ -150,7 +150,11 @@ async def lag_tekst(request: Request) -> Response:
         if operasjon.status == "feil":
             match operasjon.feil:
                 case TimeoutError():
-                    status, melding = 503, application.INGEN_SVAR
+                    status, melding = 503, (
+                        application.INGEN_SVAR
+                        if request.app.state.settings.mode == "mock"
+                        else application.API_TIDSFRISTFEIL
+                    )
                 case ModelltransportDeaktivert():
                     status, melding = 503, application.API_DEAKTIVERT
                 case UtilstrekkeligBudsjett():
