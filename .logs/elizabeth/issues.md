@@ -80,3 +80,5 @@
 - [ ] 2026-12-03 [readme-del-2](979-2026-12-03-15-07-36-readme-del-2.md) — oppdater README med resultatet fra #38 (ekte modell) når kjøringen er gjort
 - [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — løs konfliktene i #100 og #103 når #97 og #102 er merget (løst 2026-12-03: 6d52d31 og 78f83c7)
 - [ ] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README
+- [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig
+- [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
