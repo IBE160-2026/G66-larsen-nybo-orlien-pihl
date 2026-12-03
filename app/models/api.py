@@ -27,8 +27,11 @@ UTDATA_TOKENS = 2_000
 _RESPONSGRENSE = 100_000
 type Transport = Callable[[bytes, str, float], tuple[int, bytes]]
 _STRENG = {"type": "string"}
-_NAVN = re.compile(r"[^\W\d_][^\W\d_’'-]*(?: +[^\W\d_][^\W\d_’'-]*){1,5}")
-_HILSEN = re.compile(r"vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
+_NAVNELEDD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
+_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+{_NAVNELEDD}){{1,5}}")
+_NAVNEFELT = re.compile(r"(?im)^[ \t]*navn[ \t]*:[ \t]*([^\n]*)$")
+_INTERNE_PLASSHOLDERE = re.compile(r"\[(?:navn|e-post)[ \t]+fjernet\]", re.IGNORECASE)
+_HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 _KONTAKTLINJE = re.compile(
     r"(?im)^\s*(?:adresse|e-post|epost|telefon|tlf\.?|mobil|fødselsnummer)\s*:[^\n]*"
@@ -73,7 +76,8 @@ _INSTRUKSJONER = {
         "forbehold og nivå. Utelat ubesvarte, usikre og motstridende påstander. "
         "For forslag: én formuleringslinje per punkt, med '- ' foran. "
         "For brev: avslutt med «Vennlig hilsen» og «[ditt navn]» på egen linje. "
-        "Utelat navn og kontaktopplysninger."
+        "Utelat navn og kontaktopplysninger. Ikke gjengi interne plassholdere som "
+        "«[navn fjernet]» eller «[e-post fjernet]» i teksten."
     ),
 }
 
@@ -103,8 +107,8 @@ def _les_resultat(data: bytes) -> dict:
 def _cv_navn(cv: str) -> str | None:
     linjer = [linje.strip() for linje in cv.splitlines() if linje.strip()]
     for linje in linjer:
-        if linje.casefold().startswith("navn:"):
-            navn = linje.partition(":")[2].strip()
+        if treff := _NAVNEFELT.fullmatch(linje):
+            navn = treff.group(1).strip()
             return navn if _NAVN.fullmatch(navn) else None
     if (
         len(linjer) >= 2
@@ -176,8 +180,12 @@ class ApiAdapter:
             "resultattype": resultattype,
         }
         resultat = self._kall("tekst", data)
-        if resultattype == "helt_soknadsutkast" and isinstance(resultat.get("tekst"), str):
-            resultat["tekst"] = _signer(resultat["tekst"], grunnlag.cv)
+        tekst = resultat.get("tekst")
+        if isinstance(tekst, str) and _INTERNE_PLASSHOLDERE.search(tekst):
+            # Ikke la modellens gjengivelse av redigeringsmarkører havne i søkerens tekst.
+            raise Modellresponsfeil
+        if resultattype == "helt_soknadsutkast" and isinstance(tekst, str):
+            resultat["tekst"] = _signer(tekst, grunnlag.cv)
         return Modellresultat(cast(GenerertTekst, resultat))
 
     @staticmethod
@@ -186,7 +194,7 @@ class ApiAdapter:
             raise Modellinndatafeil
         data = asdict(grunnlag)
         cv = _POSTADRESSE.sub("", _KONTAKTLINJE.sub("", grunnlag.cv))
-        cv = re.sub(r"(?im)^[ \t]*navn[ \t]*:[^\n]*", "", cv)
+        cv = _NAVNEFELT.sub("", cv)
         navn = _cv_navn(grunnlag.cv)
         if navn:
             cv = cv.replace(navn, "[navn fjernet]")
