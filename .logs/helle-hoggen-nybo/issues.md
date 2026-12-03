@@ -120,4 +120,5 @@
 - [x] 2026-12-03 [endre-svar-og-teksttype](980-2026-12-03-12-44-14-endre-svar-og-teksttype.md) — si fra til Elisabeth (#35, story 3.5) at dialogmakroen `makroer/dialog.html` og `dialog.js` kan brukes til «Endre CV eller annonse» (løst 2026-12-03: story 3.5 tilbake hos Helle og bygget, se [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md))
 - [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — #34 (story 3.5): sjekke dialogen «Endre CV eller annonse» manuelt i Edge ved 1024 og 1440 px, med og uten JavaScript (bare testet i Chromium)
 - [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — få `origin/dok-story-3-5` merget (eierlinjen for story 3.5 i epics.md: Helle, #34)
-- [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — ved merge av PR #102: sette story 3.5 til `done` i sprint-status
+- [x] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — ved merge av PR #102: sette story 3.5 til `done` i sprint-status (løst 2026-12-03: PR #106)
+- [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — gruppa avgjør om `epic-3` settes til `done` nå (alle storyene er `done`) eller først når «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (#34)
