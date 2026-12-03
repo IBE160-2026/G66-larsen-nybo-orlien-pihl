@@ -493,14 +493,19 @@ def test_api_avviser_interne_personvernmarkorer_i_generert_tekst(tekstvalg, teks
         return 200, pakk({"resultattype": tekstvalg, "tekst": tekst})
 
     adapter = api.ApiAdapter(
-        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK,
+        "fiktiv-nokkel",
+        "fiktiv-modell",
+        budsjett,
+        kostnadstak=TAK,
         transport=falsk_transport,
     )
     with pytest.raises(Modellresponsfeil):
         adapter.lag_tekst(
             Modellgrunnlag(
-                "Navn: Ida Testesen\nKundeservice ved disk", "Annonse",
-                "Medarbeider", "Fiktivt AS",
+                "Navn: Ida Testesen\nKundeservice ved disk",
+                "Annonse",
+                "Medarbeider",
+                "Fiktivt AS",
             ),
             ANALYSE,
             {},
