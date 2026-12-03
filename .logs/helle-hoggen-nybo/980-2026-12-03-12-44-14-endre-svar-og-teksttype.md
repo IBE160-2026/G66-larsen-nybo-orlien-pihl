@@ -39,3 +39,24 @@ Bygge story 3.4 (Endre svar eller teksttype, issue #34) med `bmad-build` på en 
 ### Åpne punkter
 - Manuell sjekk i Edge ved 1024 og 1440 px, med og uten JavaScript. Underagenten sjekket bare Chromium, med skjermbilder.
 - Story 3.5 (#35, Elisabeth) kan bruke dialogmakroen `makroer/dialog.html` og `dialog.js` til «Endre CV eller annonse». Si fra til henne.
+
+## 2026-12-03 kl. 15:06 — Helle Hoggen Nybø
+
+### Oppgave
+Merge PR #97 (story 3.4, endre svar eller teksttype) inn i `main`.
+
+### Plan
+- Sjekke at PR-en er godkjent og kan merges.
+- Følge regelen i `arbeidsfordeling-2026-12-03.md`: den som merger en story, oppdaterer `sprint-status.yaml` i samme PR.
+- Merge med merge-commit, slik de andre PR-ene er merget.
+
+### Resultat
+- PR #97 var godkjent av Miranda, hadde ingen konflikter og ingen CI-sjekker.
+- `sprint-status.yaml` på grenen: story 3.4 er satt fra `review` til `done`, og «(til review)» er fjernet fra PR-koblingen (`48264ba`).
+- PR #97 er merget (`9d08702`). Lokal `main` er oppdatert.
+- Issue #34 står fortsatt åpen. Den dekker hele steg 3 og venter på story 4.1 («Vennlig hilsen [ditt navn]»), se punktet fra 2026-12-01 i `issues.md`.
+- PR #102 (story 3.5, grenen `gh-34-endre-cv-eller-annonse`) har nå en konflikt med `main` i `sprint-status.yaml`. Begge PR-ene endret `last_updated` og koblingslista.
+
+### Åpne punkter
+- PR #102: flette `main` inn i `gh-34-endre-cv-eller-annonse` og løse konflikten i `sprint-status.yaml`. Behold 3-4 som `done` og 3-5 som `review`.
+- Den manuelle sjekken i Edge fra forrige økt gjelder fortsatt.
