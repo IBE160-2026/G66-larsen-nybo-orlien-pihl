@@ -62,7 +62,56 @@ Ikke gjennomført ennå (story 4.5, #38).
 
 ## Manuelle kontroller
 
-Ikke gjennomført ennå (story 5.3, #37).
+Story 5.3 (#37) kontrollerer NFR-1–3, UX-DR18, UX-DR20 og UX-DR21 (T-7). Elisabeth overtok storyen fra Helle 3.12 etter avtale med henne.
+
+### Automatisk forhåndssjekk
+
+2026-12-03, `main` på `4094246`, Windows 11, Playwright 1.65.3 med headless Chromium, mock-modus. Engangsskriptet er ikke en del av repoet. Det starter appen med en midlertidig database og gjør kravtitlene, et CV-sitat, stillingstittelen, arbeidsgiveren og et filnavn ekstra lange. Deretter måler det innlogging, steg 1 (tom, med feil, med filfeil og med stillingsfelt), steg 2 (også med svar over grensen) og steg 3 ved 900, 1024 og 1440 px, både øverst og nederst på siden.
+
+| Kontroll | Resultat |
+|---|---|
+| Sidelengs rulling | Ingen ved 1024 og 1440 px. Ved 900 px ruller alle sider 124 px sidelengs, slik UX-DR21 sier. |
+| Overlapp | Ingen nederst på siden. Øverst ligger innhold bak den faste handlingslinjen, som er `position: sticky`. Det er ventet: innholdet kan rulles fram, og `scroll-padding-bottom` gjør at et felt med fokus ikke havner bak linjen. |
+| Avklipt innhold | Bare lange verdier i ett-linjes felt (stillingstittel og arbeidsgiver), som ruller i feltet slik tekstfelt gjør. Lange kravtitler, sitater og filnavn brytes og vises helt. |
+| Kontrast (WCAG 2.1 AA) | Ingen tekst under 4,5:1, eller under 3:1 for stor tekst, i noen av tilstandene. |
+| Etiketter og ARIA | Alle felt har etikett. Ingen `aria-describedby` peker på ID-er som mangler. Ugyldige felt har `aria-invalid` og peker på feilmeldingen. Feil står i `role="alert"` og status i `role="status"`. `lang="nb"`. |
+| Synlig fokus | Hver tabulatorstopp på innlogging, steg 1, 2 og 3 har synlig fokusmarkering. |
+| Fokus ved feil og stegbytte | Fokus står på feilmeldingen ved feil innlogging og filfeil, på første ugyldige felt ved tomme felt, og på `h1` i steg 2 og 3. |
+| Meldinger mot meldingstabellen | Alle meldinger i tabellen i EXPERIENCE.md finnes ordrett i koden. Mange er satt sammen av tittel og tekst eller av to strenger. Unntaket er «Kostnadsgrensen er nådd», som kommer med #78. |
+
+Forhåndssjekken kan ikke vise hva en skjermleser faktisk leser opp, om rekkefølgen er logisk, eller om meldingene er forståelige. Det kontrolleres manuelt nedenfor.
+
+### Manuell sjekkliste
+
+Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under «Funn og rettinger») eller Ikke relevant.
+
+**Miljø:** dato, nettleser og versjon, skjermleser og versjon, skjermoppløsning.
+
+| Nr | Kontroll | Forventet | Resultat |
+|---|---|---|---|
+| M-1 | Hele flyten bare med tastatur: innlogging, «Last inn eksempel», «Analyser kravene» to ganger, svar i steg 2, tekstvalg, «Lag tekst», redigering og «Kopier tekst» | Alt kan nås og brukes, og fokus er alltid synlig | |
+| M-2 | «Hopp til innhold» med Tab rett etter at siden er lastet | Lenken vises og flytter fokus til innholdet | |
+| M-3 | Stegindikatoren og «← Endre …»-lenkene med tastatur | Lenkene virker, og fokus står på `h1` etter stegbytte | |
+| M-4 | Dialogene «Erstatt teksten» og «Endre CV eller annonse» | Fokus går inn i dialogen, Tab blir i dialogen, Escape lukker, og fokus går tilbake til knappen | |
+| M-5 | Valgkortene for teksttype med piltaster og mellomrom | Valget kan endres, og valgt kort er synlig uten farge («Valgt») | |
+| M-6 | Skjermleser: feil innlogging og tomme felt i steg 1 | Feilen leses opp, og feltet med fokus leser etikett, hjelpetekst og feil | |
+| M-7 | Skjermleser: «Analyserer …» og «Lager tekst …» | Statusen leses opp én gang | |
+| M-8 | Skjermleser: tegntelleren i steg 2 | Leses bare opp ved 90 % (900 tegn) og over grensen | |
+| M-9 | Skjermleser: lagringsstatus i steg 2 og 3 | Leses bare opp ved feil, ikke ved hver vellykkede lagring | |
+| M-10 | Skjermleser: «Kopier tekst» i steg 3 | «Kopiert …» leses opp. «Kopiering sperret» er vanskelig å fremkalle manuelt, og testes i nettlesertesten fra #100 | |
+| M-11 | Skjermleser: symboler (✓, ?, !) ved siden av ord | Symbolet leses ikke, bare ordet | |
+| M-12 | 1024 og 1440 px med lange kravtitler og sitater | Ingenting overlapper eller forsvinner (forhåndssjekken over) | |
+| M-13 | Under 1024 px (for eksempel 900 px) | Siden kan rulles sidelengs, og knappene kan nås | |
+| M-14 | Status uten farge: krav som mangler eller er dokumentert, lagringsstatus, feil | Hver status har tekst eller symbol i tillegg til farge | |
+| M-15 | Meldinger og tomtilstander: «Ingen krav», «Alt dokumentert», «Bare vilkår» og «Uendret ny analyse» | Bokmål, ordrett som i meldingstabellen, og sier hva brukeren kan gjøre | |
+| M-16 | Steg 2: ekstern lenke (fra #75). Legg den inn i utviklerverktøyene (F12), for eksempel `<a href="https://example.com/">` | Lenken venter ikke på lagring og telles ikke som stegbytte | |
+| M-17 | Steg 2: `<a>` uten `href` (fra #75), lagt inn på samme måte | Ingen feil i konsollen (F12) når den klikkes | |
+| M-18 | Steg 2: stegindikatoren mens en lagring pågår (fra #75) | Stegbyttet venter til lagringen er ferdig, og svaret er med i steg 3 | |
+| M-19 | Steg 3: «← Endre svar eller tekstvalg» mens en redigering lagres | Stegbyttet venter, og redigeringen er beholdt når du kommer tilbake | |
+
+### Funn og rettinger
+
+Ingen ennå.
 
 ## Installasjonstest
 
