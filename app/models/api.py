@@ -8,6 +8,7 @@ from dataclasses import asdict
 from http.client import HTTPException
 from typing import cast
 
+from app.documents import TEKSTGRENSE
 from app.models.budget import Budsjett, Kostnadssperre, Kostnadstak
 from app.models.contracts import (
     Analyse,
@@ -22,7 +23,10 @@ from app.models.contracts import (
 )
 
 TIDSAVBRUDD = 30
-INNDATABYTES = 16_000
+# CV og annonse har hver sin tegngrense. JSON i JSON kan escape tegn to ganger.
+# Hele forespørselen har en egen bytegrense, med rom for krav, svar og skjema.
+# Kostnadstaket må dekke minst denne grensen før ekte transport kan autoriseres.
+INNDATABYTES = 2 * TEKSTGRENSE * 8 + 96_000
 UTDATA_TOKENS = 2_000
 _RESPONSGRENSE = 100_000
 type Transport = Callable[[bytes, str, float], tuple[int, bytes]]
@@ -190,7 +194,7 @@ class ApiAdapter:
 
     @staticmethod
     def _grunnlag(grunnlag: Modellgrunnlag) -> dict:
-        if len(grunnlag.cv) > 10_000 or len(grunnlag.annonse) > 10_000:
+        if len(grunnlag.cv) > TEKSTGRENSE or len(grunnlag.annonse) > TEKSTGRENSE:
             raise Modellinndatafeil
         data = asdict(grunnlag)
         cv = _POSTADRESSE.sub("", _KONTAKTLINJE.sub("", grunnlag.cv))
