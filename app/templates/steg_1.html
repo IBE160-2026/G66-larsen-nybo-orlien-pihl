@@ -2,6 +2,7 @@
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
 {% from "makroer/tekstfelt.html" import tekstfelt %}
 {% from "makroer/melding.html" import melding %}
+{% from "makroer/dialog.html" import endre_dialog %}
 
 {% set aktivt_steg = 1 %}
 {% set steg_lenker = {2: steg_2_url, 3: steg_3_url} %}
@@ -21,21 +22,11 @@
 <form id="steg-1" method="post" action="/steg-1" enctype="multipart/form-data" novalidate>
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   {% if forsok_id %}<input type="hidden" name="forsok_id" value="{{ forsok_id }}">{% endif %}
-  {% if bekreft_endring %}
-  <input type="hidden" name="bekreft_visning" value="{{ bekreft_visning }}">
-  <input type="hidden" name="bekreft_sekvens" value="{{ bekreft_sekvens }}">
-  {% call melding("info", tittel="Endre CV eller annonse?", autofokus=true) %}
-  <p>Analysen, svarene og teksten slettes hvis du endrer grunnlaget.</p>
-  <p class="valgknapper">
-    <a class="knapp-sekundar" href="/">Avbryt</a>
-    <button class="knapp-primar" type="submit" name="handling" value="forkast-og-endre">Forkast og endre</button>
-  </p>
-  {% endcall %}
-  {% elif grunnlag_laast %}
-  <p class="hjelpetekst">Du har lagrede svar eller en tekst til denne analysen. Bekreft før du endrer grunnlaget.</p>
+  {% if grunnlag_laast %}
+  {% call melding("info") %}CV-en og annonsen er analysert. Trykk «Endre CV eller annonse» hvis du vil endre dem.{% endcall %}
   {% endif %}
-  {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil #}
-  {% if not grunnlag_laast %}<button type="submit" name="handling" value="analyser" hidden></button>{% endif %}
+  {# Skjemaets første knapp: Enter i et enlinjefelt skal analysere, ikke lese inn en fil. Låst er den deaktivert. #}
+  <button type="submit" name="handling" value="analyser" hidden{% if grunnlag_laast %} disabled{% endif %}></button>
 
   <div class="to-kolonner">
     <section class="inndata-kort" aria-labelledby="cv-tittel">
@@ -100,6 +91,8 @@
   {% endif %}
 </form>
 
+{% if bekreft_endring %}{{ endre_dialog(csrf_token, bekreft_visning, bekreft_sekvens) }}{% endif %}
+
 <template id="cv-for-stor">
   {% call melding("feil", tittel=for_stor_mal.tittel) %}{{ for_stor_mal.tekst }}{% endcall %}
 </template>
@@ -138,9 +131,7 @@
 
 {% block handlingslinje %}
 {% if grunnlag_laast %}
-{% if not bekreft_endring %}
-<button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="endre-grunnlag">Endre CV eller annonse</button>
-{% endif %}
+<a class="knapp-sekundar" id="endre-grunnlag" href="/?endre">Endre CV eller annonse</a>
 <a class="knapp-primar" href="{{ steg_2_url }}">Til gap-analysen →</a>
 {% else %}
 {% if forsok_id %}
@@ -156,6 +147,7 @@
 
 {% block skript %}
 <script src="/static/handlingslinje.js"></script>
+{% if bekreft_endring %}<script src="/static/dialog.js"></script>{% endif %}
 {% if not grunnlag_laast %}<script>
   (() => {
     const veksler = document.querySelector(".veksler");

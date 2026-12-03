@@ -42,6 +42,7 @@ MODELL_IKKE_SATT_OPP = (
     "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen eller "
     "konfigurasjonen. Inndataene dine er beholdt."
 )
+UENDRET_ANALYSE = "Endre CV-en eller annonsen før du analyserer på nytt."
 INGEN_SVAR = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
 BREVGRENSE = 10_000  # tegn i den redigerte teksten, der et linjeskift teller som ett
@@ -80,16 +81,9 @@ def grunnlag(arbeid: Arbeidsomrade) -> Modellgrunnlag:
     return Modellgrunnlag(arbeid.cv, arbeid.annonse, arbeid.tittel, arbeid.arbeidsgiver)
 
 
-def _forkast_utdatert_analyse(arbeid: Arbeidsomrade) -> None:
-    """Uten svar og tekst er steg 1 ulåst til story 3.5 (midlertidig avvik fra AD-4). I stedet
-    forkastes analysen når CV, annonse eller stilling faktisk er endret.
-    """
-    if arbeid.analysert and arbeid.analysert.grunnlag != grunnlag(arbeid):
-        forkast_analyse(arbeid)
-
-
 def forkast_analyse(arbeid: Arbeidsomrade) -> None:
-    """Fjern gammel analyse, svar og tekst i samme øktmutasjon."""
+    """Fjern gammel analyse, svar og tekst i samme øktmutasjon og husk det forkastede grunnlaget."""
+    arbeid.forkastet_grunnlag = grunnlag(arbeid)
     arbeid.analysert = None
     arbeid.svar.clear()
     arbeid.tekst = None
@@ -109,8 +103,13 @@ def _nullstill_redigering(arbeid: Arbeidsomrade) -> None:
 
 
 def er_laast(arbeid: Arbeidsomrade) -> bool:
-    """Finnes det svar eller tekst, må brukeren bekrefte før grunnlaget kan endres (FR-21)."""
-    return bool(arbeid.svar) or arbeid.tekst is not None
+    """Finnes det en analyse, må brukeren bekrefte før grunnlaget kan endres (FR-21)."""
+    return arbeid.analysert is not None
+
+
+def er_uendret_etter_forkasting(arbeid: Arbeidsomrade) -> bool:
+    """Grunnlaget er likt det som ble forkastet, så en ny analyse ville gitt det samme."""
+    return arbeid.forkastet_grunnlag == grunnlag(arbeid)
 
 
 def lagre_grunnlag(arbeid: Arbeidsomrade, innsendt: Innsending) -> None:
@@ -123,7 +122,6 @@ def lagre_grunnlag(arbeid: Arbeidsomrade, innsendt: Innsending) -> None:
         if innsendt.arbeidsgiver is not None:
             arbeid.arbeidsgiver = innsendt.arbeidsgiver.strip()
     arbeid.pdf_navn = arbeid.eksempelstatus = arbeid.fokus = ""
-    _forkast_utdatert_analyse(arbeid)
 
 
 def _tekstfeil(tekst: str, tom: str, for_lang: str) -> str | None:
@@ -239,13 +237,17 @@ def lag_tekst(grunnlag: Tekstgrunnlag, modell: Modelladapter) -> LagetTekst:
 def forbered_analyse(
     arbeid: Arbeidsomrade, *, stilling_sendt: bool
 ) -> tuple[dict[str, str], Modellgrunnlag | None]:
-    """Validerer innsendt grunnlag og gir et snapshot etter bekreftelse av stillingen."""
+    """Validerer innsendt grunnlag og gir et snapshot etter bekreftelse av stillingen. Uten
+    snapshot er det intet å analysere: feil, stillingen er ikke bekreftet, eller grunnlaget er
+    uendret siden analysen ble forkastet.
+    """
     if not stilling_sendt:  # f.eks. dobbelttrykk: siden hadde ikke stillingsdelen ennå
         arbeid.stilling_fra = None
     forste_gang = arbeid.stilling_fra is None
     feil = _kontroller(arbeid)
-    _forkast_utdatert_analyse(arbeid)
-    return feil, None if feil or forste_gang else grunnlag(arbeid)
+    if feil or forste_gang or er_uendret_etter_forkasting(arbeid):
+        return feil, None
+    return feil, grunnlag(arbeid)
 
 
 def demosvar(analyse: GapAnalyse) -> dict[str, tuple[str, ...]]:
@@ -276,7 +278,6 @@ def bruk_cv_fil(arbeid: Arbeidsomrade, lest: LestFil) -> None:
     """Godkjent tekst fra en fil erstatter CV-teksten (FR-5)."""
     arbeid.cv = lest.tekst
     arbeid.pdf_navn = lest.pdf_navn
-    _forkast_utdatert_analyse(arbeid)
 
 
 def last_eksempel(arbeid: Arbeidsomrade, *, bekreftet: bool = False) -> None:
@@ -291,7 +292,6 @@ def last_eksempel(arbeid: Arbeidsomrade, *, bekreftet: bool = False) -> None:
     arbeid.cv = eksempelet.cv
     _sett_annonse(arbeid, eksempelet.annonse)
     arbeid.eksempelstatus = "lagt-inn"
-    _forkast_utdatert_analyse(arbeid)
 
 
 def tekst_i_arket(arbeid: Arbeidsomrade) -> str | None:
@@ -304,6 +304,11 @@ def tekst_i_arket(arbeid: Arbeidsomrade) -> str | None:
 def er_egenredigert(arbeid: Arbeidsomrade) -> bool:
     """Teksten i arket er ulik den genererte."""
     return arbeid.tekst is not None and tekst_i_arket(arbeid) != arbeid.tekst.resultat.tekst
+
+
+def er_eldre_tekst(arbeid: Arbeidsomrade) -> bool:
+    """Svar eller teksttype er endret etter at teksten ble laget, og ikke endret tilbake."""
+    return arbeid.tekst is not None and arbeid.tekst.grunnlag != tekstgrunnlag(arbeid)
 
 
 def tekstversjon(arbeid: Arbeidsomrade) -> str | None:
