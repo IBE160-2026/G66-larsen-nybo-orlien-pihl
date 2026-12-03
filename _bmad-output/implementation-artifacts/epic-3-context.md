@@ -84,6 +84,6 @@ Meldinger og faste tekster brukes ordrett, og bare tokener og komponenter fra DE
 
 - Epic 3 bygger på økt, operasjonstjeneste, godkjent gap-analyse og lagrede svar fra Epic 1 og 2.
 - Story 3.3 bygger på siden fra 3.1 og 3.2 og tar med lagringen av teksten etter story 1.8 (redigerbart felt, revisjon, kvittering, omlasting).
-- Story 3.4 trenger redigeringen og egenredigert-merket fra 3.3. Varselet om eldre tekst og «Erstatt teksten» hører til 3.4. Story 3.5 eies av Elisabeth (#35).
+- Story 3.4 trenger redigeringen og egenredigert-merket fra 3.3. Varselet om eldre tekst og «Erstatt teksten» hører til 3.4. Story 3.5 eies av Helle (#34) etter arbeidsfordelingen 3.12 og gjenbruker dialogmakroen fra 3.4.
 - Utsatt til story 4.1: «Vennlig hilsen [ditt navn]» for CV uten navn, og kontroll av tekstinnhold fra ekte modell. Epic 4 bruker samme grensesnitt og validering.
 - Nettleserkontrollene samles i story 5.2 og 5.3.
