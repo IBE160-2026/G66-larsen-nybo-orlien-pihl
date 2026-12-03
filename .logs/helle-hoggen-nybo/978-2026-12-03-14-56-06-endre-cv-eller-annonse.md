@@ -47,6 +47,8 @@ Løse konflikten i PR #102 (story 3.5). Basen `gh-34-endre-svar-og-teksttype` va
 - Merge-commit `bfef84d` er pushet. Basen til PR #102 er flyttet til `main`, og PR-en er nå `MERGEABLE`/`CLEAN`.
 - Linjen om basen i PR-beskrivelsen er oppdatert til `main`.
 - Testene er ikke kjørt på nytt: merge-en endret ingen kode, bare logger, sprint-status og dokumentasjon fra `main`.
+- Loggcommiten `e215a06` er pushet til PR #102, som deretter ble merget (`15128df`).
+- Story 3.5 er satt til `done` i sprint-status på grenen `gh-34-story-3-5-done`, i [PR #106](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/106). Punktet i `issues.md` er lukket.
 
 ### Åpne punkter
-- Ved merge av PR #102: sette story 3.5 til `done` i sprint-status.
+- Alle storyene i epic 3 er `done`, men `epic-3` står fortsatt som `in-progress`. Gruppa avgjør om epicen settes til `done` nå, eller først når «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (#34).
