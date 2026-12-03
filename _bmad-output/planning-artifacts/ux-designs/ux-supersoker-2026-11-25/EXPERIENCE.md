@@ -207,10 +207,10 @@ Oppførsel. Utseendet står i [DESIGN.md → Components](DESIGN.md#components).
 | Stilling til bekreftelse | Se under. |
 | Analyserer | Primærknappen deaktivert, innholdet synlig. Ingen delresultater. |
 | Modellfeil | `melding-feil` med eller uten «Prøv igjen». Alt innhold beholdes (FR-30). |
-| Låst etter analyse | CV, annonse, tittel og arbeidsgiver er skrivebeskyttet, ikke deaktivert, så de kan leses. `melding-info` forklarer det. Linjen viser «Endre CV eller annonse» og «Til gap-analysen →». |
+| Låst etter analyse | CV, annonse, tittel og arbeidsgiver er skrivebeskyttet, ikke deaktivert, så de kan leses. `melding-info` forklarer det: «CV-en og annonsen er analysert. Trykk «Endre CV eller annonse» hvis du vil endre dem.» (ny, Helle 2026-12-03). Linjen viser «Endre CV eller annonse» og «Til gap-analysen →». |
 | Ulåst etter «Forkast og endre» | Analyse, svar og tekst er borte; CV og annonse kan redigeres. Uten endring gir «Analyser kravene» meldingen om uendret analyse, og intet kall (FR-21). |
 
-**Midlertidig til story 3.5 (valgt 2026-11-30, #31):** de to siste radene er ikke bygget slik de står. Uten svar og tekst er steg 1 ikke låst etter analyse. Stegindikatoren lenker til steg 2, analysen forkastes når CV, annonse eller stilling faktisk endres, og «Analyser kravene» med uendret grunnlag går til steg 2 uten nytt kall. Finnes det svar eller en tekst, er feltene skrivebeskyttet, og bekreftelsen står på siden i stedet for i en dialog. Tekstene der (ny, #34): «Du har lagrede svar eller en tekst til denne analysen. Bekreft før du endrer grunnlaget.», «Analysen, svarene og teksten slettes hvis du endrer grunnlaget.» og «Bekreft at analyse, svar og tekst skal forkastes før du endrer grunnlaget.»
+**Dialogen «Endre CV eller annonse» (bygget i story 3.5, #34):** «Endre CV eller annonse» i steg 1 og steg 2 er en lenke til `/?endre` og `/gap-analyse?endre`. Serveren viser dialogen åpen i siden, og `dialog.js` gjør den modal. Å vise den endrer ingenting, starter ingen kall og teller ikke som aktivitet. «Forkast og endre» sendes i dialogens eget skjema, aldri i skjemaet med feltene, så Enter i et skrivebeskyttet felt ikke kan forkaste. Etter «Avbryt» står `?endre` igjen i adressen, så en omlasting viser dialogen igjen (som etter «Behold teksten»). Serveren husker grunnlaget som ble forkastet, og «Analyser kravene» med likt grunnlag gir «Endre CV-en eller annonsen før du analyserer på nytt.» som sidefeil, uten kall.
 
 **Stillingstittel og arbeidsgiver (FR-9, valgt 4.1):**
 1. Første «Analyser kravene» kontrollerer CV og annonse. Er de gyldige, vises delen «Stilling og arbeidsgiver» **under annonsen** på samme side. Ingen modell kalles.
@@ -227,7 +227,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 | Tilstand | Oppførsel |
 |---|---|
 | Normal | Manglende krav først, hvert med valgfritt svar. |
-| Alt dokumentert (minst ett krav) | PRD-meldingen i stedet for opptellingen. Ingen svarfelt (FR-14). |
+| Alt dokumentert (minst ett krav) | PRD-meldingen i stedet for opptellingen. Ingen svarfelt (FR-14). Valget av teksttype lagres likevel i økten med en gang, uten «Lagre svar» og uten teksten om svarene (vedtatt av Helle 2026-12-03). |
 | Ingen krav eller vilkår | PRD-meldingen. Ingen opptelling eller huskeliste. Retting og begge teksttyper er mulig (FR-10). |
 | Bare vilkår | PRD-meldingen og `vilkar-boks`. Ellers som over. |
 | Mange krav | Kort stables, fliser fyller flere rader. Ingenting skjules eller slås sammen. |
@@ -244,7 +244,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 | Helt søknadsutkast | Brev i `brev-ark`, signert med navnet fra CV-en eller «[ditt navn]». *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» er utsatt til story 4.1 (vedtatt av Helle). |
 | Forslag til formuleringer | Punktliste som ren tekst i samme ark. |
 | Med veiledning | Egen `melding-info` utenfor arket, merket «Veiledning – ikke del av søknaden». Følger ikke med kopien (FR-17). |
-| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. Teksten er begrenset til 10 000 tegn, med teller og «Teksten er over 10 000 tegn. Kort den ned.» (ny tekst, vedtatt av Helle 2026-12-01). For lang tekst lagres ikke og kuttes aldri. Før dialogen i story 3.4 er bygget, spør steg 2 i siden før egenredigert tekst erstattes: «Du har redigert teksten. Lager du ny, erstattes endringene dine.» med «Behold teksten» og «Lag ny tekst» (ny tekst). |
+| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. Teksten er begrenset til 10 000 tegn, med teller og «Teksten er over 10 000 tegn. Kort den ned.» (ny tekst, vedtatt av Helle 2026-12-01). For lang tekst lagres ikke og kuttes aldri. |
 | Kopiert | `melding-bekreftelse` ved teksten. Bare innholdet i arket kopieres. |
 | Kopiering sperret | Teksten markeres, og Ctrl+C-meldingen vises. |
 | Eldre tekst | Er svar eller teksttype endret etter at teksten ble laget, vises `melding-info` om det. |
