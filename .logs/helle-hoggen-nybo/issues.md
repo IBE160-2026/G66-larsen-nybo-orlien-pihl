@@ -122,3 +122,7 @@
 - [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — få `origin/dok-story-3-5` merget (eierlinjen for story 3.5 i epics.md: Helle, #34)
 - [x] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — ved merge av PR #102: sette story 3.5 til `done` i sprint-status (løst 2026-12-03: PR #106)
 - [ ] 2026-12-03 [endre-cv-eller-annonse](978-2026-12-03-14-56-06-endre-cv-eller-annonse.md) — gruppa avgjør om `epic-3` settes til `done` nå (alle storyene er `done`) eller først når «Vennlig hilsen [ditt navn]» er bygd i story 4.1 (#34)
+- [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: rette testantallet fra 7 til 9 i `testrapport.md` og `spec-5-2b-nettlesertest-steg-3.md` (Eli1409)
+- [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: `ControlOrMeta+C` i stedet for `Control+C` i testen for sperret utklippstavle (virker ikke på macOS)
+- [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: rutekonstant for `/gap-analyse` i `tests_nettleser/conftest.py`, og `HoldLagring` som slipper lagringen bare på sin egen side
+- [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: tredje mutasjon (fjernet `hakAv(false)`/`copy`-lytter) ikke kjørt i gjennomgangen
