@@ -52,7 +52,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Avvik fra AD-2 og NFR-1: lenkene mellom stegene teller ikke som aktivitet og flytter ikke fokus til `h1`. Skriving uten innsending teller heller ikke.
   evidence: `GET` kan ikke skilles fra sideoppdatering. Økten kan utløpe mens brukeren leser eller skriver. Vurderes med story 1.8 (G11, B11).
-  status: Delvis løst 2026-12-01 (#35). Stegindikatoren lenker med `?via=steg`. `app/stegnavigasjon.py` registrerer aktivitet, gir overskriften fokus og omdirigerer (303) til adressen uten parameteren, så en sideoppdatering ikke teller. Testet i `tests/test_stegnavigasjon.py`. Knappen «← Til CV og annonse» i steg 2 bruker samme parameter. Gjenstår: skriving uten innsending teller ikke (story 1.8), og tilbakeknappen i steg 3 (#34).
+  status: Delvis løst 2026-12-01 (#35). Stegindikatoren lenker med `?via=steg`, bygget av `steglenke()`. `app/stegnavigasjon.py` registrerer aktivitet, gir overskriften fokus og omdirigerer (303) til adressen uten parameteren, så en sideoppdatering ikke teller. Bare de tre stegsidene behandles, og en forespørsel fra en annen side (`Sec-Fetch-Site: cross-site`) teller ikke som aktivitet. Testet i `tests/test_stegnavigasjon.py`. Knappen «← Til CV og annonse» i steg 2 og «← Endre svar eller tekstvalg» i steg 3 bruker samme parameter. Skriving teller som aktivitet når autolagringen lagrer: i steg 2 fra PR #72, og i steg 3 når PR #77 er merget (story 1.8).
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: «Prøv igjen» etter ugyldig modellsvar og deaktivert «Analyserer …» under analysen er ikke bygget.
   evidence: EXPERIENCE.md krever begge. De hører til story 1.9 (PR #64) (B12).

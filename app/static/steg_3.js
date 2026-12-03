@@ -27,8 +27,10 @@
     feilmelding: (problem) => problem.melding === felt.dataset.grensemelding
       ? ""
       : (problem.melding && !problem.felt ? problem.melding : feil.dataset.feilmelding),
-    // Stien, så ?via=steg på stegindikatoren også venter på lagringen
-    ventLenke: (lenke) => ["/", "/gap-analyse"].includes(new URL(lenke.href).pathname),
+    // Stien, så ?via=steg på stegindikatoren også venter på lagringen. Opprinnelsen sjekkes først,
+    // og en lenke uten href har tom opprinnelse og sti.
+    ventLenke: (lenke) => lenke.origin === location.origin &&
+      ["/", "/gap-analyse"].includes(lenke.pathname),
     // Feltet med den for lange teksten, ellers meldingen
     fokus: (problem) => problem?.felt && felt,
   });

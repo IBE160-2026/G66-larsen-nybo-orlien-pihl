@@ -27,8 +27,10 @@
     feilmelding: (problem) => problem.krav_id
       ? feil.dataset.feilmelding
       : (problem.melding || feil.dataset.feilmelding),
+    // Stien sammenlignes, så stegindikatorens ?via=steg også venter på lagringen. Opprinnelsen
+    // sjekkes først, og en lenke uten href har tom opprinnelse og sti.
     ventLenke: (lenke) => lenke.hasAttribute("data-vent-pa-svar") ||
-      ["/", "/tekst"].includes(new URL(lenke.href).pathname),
+      (lenke.origin === location.origin && ["/", "/tekst"].includes(lenke.pathname)),
     // Det ugyldige svarfeltet, ellers meldingen
     fokus: (problem) => problem?.krav_id &&
       felter.find((felt) => felt.name === "svar[" + problem.krav_id + "]"),

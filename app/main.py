@@ -20,7 +20,7 @@ from app.models.mock import MockAdapter
 from app.operasjoner import Operasjoner
 from app.routes import auth, steg_1, steg_2, steg_3
 from app.sessions import Okter
-from app.stegnavigasjon import Stegnavigasjon
+from app.stegnavigasjon import Stegnavigasjon, steglenke
 
 logger = logging.getLogger(__name__)
 
@@ -79,8 +79,16 @@ def create_app(
     settings = settings or Settings()
     templates = Jinja2Templates(directory=MAL_MAPPE)
     templates.env.globals["settings"] = settings
+    templates.env.globals["steglenke"] = steglenke
 
-    app = FastAPI(title="Supersøker", lifespan=_rydd_okter_jevnlig)
+    # Ingen automatisk API-dokumentasjon: alle sider unntatt innlogging krever innlogging
+    app = FastAPI(
+        title="Supersøker",
+        lifespan=_rydd_okter_jevnlig,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
     app.add_middleware(Stegnavigasjon)  # innenfor IngenLagring, så også omdirigeringen får no-store
     app.add_middleware(IngenLagring)
     app.state.settings = settings

@@ -514,7 +514,8 @@ def test_lag_tekst_over_egen_tekst_spor_forst_og_gir_intet_kall(flyt, endring):
     assert boks.finn("p")[0].tekst == SPORSMAL
     assert [e for e in side.alle() if "autofocus" in e.attributter] == [boks]
     behold, ny = boks.en("a"), boks.en("button")
-    assert (behold.tekst, behold.attributter["href"]) == ("Behold teksten", "/tekst")
+    # Et stegbytte som stegindikatoren: registrerer aktivitet og gir overskriften fokus (#35)
+    assert (behold.tekst, behold.attributter["href"]) == ("Behold teksten", "/tekst?via=steg")
     assert ny.tekst == "Lag ny tekst"
     assert (ny.attributter["formaction"], ny.attributter["form"]) == ("/tekst", "gap-svar")
     assert ny.attributter["name"] == "erstatt"

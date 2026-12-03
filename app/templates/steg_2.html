@@ -19,7 +19,7 @@
 {% call melding("info", tittel="Erstatt teksten", autofokus=true) %}
 <p>Du har redigert teksten. Lager du ny, erstattes endringene dine.</p>
 <p class="valgknapper">
-  <a class="knapp-sekundar" href="{{ steg_3_url }}">Behold teksten</a>
+  <a class="knapp-sekundar" href="{{ steglenke(steg_3_url) }}">Behold teksten</a>
   <button class="knapp-sekundar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="erstatt" value="{{ erstatt }}" data-lag-tekst>Lag ny tekst</button>
 </p>
 {% endcall %}
@@ -174,7 +174,7 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}?via=steg" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
+{% if endre_url %}<a class="knapp-sekundar" href="{{ steglenke(endre_url) }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
 {% if svar_url %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
