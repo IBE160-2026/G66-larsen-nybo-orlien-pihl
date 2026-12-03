@@ -30,7 +30,7 @@ def klient(klokke) -> TestClient:
 def test_stegindikatoren_lenker_med_via_steg(klient):
     analyser(klient)  # første trykk henter stillingsfeltene, andre trykk analyserer
     analyser(klient, tittel="Kontorvikar", arbeidsgiver="Fabelvik Øvingskontor")
-    lenker = [e for e in vis(klient).finn("a") if e.attributter.get("href", "").startswith("/gap")]
+    lenker = vis(klient).en("nav").finn("a")
     assert [e.attributter["href"] for e in lenker] == [steglenke("/gap-analyse")]
 
 

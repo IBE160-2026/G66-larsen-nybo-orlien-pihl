@@ -389,7 +389,7 @@ def test_ny_tekst_og_forkasting_gjor_sene_lagringer_utdaterte(flyt):
     redigert(klient, "Før forkasting")
     felter = {
         felt.attributter["name"]: felt.attributter["value"]
-        for felt in les(send(klient, "endre-grunnlag").text).finn("input")
+        for felt in les(klient.get("/?endre").text).finn("input")
         if felt.attributter.get("name", "").startswith("bekreft_")
     }
     assert send(klient, "forkast-og-endre", **felter).status_code == 303

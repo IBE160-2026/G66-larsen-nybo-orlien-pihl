@@ -46,6 +46,9 @@ _bmad/custom/*.user.toml
 _bmad/render/
 .claude/settings.local.json
 
+# Impeccable (designsjekk): unntakene i config.json deles, cachen er lokal
+.impeccable/hook.cache.json
+
 # Operating system / editors
 .DS_Store
 Thumbs.db

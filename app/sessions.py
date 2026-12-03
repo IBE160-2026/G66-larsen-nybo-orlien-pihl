@@ -82,6 +82,8 @@ class Arbeidsomrade:
     eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
     fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
     analysert: Analysert | None = None
+    # Grunnlaget analysen ble forkastet fra. Uendret grunnlag gir ikke ny analyse (FR-21).
+    forkastet_grunnlag: Modellgrunnlag | None = None
     svar: dict[str, str] = field(default_factory=dict)
     svarlagring: Sekvenslagring = field(default_factory=Sekvenslagring)
     tekstvalg: Tekstvalg = STANDARDVALG
