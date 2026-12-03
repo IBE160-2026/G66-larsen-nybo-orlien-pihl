@@ -41,3 +41,6 @@
 - [ ] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. T-2 og skjermleser følges i planlagt kvalitetssikring.
 
 - [ ] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side.
+
+- [ ] 2026-12-03 [GitHub-review og HTTPS-prosess](988-2026-12-03-14-28-28-github-review-og-https-prosess.md) — #38: Kjør prosjektets fullstendige pytest/Ruff og uavhengig review av `https_prosess.py` på både Windows og Linux, inkludert prosessopprydding ved DNS-heng. Isolerte tester erstatter ikke integrasjonstester.
+- [ ] 2026-12-03 [GitHub-review og HTTPS-prosess](988-2026-12-03-14-28-28-github-review-og-https-prosess.md) — #38: Koble sikker HTTPS-transport til en eksplisitt, godkjent terminaloppstart som holder AD-6-lås, kontrollert budsjett og én prosess; avstem priser, tidligere forbruk og nøkkel før betalt testing.
