@@ -82,3 +82,4 @@
 - [ ] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
+- [ ] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast
