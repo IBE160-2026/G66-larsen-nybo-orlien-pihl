@@ -78,4 +78,5 @@
 - [x] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — lukk #35 (#75 og #77 er merget) (løst 2026-12-03)
 - [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — avklar eier av story 3.5 (epics: Elisabeth/#35, arbeidsfordeling: Helle)
 - [ ] 2026-12-03 [readme-del-2](979-2026-12-03-15-07-36-readme-del-2.md) — oppdater README med resultatet fra #38 (ekte modell) når kjøringen er gjort
-- [ ] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — løs konfliktene i #100 og #103 når #97 og #102 er merget
+- [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — løs konfliktene i #100 og #103 når #97 og #102 er merget (løst 2026-12-03: 6d52d31 og 78f83c7)
+- [ ] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README
