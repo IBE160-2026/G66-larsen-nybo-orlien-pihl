@@ -52,6 +52,10 @@
   summary: Avvik fra AD-2 og NFR-1: lenkene mellom stegene teller ikke som aktivitet og flytter ikke fokus til `h1`. Skriving uten innsending teller heller ikke.
   evidence: `GET` kan ikke skilles fra sideoppdatering. Økten kan utløpe mens brukeren leser eller skriver. Vurderes med story 1.8 (G11, B11).
   status: Delvis løst 2026-12-01 (#35). Stegindikatoren lenker med `?via=steg`, bygget av `steglenke()`. `app/stegnavigasjon.py` registrerer aktivitet, gir overskriften fokus og omdirigerer (303) til adressen uten parameteren, så en sideoppdatering ikke teller. Bare de tre stegsidene behandles, og en forespørsel fra en annen side (`Sec-Fetch-Site: cross-site`) teller ikke som aktivitet. Testet i `tests/test_stegnavigasjon.py`. Knappen «← Til CV og annonse» i steg 2 og «← Endre svar eller tekstvalg» i steg 3 bruker samme parameter. Skriving teller som aktivitet når autolagringen lagrer: i steg 2 fra PR #72, og i steg 3 når PR #77 er merget (story 1.8).
+- source_spec: Helles review av PR #75 (3.12.2026)
+  summary: Fire småpunkter i stegnavigasjonen som ikke blokkerte merge.
+  evidence: (1) Forespørsler uten `Sec-Fetch-Site` (eldre nettlesere) regnes som fra appen og teller som aktivitet. (2) Omdirigeringen dekoder query som latin-1 og koder på nytt som UTF-8, så rå, ikke-prosentkodede UTF-8-byte blir dobbeltkodet. Gjelder bare håndlagde adresser. (3) `steglenke()` legger `?via=steg` etter et eventuelt `#fragment`. Ingen kall bruker fragment i dag. (4) Lenkesjekken i `steg_2-lagring.js` (opprinnelse og sti) har ingen automatisk test.
+  status: Ikke rettet. Helle vurderte alle fire som ikke-blokkerende. (4) kontrolleres manuelt i story 5.3: ekstern lenke, `<a>` uten `href`, og klikk i stegindikatoren mens en lagring pågår.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: «Prøv igjen» etter ugyldig modellsvar og deaktivert «Analyserer …» under analysen er ikke bygget.
   evidence: EXPERIENCE.md krever begge. De hører til story 1.9 (PR #64) (B12).
