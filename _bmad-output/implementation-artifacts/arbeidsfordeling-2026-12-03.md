@@ -89,3 +89,4 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 - **Logg økten** med `sesjonslogg`-skillen. Loggene går til `main` i egne logg-PR-er.
 - **Ingen hemmeligheter.** API-nøkkelen ligger bare i Mirandas lokale `.env`. Bruk bare fiktive testdata mot ekte modell.
 - **Oppdater planleggingsdokumentene** (PRD, epics, `deferred-work.md`, denne fila) når noe endres.
+- **Status per story** står i `sprint-status.yaml` (laget 3.12). `bmad-build` oppdaterer den selv. Merger du en story uten `bmad-build`, oppdaterer du statusen og PR-koblingen øverst i fila i samme PR. Rollene: `sprint-status.yaml` = status, denne fila = hvem og når, issuene = diskusjon og lukking.
