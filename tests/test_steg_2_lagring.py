@@ -252,3 +252,17 @@ def test_lagringsfeil_og_stegbytte_gir_bare_ett_autofokus(flyt, monkeypatch):
     assert [e.attributter.get("id") for e in side.alle() if "autofocus" in e.attributter] == [
         "svar-lagringsfeil"
     ]
+
+
+def test_reload_som_venter_til_fristen_forlenger_ikke_okten(flyt, monkeypatch):
+    """T-10: en omlasting som venter på en lagring som aldri kommer, er ikke aktivitet."""
+    klient, klokke = flyt
+    data = skjema(klient)
+    monkeypatch.setattr(lagring, "VENTETID", 0.0)
+    sist_aktiv = okt(klient).sist_aktiv
+    klokke.gaa(60)
+    klient.cookies.set(steg_2.VENTER_COOKIE, f"{data['visning']}.1", path="/gap-analyse")
+    respons = klient.get("/gap-analyse")
+    assert respons.status_code == 200
+    assert lagring.LAGRINGSFEIL in respons.text  # ventet til fristen uten å få lagringen
+    assert okt(klient).sist_aktiv == sist_aktiv

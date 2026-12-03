@@ -129,3 +129,9 @@
 - source_spec: `spec-gh-34-rediger-og-kopier.md`
   summary: Samordning mellom flere faner for teksten er ikke bygget. Sekvensen er per visning, så to faner mot samme tekst avviser hverandre med 409.
   evidence: Valgfritt etter AD-4 og holdt utenfor 3.3. Den fanen som får 409, viser lagret tekst med melding. Etter 409 lagrer JavaScript ikke flere endringer før siden lastes på nytt, og en oppdatering forkaster da det som ikke er lagret.
+- source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
+  summary: Kopiering av teksten og T-10 i steg 3 mangler i nettlesertestene.
+  evidence: Begge avhenger av story 3.3 i PR #77, som ble merget 3.12 rett før #94. Legges til i nettlesertestene i en oppfølgings-PR. Eier: Elisabeth.
+- source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
+  summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
+  evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.

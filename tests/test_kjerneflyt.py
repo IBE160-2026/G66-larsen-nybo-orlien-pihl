@@ -9,8 +9,9 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.models.mock import EKSEMPELMERKNAD, MockAdapter, demosvar_for_krav
+from app.models.mock import EKSEMPELMERKNAD, demosvar_for_krav
 from app.soknadstekst import TEKSTVALG
+from tests.tellemodell import Tellemodell
 from tests.test_documents import PDF_MAPPE, TESTPAR
 from tests.test_okter import Klokke, logg_inn_som_testbruker
 from tests.test_steg_1 import (
@@ -36,22 +37,6 @@ from tests.test_steg_3 import (
 INNDATA = ["innlimt", "txt", "pdf"]
 # Alle sidene i flyten. Å vise dem, også flere ganger, skal aldri starte et modellkall.
 SIDER = ["/", "/gap-analyse", "/tekst"]
-
-
-class Tellemodell(MockAdapter):
-    """Mock som teller analyser og tekster."""
-
-    def __init__(self) -> None:
-        self.analyser_kall = 0
-        self.tekst_kall = 0
-
-    def analyser(self, grunnlag):
-        self.analyser_kall += 1
-        return super().analyser(grunnlag)
-
-    def lag_tekst(self, grunnlag, analyse, svar, resultattype):
-        self.tekst_kall += 1
-        return super().lag_tekst(grunnlag, analyse, svar, resultattype)
 
 
 @pytest.fixture
