@@ -217,7 +217,17 @@ Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får
 
 **Helle Hoggen Nybø**
 
-[FYLLES INN AV HELLE: egne oppgaver, læring, kritiske erfaringer med KI, utfordringer og hva hun ville gjort annerledes.]
+Mine oppgaver har gått fra PRD-en og UX-spesifikasjonen (`DESIGN.md` og `EXPERIENCE.md`), via den felles malen og CSS-en, til steg 1 og alle storyene i steg 3. I tillegg har jeg gått gjennom flere av Mirandas og Elisabeths PR-er før merge. Det jeg har lært mest av, er hvordan jeg styrer KI når den både skriver og vurderer koden. Story 3.4 og 3.5 er de tydeligste eksemplene.
+
+Begge storyene startet med en spec som jeg godkjente før noe ble bygget. Der står vedtakene mine, for eksempel at tekstvalget lagres automatisk når ingen krav mangler, og ordlyden i låseteksten for steg 1. En underagent implementerte. Deretter gikk tre underagenter gjennom endringene uavhengig av hverandre: én så bare diffen, én lette etter kanttilfeller, og én lette etter hull i testene. Hvert funn ble ført i en triagelogg i specen med dom og begrunnelse, og rettingene gikk tilbake til underagenten som implementerte.
+
+Flere funn var feil som KI selv hadde laget. I 3.5 var dialogen «Endre CV eller annonse» kopiert inn i to maler, og den ble samlet i én makro. Alvorligere var at underagenten hadde slettet den eneste testen som dekket låsesjekken etter filinnlesingen. Den nye samtidighetstesten ble kontrollert ved å fjerne låsesjekken og se at testen feilet. Det lærte meg at et grønt testresultat ikke betyr noe før jeg vet at testen kan bli rød.
+
+Like viktig var funnene som ble avvist. I 3.5 mente én gjennomgang at det var en blindvei at en uendret ny analyse blir stoppet, men det er nettopp kravet i FR-21 og T-4. I 3.4 ville en gjennomgang flytte vedtakene mine ut av specen fordi de «blandet prosess og produkt». De ble stående, fordi de er mine beslutninger og skal stå der de ble tatt. Andre funn stemte, men var ikke verdt prisen, som at fokuset havner på `body` et øyeblikk mens en ny tekst lages. Da ble det skrevet ned hvorfor. I 3.5 ble 4 av 16 funn rettet og 12 avvist. Uten triageloggen kunne det sett ut som om KI-ens innvendinger ble oversett. Med den kan andre se hva som ble vurdert, og hvorfor.
+
+Jeg har også lært å være presis om hva som ikke er kontrollert. Dialogene er testet automatisk i Chromium, men den manuelle sjekken i Edge, med og uten JavaScript, står fortsatt åpen. Midlertidige avvik, som spørsmålet i steg 2 før dialogen fra 3.4 fantes, ble ført i `deferred-work.md` og lukket da storyen som løste dem, var ferdig.
+
+Det jeg ville gjort annerledes, er å dele opp tidligere. PR #74 med story 3.1 og 3.2 ble på 29 filer og ca. 2 100 nye linjer, og Elisabeth påpekte at den var vanskelig å gå grundig gjennom. 3.4 og 3.5 fikk hver sin PR, men også de endret over 20 filer. Mønsteret med spec, uavhengige gjennomganger og triagelogg ville jeg brukt igjen. Det lar KI gjøre mye av arbeidet, mens beslutningene og ansvaret blir hos meg.
 
 **Elisabeth Kirkeland Orlien**
 
