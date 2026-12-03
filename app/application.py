@@ -47,6 +47,10 @@ MODELL_IKKE_SATT_OPP = (
     "konfigurasjonen. Inndataene dine er beholdt."
 )
 INGEN_SVAR = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
+API_TIDSFRISTFEIL = (
+    "Språkmodellen svarte ikke innen tidsfristen. Inndataene dine er beholdt. "
+    "Du kan prøve igjen."
+)
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
 
 
