@@ -20,7 +20,7 @@ context:
 
 ## Boundaries & Constraints
 
-**Always:** Mock-modus med testbrukeren og testpar 1, bare fiktive data. Appen startes på loopback med en ledig port og midlertidig database. Nettleseren kjøres headless med Playwrights Chromium. Modellkall telles på serveren. Kopiering og T-10 i steg 3 legges til når PR #77 (story 3.3) er på `main`, i denne PR-en hvis den ikke er merget før.
+**Always:** Mock-modus med testbrukeren og testpar 1, bare fiktive data. Appen startes på loopback med en ledig port og midlertidig database. Nettleseren kjøres headless med Playwrights Chromium. Modellkall telles på serveren. Kopiering og T-10 i steg 3 legges til i en oppfølgings-PR når PR #77 (story 3.3) er på `main`. (Endret av Elisabeth 3.12: denne PR-en merges før #77, så nettlesertestene kan beskytte #77.)
 
 **Never:** Ingen endring i `app/`. Ikke legg Playwright i `dev`-gruppen eller i `testpaths`, så `uv sync` og `uv run pytest` virker uten nettleser. Ingen `sleep`; vent på elementer og tilstand. Ingen nettverk utenfor loopback.
 
