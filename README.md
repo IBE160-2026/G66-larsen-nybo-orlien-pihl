@@ -94,10 +94,10 @@ Slik bruker du ett av scenarioene:
 2. Lim inn `annonse.txt` fra samme mappe. For T-9 kan du velge en annonse fra `varianter/` for å prøve manglende eller tvetydig tittel og arbeidsgiver.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
-Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Test hele kjerneflyten med de fire originalparene som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner); denne testen teller også modellkallene. Den andre kommandoen kjører T-8/T-9-scenarioene med begge teksttypene:
 
 ```sh
-uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
+uv run pytest tests/test_kjerneflyt.py
 uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 ```
 
@@ -136,6 +136,24 @@ uv run ruff format --check .        # sjekk formatering
 ```
 
 Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`.
+
+## Planlegging og prosess
+
+Prosjektet er styrt med BMAD, og dokumentene brukes og oppdateres underveis. Rekkefølgen under er fra idé til kode:
+
+| Hva | Hvor |
+|---|---|
+| Product brief, med tilbakemelding fra faglærer | [`briefs/brief-supersoker-2026-09-16/`](_bmad-output/planning-artifacts/briefs/brief-supersoker-2026-09-16/brief.md) |
+| PRD med krav (FR og NFR), testkrav (T) og vedtak (§9) | [`prd.md`](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md) og [tilbakemelding fra faglærer](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/tilbakemelding-prd.md) |
+| Arkitektur og teststrategi | [`ARCHITECTURE-SPINE.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md) og [`teststrategi.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/teststrategi.md) |
+| UX: utseende og oppførsel | [`DESIGN.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/DESIGN.md), [`EXPERIENCE.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md) og [samlet designforslag](_bmad-output/planning-artifacts/ux/samlet-forslag/README.md) |
+| Epics og stories, koblet til krav og GitHub-issues | [`epics.md`](_bmad-output/planning-artifacts/epics.md) |
+| Spesifikasjon per PR og utsatt arbeid | [`implementation-artifacts/`](_bmad-output/implementation-artifacts/) og [`deferred-work.md`](_bmad-output/implementation-artifacts/deferred-work.md) |
+| Modellkontrakt (JSON-eksempler) | [`tests/fixtures/modellkontrakt/`](tests/fixtures/modellkontrakt/) |
+| Oppgaver, pull requests og gjennomganger | [issues](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues) og [pull requests](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pulls) |
+| Hva KI-en ble bedt om, hva som ble avvist eller rettet, og hva som gjenstår | [`.logs/`](.logs/), én mappe per gruppemedlem med `issues.md` for åpne punkter |
+
+Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn i KI-generert kode og hvordan de ble rettet står i spesifikasjonene (avsnittet «Implementation Notes» og «Review Triage Log») og i loggene.
 
 ## Mappestruktur
 

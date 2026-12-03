@@ -2,6 +2,7 @@
 
 import re
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
@@ -88,3 +89,10 @@ def test_create_app_uten_argumenter_bruker_standardinnstillinger(tmp_path, monke
     monkeypatch.chdir(tmp_path)  # tom mappe, så ingen .env påvirker testen
     svar = TestClient(create_app()).get("/logg-inn")
     assert "Mock-modus er på" in svar.text
+
+
+@pytest.mark.parametrize("sti", ["/docs", "/redoc", "/openapi.json"])
+def test_automatisk_api_dokumentasjon_er_avslatt(sti):
+    """README sier at alle sider unntatt innlogging og registrering krever innlogging."""
+    klient = TestClient(create_app(Settings(_env_file=None)), follow_redirects=False)
+    assert klient.get(sti).status_code == 404
