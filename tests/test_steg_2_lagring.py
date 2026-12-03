@@ -2,16 +2,18 @@ import asyncio
 import json
 from threading import Event
 from types import SimpleNamespace
+from urllib.parse import quote, urlencode
 
 import pytest
 from fastapi.testclient import TestClient
 from starlette.concurrency import run_in_threadpool
 from styrt_modell import TIMEOUT, i_tradd
 
+from app import application
 from app.config import Settings
 from app.main import create_app
 from app.models.mock import MockAdapter
-from app.routes import steg_2
+from app.routes import lagring, steg_2
 from app.sessions import UTLOPSTID
 from tests.test_maler import les
 from tests.test_okter import Klokke, logg_inn_som, logg_inn_som_testbruker
@@ -97,6 +99,21 @@ def test_validering_csrf_og_html_skjema(flyt):
     assert "Gyldig" in klient.get("/gap-analyse").text
 
 
+def test_ugyldig_utf8_i_skjemaet_lagres_ikke_som_erstatningstegn(flyt):
+    klient, _ = flyt
+    data = skjema(klient)
+    krav = next(iter(data["svar"]))
+    felter = {k: v for k, v in data.items() if k != "svar"}
+    # %FF er ikke gyldig UTF-8. Uten streng dekoding ble det lagret som U+FFFD.
+    respons = klient.post(
+        steg_2.SVAR_URL,
+        content=urlencode(felter) + "&" + quote(f"svar[{krav}]") + "=a%FFb",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert respons.status_code == 400
+    assert arbeid(klient).svar == {}
+
+
 def test_utlopt_okt_kan_ikke_lagre(flyt):
     klient, klokke = flyt
     data = skjema(klient)
@@ -127,7 +144,7 @@ def test_hver_bruker_beholder_sine_egne_svar(flyt):
 def test_sen_innsending_kan_ikke_overskrive_nyere_svar(flyt, monkeypatch):
     klient, _ = flyt
     mottatt, fortsett = Event(), Event()
-    opprinnelig = steg_2.les_svar
+    opprinnelig = lagring.les_innsending
 
     async def les_styrt(request, som_json):
         data = await opprinnelig(request, som_json)
@@ -136,7 +153,7 @@ def test_sen_innsending_kan_ikke_overskrive_nyere_svar(flyt, monkeypatch):
             assert await run_in_threadpool(fortsett.wait, TIMEOUT)
         return data
 
-    monkeypatch.setattr(steg_2, "les_svar", les_styrt)
+    monkeypatch.setattr(lagring, "les_innsending", les_styrt)
     traad, resultat = i_tradd(lagre, klient, skjema(klient, tekst="Eldre svar"))
     try:
         assert mottatt.wait(TIMEOUT)
@@ -183,7 +200,7 @@ def test_reload_venter_pa_pagaende_lagring(flyt, monkeypatch):
         return asyncio.wrap_future(framtid)
 
     monkeypatch.setattr(
-        steg_2,
+        lagring,
         "asyncio",
         SimpleNamespace(
             get_running_loop=asyncio.get_running_loop,
@@ -203,15 +220,49 @@ def test_reload_venter_pa_pagaende_lagring(flyt, monkeypatch):
     assert "Synlig etter venting" in resultat[0].text
 
 
+def test_omlasting_etter_fristen_viser_lagringsfeilen_med_fokus(flyt, monkeypatch):
+    klient, _ = flyt
+    data = skjema(klient, tekst="Lagret før")
+    assert lagre(klient, data).status_code == 204
+    monkeypatch.setattr(lagring, "VENTETID", 0.0)
+    klient.cookies.set(steg_2.VENTER_COOKIE, f"{data['visning']}.5", path="/gap-analyse")
+    side = les(klient.get("/gap-analyse").text)
+    feil = side.med_id("svar-lagringsfeil")
+    assert feil.tekst == lagring.LAGRINGSFEIL
+    assert [e.attributter.get("id") for e in side.alle() if "autofocus" in e.attributter] == [
+        "svar-lagringsfeil"
+    ]
+    assert "Lagret før" in side.med_id("svar-1").raatekst
+
+
+def test_vanlig_omlasting_flytter_ikke_fokus(flyt):
+    klient, _ = flyt
+    side = les(klient.get("/gap-analyse").text)
+    assert side.med_id("svar-lagringsfeil").tekst == ""
+    assert [e for e in side.alle() if "autofocus" in e.attributter] == []
+
+
+def test_lagringsfeil_og_stegbytte_gir_bare_ett_autofokus(flyt, monkeypatch):
+    klient, _ = flyt
+    data = skjema(klient)
+    monkeypatch.setattr(lagring, "VENTETID", 0.0)
+    klient.cookies.set(steg_2.VENTER_COOKIE, f"{data['visning']}.5", path="/gap-analyse")
+    arbeid(klient).fokus = application.STEGBYTTE
+    side = les(klient.get("/gap-analyse").text)
+    assert [e.attributter.get("id") for e in side.alle() if "autofocus" in e.attributter] == [
+        "svar-lagringsfeil"
+    ]
+
+
 def test_reload_som_venter_til_fristen_forlenger_ikke_okten(flyt, monkeypatch):
     """T-10: en omlasting som venter på en lagring som aldri kommer, er ikke aktivitet."""
     klient, klokke = flyt
     data = skjema(klient)
-    monkeypatch.setattr(steg_2, "VENTETID", 0)
+    monkeypatch.setattr(lagring, "VENTETID", 0.0)
     sist_aktiv = okt(klient).sist_aktiv
     klokke.gaa(60)
     klient.cookies.set(steg_2.VENTER_COOKIE, f"{data['visning']}.1", path="/gap-analyse")
     respons = klient.get("/gap-analyse")
     assert respons.status_code == 200
-    assert steg_2.LAGRINGSFEIL in respons.text  # ventet til fristen uten å få lagringen
+    assert lagring.LAGRINGSFEIL in respons.text  # ventet til fristen uten å få lagringen
     assert okt(klient).sist_aktiv == sist_aktiv

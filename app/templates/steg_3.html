@@ -1,25 +1,50 @@
 {% extends "base.html" %}
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
-{% from "makroer/tekstfelt.html" import tekstfelt %}
 {% from "makroer/melding.html" import melding, eksempelmelding %}
 
 {% set aktivt_steg = 3 %}
 {% set steg_lenker = {1: "/", 2: "/gap-analyse"} %}
 {% set grunnlag = resultat.kildegrunnlag %}
 {% set merknad = resultat.scenario.merknad if resultat.scenario else none %}
+{% set etikett = "Søknadsbrev" if resultat.resultattype == "helt_soknadsutkast" else "Forslag til formuleringer" %}
+{% set tekst = brev|replace("\r\n", "\n") %}
 
 {% block title %}Teksten – Supersøker{% endblock %}
 
 {% block bruker %}{% include "logg_ut.html" %}{% endblock %}
 
 {% block content %}
-{{ sideoverskrift("Nå gjør du teksten", "til din.", overtittel="Steg 3 av 3", autofokus=fokuser_overskrift) }}
+{{ sideoverskrift("Nå gjør du teksten", "til din.", overtittel="Steg 3 av 3",
+     ingress="Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best.",
+     autofokus=fokuser_overskrift) }}
+{% if utdatert %}{% call melding("feil", autofokus=true) %}{{ utdatert }}{% endcall %}{% endif %}
 {% if merknad %}{{ eksempelmelding(merknad) }}{% endif %}
-<div class="brev-ark">
-  {# Redigering kommer i story 3.3 #}
-  {{ tekstfelt("brev", "Søknadsbrev" if resultat.resultattype == "helt_soknadsutkast" else "Forslag til formuleringer",
-       "brev", flerlinje=true, verdi=resultat.tekst, readonly=true, attributter={"rows": 18}) }}
-</div>
+<form id="brev-skjema" method="post" action="{{ lagre_url }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="visning" value="{{ visning }}">
+  <input type="hidden" name="sekvens" value="{{ sekvens }}">
+  <div class="brev-ark">
+    {# Feltet har aldri maxlength: en for lang tekst meldes som feil, den kuttes ikke #}
+    <div class="felt">
+      <label class="felt-etikett" for="brev">{{ etikett }}</label>
+      <textarea class="felt-inndata" id="brev" name="brev" rows="18"
+        data-brevgrense="{{ brevgrense }}" data-grensevisning="{{ brevgrense_visning }}" data-grensemelding="{{ grensemelding }}"
+        aria-describedby="brev-teller brev-feil"
+        {%- if brevfeil %} aria-invalid="true" autofocus{% endif %}>{{ "\n" }}{{ tekst }}</textarea>
+    </div>
+  </div>
+  {# Området står der fra start, så skjermleseren leser opp meldingen JavaScript setter inn #}
+  <div id="kopimelding" class="kopimelding" role="status"></div>
+  <div class="brev-status">
+    <p class="lagringsstatus" id="brev-lagring">{% if lagret %}Lagret i økten{% endif %}</p>
+    <p class="tegnteller" id="brev-teller">{{ "{:,}".format(tekst|length).replace(",", " ") }} / {{ brevgrense_visning }} tegn</p>
+  </div>
+  <div role="alert"><div{% if not brevfeil %} hidden{% endif %}><p class="feltfeil"><span class="feilikon" aria-hidden="true">!</span><span id="brev-feil">{{ brevfeil }}</span></p></div></div>
+  <p id="brev-lagringsfeil" class="feltfeil" role="alert" tabindex="-1"{% if lagringsfeil %} autofocus{% endif %} data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
+</form>
+<p class="hjelpetekst" id="brev-oppbevaring">Teksten tas vare på mens du er innlogget, og slettes når du logger ut.</p>
+<template id="kopiert-mal">{% call melding("bekreftelse", rolle="ingen") %}Kopiert. Lim inn teksten der du skriver søknaden.{% endcall %}</template>
+<template id="sperret-mal">{% call melding("info", rolle="ingen") %}Nettleseren tillot ikke kopiering. Teksten er markert – trykk Ctrl+C.{% endcall %}</template>
 {% if resultat.veiledning %}
 {% call melding("info", tittel="Veiledning – ikke del av søknaden") %}
 <ul>{% for rad in resultat.veiledning %}<li>{{ rad }}</li>{% endfor %}</ul>
@@ -28,6 +53,17 @@
 {% endblock %}
 
 {% block sidekolonne %}
+<section class="sideboks">
+  <h2 class="overtittel">Før du sender</h2>
+  <ul class="huskeliste">
+    <li><span class="huskeliste-tekst">Les gjennom teksten</span></li>
+    <li><span class="huskeliste-tekst">Sjekk at alt stemmer med deg</span></li>
+    <li id="kopier-punkt">
+      <span class="merke merke-apen" aria-hidden="true"></span>
+      <span class="huskeliste-tekst">Kopier teksten<small class="skjult">Gjenstår</small></span>
+    </li>
+  </ul>
+</section>
 <section class="sideboks">
   <h2 class="overtittel">Teksten bygger på</h2>
   <p class="hjelpetekst">Grunnlag for den genererte teksten. Egne redigeringer kontrolleres ikke automatisk.</p>
@@ -59,8 +95,13 @@
 
 {% block handlingslinje %}
 <a class="knapp-sekundar" href="{{ steglenke('/gap-analyse') }}">← Endre svar eller tekstvalg</a>
+{# Uten JavaScript lagres teksten med denne knappen, og «Kopier tekst» finnes ikke #}
+<noscript><button class="knapp-sekundar" type="submit" form="brev-skjema">Lagre teksten</button></noscript>
+<button class="knapp-primar" type="button" id="kopier" hidden>Kopier tekst</button>
 {% endblock %}
 
 {% block skript %}
 <script src="/static/handlingslinje.js"></script>
+<script src="/static/lagring.js"></script>
+<script src="/static/steg_3.js"></script>
 {% endblock %}

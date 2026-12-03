@@ -133,7 +133,7 @@ Fra det samlede forslaget, med mindre noe annet står.
 | Logg inn | Supersøker viser hva CV-en din dokumenterer, og hjelper deg med en tekst som bare bygger på det som stemmer. | Under ingressen en nummerert liste: «Legg inn CV og annonse», «Se hvilke krav CV-en dokumenterer», «Få en tekst du kan redigere». I skjemakortet: «Testbruker står i README.» |
 | Steg 1 | Lim inn teksten eller last opp en fil. Vi finner kravene i annonsen og ser etter dem i CV-en. | CV-feltet: «Lim inn hele CV-en.» Annonsefeltet: «Kopier teksten fra annonsen, også stillingstittel, arbeidsgiver og kravene.» (rettet etter FR-7) Filvalget (ny): «Velg CV-fil (TXT eller PDF)» og knappen «Les inn filen». Under annonsen (ny): etikettene «Stillingstittel» og «Arbeidsgiver», og teksten «Kontroller at det stemmer, og trykk «Analyser kravene» igjen.» |
 | Steg 2 | At noe ikke står i CV-en, betyr ikke at du mangler det. | `vilkar-boks`: «Arbeidsgiveren ber om dette ved ansettelse. Det er ikke med i opptellingen, og teksten påstår ikke at du har det.» `bevis-klistremerke`: «Fra CV-en din», men «Fra eksempel-CV-en» (ny) når analysen er det faste eksempelet i mock. |
-| Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. (Legges inn i story 3.3, når teksten kan redigeres og kopieres.) | Kildelisten (ny, #34): merkelappene «Stilling og arbeidsgiver» og «Fra CV-en din» / «Fra eksempel-CV-en», kravnavnet over «Besvart» eller «Ikke nevnt i teksten», og under et besvart krav «Oppgitt av deg. Supersøker har ikke kontrollert det.» over svaret. Ved fast eksempel står merkingen også i kildelisten. |
+| Steg 3 | Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best. | Kildelisten (ny, #34): merkelappene «Stilling og arbeidsgiver» og «Fra CV-en din» / «Fra eksempel-CV-en», kravnavnet over «Besvart» eller «Ikke nevnt i teksten», og under et besvart krav «Oppgitt av deg. Supersøker har ikke kontrollert det.» over svaret. Ved fast eksempel står merkingen også i kildelisten. |
 
 ### Dialoger
 
@@ -244,7 +244,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 | Helt søknadsutkast | Brev i `brev-ark`, signert med navnet fra CV-en eller «[ditt navn]». *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» er utsatt til story 4.1 (vedtatt av Helle). |
 | Forslag til formuleringer | Punktliste som ren tekst i samme ark. |
 | Med veiledning | Egen `melding-info` utenfor arket, merket «Veiledning – ikke del av søknaden». Følger ikke med kopien (FR-17). |
-| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. |
+| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. Teksten er begrenset til 10 000 tegn, med teller og «Teksten er over 10 000 tegn. Kort den ned.» (ny tekst, vedtatt av Helle 2026-12-01). For lang tekst lagres ikke og kuttes aldri. Før dialogen i story 3.4 er bygget, spør steg 2 i siden før egenredigert tekst erstattes: «Du har redigert teksten. Lager du ny, erstattes endringene dine.» med «Behold teksten» og «Lag ny tekst» (ny tekst). |
 | Kopiert | `melding-bekreftelse` ved teksten. Bare innholdet i arket kopieres. |
 | Kopiering sperret | Teksten markeres, og Ctrl+C-meldingen vises. |
 | Eldre tekst | Er svar eller teksttype endret etter at teksten ble laget, vises `melding-info` om det. |

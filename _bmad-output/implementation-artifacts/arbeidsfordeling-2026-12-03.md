@@ -1,4 +1,4 @@
-# Arbeidsfordeling fram til innlevering 14.12.2026
+# Arbeidsfordeling fram til innlevering 15.12.2026
 
 Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (laget 23.11 med 7.12 som mål). Alt i fila er vedtatt av gruppa. Endres noe, oppdateres fila i en egen PR.
 
@@ -8,7 +8,7 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 
 | Vedtak | Innhold |
 |---|---|
-| Frist | Innlevering 14.12.2026. Sensor ser bare siste commit før fristen. |
+| Frist | Innleveringsfristen er 15.12.2026. Gruppas mål er å ha alt klart 14.12. Sensor ser bare siste commit før fristen. |
 | Ekte modell (#38) | Gruppa kjører mot ekte modell. Kuttlinjen i `epics.md` er oppfylt: budsjettsperren (story 4.4) er verifisert med simulert leverandør i #78 og #82. |
 | OpenAI-konto | Miranda oppretter kontoen og er eneste som har nøkkelen. Høyst 100 kr forhåndsbetalt, automatisk påfylling av. Kostnaden deles på tre. |
 | Refleksjonsrapport | #86 er grunnlaget. #85 er lukket. 400–500 ord per person i 7.4. |
@@ -25,7 +25,8 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 | 8.–11.12 | Kjøring mot ekte modell (#38) med testrapport og kostnadsavstemming. |
 | 11.12 kl. 18 | Stopp for ny funksjonalitet. Etter dette bare rettinger og dokumentasjon. |
 | 12.–13.12 | Sluttsjekk (#42), endelig testrapport, README og refleksjonsrapport. |
-| 14.12 | Innlevering. Ingen store commits siste dag. |
+| 14.12 | Alt klart (gruppas mål). Ingen store commits de siste dagene. |
+| 15.12 | Innleveringsfrist. |
 
 ## Merge-rekkefølge nå
 
