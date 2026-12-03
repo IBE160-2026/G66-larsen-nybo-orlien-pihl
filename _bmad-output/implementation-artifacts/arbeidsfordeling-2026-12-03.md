@@ -13,7 +13,7 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 | OpenAI-konto | Miranda oppretter kontoen og er eneste som har nøkkelen. Høyst 100 kr forhåndsbetalt, automatisk påfylling av. Kostnaden deles på tre. |
 | Refleksjonsrapport | #86 er grunnlaget. #85 er lukket. 400–500 ord per person i 7.4. |
 | Fordeling | Helle tar story 5.3, Elisabeth tar story 5.2. Stopp for ny funksjonalitet 11.12 kl. 18. |
-| Review | Én gjennomgang holder: to KI-er (forfatterens og én uavhengig) må være enige før merge. |
+| Review | Én gjennomgang holder: ett annet gruppemedlem (med sin KI) går gjennom PR-en før merge. Det trengs ikke review fra begge de andre. |
 
 ## Tidsplan
 
@@ -83,7 +83,7 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 - **Én gren per oppgave.** PR mot `main` med `Closes #nr` (engelsk nøkkelord, ellers lukker ikke GitHub issuet) eller `Refs #nr` når issuet ikke blir ferdig.
 - **Små commits** med beskrivende meldinger på norsk. Ingen store commits rett før fristen.
 - **Tester sammen med koden.** Kjør `uv run pytest`, `uv run ruff check .` og `uv run ruff format --check .` før PR. Sjekk at nye tester feiler mot gammel kode.
-- **Review før merge (vedtatt 3.12).** Det trengs ikke to reviews. En PR kan merges når to KI-gjennomganger er enige om at den er klar, og funnene er løst. Den andre gjennomgangen må være uavhengig av den som skrev koden (en annen økt eller et annet KI-verktøy, gjerne et annet gruppemedlems), fordi en KI som går gjennom sin egen kode, ofte overser de samme feilene. Gjennomgangen legges ut som kommentar eller review i PR-en, så den er synlig for sensor. Den som eier PR-en, merger.
+- **Review før merge (vedtatt 3.12, presisert samme dag).** Ett annet gruppemedlem går gjennom PR-en, gjerne med sin KI, og godkjenner før merge. Det trengs ikke review fra begge de andre. En KI-gjennomgang i forfatterens egen økt, også med uavhengige underagenter, er nyttig kvalitetssikring, men erstatter ikke gjennomgangen fra et annet gruppemedlem. Gjennomgangen legges ut som review i PR-en, så den er synlig for sensor. Den som eier PR-en, merger.
 - **Ikke push til andres grener.** Foreslå endringer i review eller i en egen PR mot deres gren.
 - **Dokumenter feil i KI-generert kode** i PR-teksten og i testrapporten når de blir funnet.
 - **Logg økten** med `sesjonslogg`-skillen. Loggene går til `main` i egne logg-PR-er.
