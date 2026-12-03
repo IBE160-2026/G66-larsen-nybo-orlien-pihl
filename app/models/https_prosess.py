@@ -7,9 +7,9 @@ slik at et blokkerende getaddrinfo ikke etterlater en arbeidstråd i appserveren
 import multiprocessing
 import ssl
 import time
+from collections.abc import Callable
 from http.client import HTTPSConnection
 from multiprocessing.connection import Connection
-from typing import Callable
 
 from app.models.contracts import Modellresponsfeil
 
