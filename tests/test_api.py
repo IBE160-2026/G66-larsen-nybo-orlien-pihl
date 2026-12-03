@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from http.client import HTTPSConnection
 from threading import Barrier, Event
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -71,7 +72,7 @@ class FalskTransport:
         data = json.loads(kropp)
         self.kall.append(data)
         assert nokkel == "fiktiv-nokkel"
-        assert timeout == 30
+        assert timeout == api.TRANSPORT_TIDSAVBRUDD
         if self.vent is not None:
             self.vent()
         if self.status != 200:
@@ -238,6 +239,62 @@ def test_leverandorfeil_trygg_og_manuell_retry(flyt, caplog, status, har_retry):
         transport.status = 200
         assert send(klient, "prov-igjen", forsok_id=gjeldende.forsok_id, **felt).status_code == 303
         assert len(transport.kall) == 2
+
+
+@pytest.mark.parametrize("operasjon", ["analyse", "tekst"])
+def test_api_timeout_er_tydelig_og_beholder_inndata(flyt, operasjon):
+    klient, _, transport, budsjett = flyt
+    budsjett._tildel(100, 0, 0)
+    felt = varsel(klient)
+    if operasjon == "tekst":
+        assert send(klient, "send-og-analyser", **felt).status_code == 303
+
+    def overskredet_transportfrist():
+        raise TimeoutError
+
+    transport.vent = overskredet_transportfrist
+    if operasjon == "analyse":
+        respons = send(klient, "send-og-analyser", **felt)
+    else:
+        gjeldende = okt(klient)
+        respons = klient.post(
+            "/tekst",
+            data={
+                "csrf": gjeldende.csrf,
+                "visning": gjeldende.arbeid.svarlagring.visning,
+                "sekvens": "1",
+                "tekstvalg": "helt_soknadsutkast",
+            },
+        )
+    assert respons.status_code == 503
+    assert application.API_TIDSFRISTFEIL in respons.text
+    assert "Prøv igjen" in respons.text
+    assert arbeid(klient).cv == CV
+    assert len(transport.kall) == (1 if operasjon == "analyse" else 2)
+
+
+def test_adapter_avviser_overskredet_transportfrist_uten_a_frigjore_reservasjon(
+    monkeypatch,
+):
+    klokkeslett = iter((100.0, 121.0))
+    monkeypatch.setattr(
+        api, "time", SimpleNamespace(monotonic=lambda: next(klokkeslett))
+    )
+    transport = FalskTransport()
+    budsjett = Budsjett()
+    budsjett._tildel(11, 0, 0)
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel",
+        "fiktiv-modell",
+        budsjett,
+        kostnadstak=TAK,
+        transport=transport,
+    )
+    with pytest.raises(TimeoutError):
+        adapter.analyser(Modellgrunnlag("Fiktiv CV", "Annonse", "Medarbeider", "Firma"))
+    assert len(transport.kall) == 1
+    with pytest.raises(Kostnadssperre):
+        budsjett.reserver(1)
 
 
 def test_utlopt_okt_for_bekreftelse_sender_ingenting(flyt):
