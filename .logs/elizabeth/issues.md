@@ -72,5 +72,5 @@
 - [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #56: ny ordlyd om T-8 i tests/fixtures/job-applications/README.md etter Mirandas review (løst 2026-12-02: c1b5563, venter på ny review)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — refleksjonsrapporten: se Mirandas #85 og #86 før PR fra refleksjon-7-4-elisabeth
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — etter møtet 3.12: legg Elisabeths 7.4 (kortet til avtalt ordgrense) og hullene i 2.2, fase 3, 3.1/3.3 og 3.2 kort oppå Mirandas #86; ikke PR med dagens fellesdeler
-- [ ] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — dokumenter vedtaket om ekte modell i issue #38 og i kuttlinjen i epics.md
-- [ ] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — før Helles fire småpunkter fra reviewen av #75 inn i deferred-work.md og planen for story 5.3
+- [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — dokumenter vedtaket om ekte modell i issue #38 og i kuttlinjen i epics.md (løst 2026-12-03: kommentar i #38, PR #92)
+- [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — før Helles fire småpunkter fra reviewen av #75 inn i deferred-work.md og planen for story 5.3 (løst 2026-12-03: PR #92 og arbeidsfordelingen)
