@@ -96,3 +96,6 @@
 - [ ] 2026-12-03 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: merge når gruppa er klar. #77 må merge `main` på nytt etter #75, med konflikt i `steg_2-lagring.js`
 - [ ] 2026-12-03 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: skriv manuelle testtrinn for lenkesjekken i `steg_2-lagring.js` (ekstern lenke, `<a>` uten `href`, stegindikator under lagring) i testplanen for story 5.3
 - [ ] 2026-12-03 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: tre småting i `deferred-work.md`: forespørsel uten `Sec-Fetch-Site` regnes som fra appen, redirecten dobbeltkoder rå UTF-8 i query, og `steglenke()` legger parameteren etter `#fragment`
+- [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — #82: «[navn fjernet]» kan havne i brødteksten i brevet (`app/models/api.py:189`). Må rettes før merge, med en test
+- [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — #82: tre småpunkter: død kode i `Budsjett.avstem_dokumentert`, ulik regex for «Navn :» i `_grunnlag` og `_cv_navn`, og README-linje 128 om to ulike sperremeldinger i simuleringen
+- [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — opprette issues for to eldre funn: «Med vennlig hilsen» godtas ikke av `_HILSEN`, og låsfila `/tmp/supersoker-leverandor.lock` kan skrives av alle brukere
