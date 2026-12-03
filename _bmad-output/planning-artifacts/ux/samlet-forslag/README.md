@@ -105,6 +105,6 @@ Status vises aldri bare med farge: «Mangler dokumentasjon» har tekst og et sp�
 ## Kilder
 
 - [Mirandas konsepter (PR #13)](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/13), særlig `DESIGNKONSEPTER.md` og `konsept-2-editorial.html`
-- [Helles konsepter (PR #15)](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/15), særlig `UX/helle/konsept-3/konsept.md`
+- [Helles konsepter (PR #15)](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/15), særlig [`konsept-3/konsept.md`](../helle/konsept-3/konsept.md)
 - [Elisabeths konsepter (PR #18)](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/18), særlig `konsept-3-bento.html`
 - [PRD](../../prds/prd-supersoker-2026-11-03/prd.md) og [testpar 1](../../../../tests/fixtures/job-applications/01-mangler-sertifikat/)
