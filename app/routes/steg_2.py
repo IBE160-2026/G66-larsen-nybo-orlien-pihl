@@ -1,4 +1,4 @@
-"""Steg 2: gap-analysen (story 2.6–2.8) og mottak av skjemaet derfra."""
+"""Steg 2: gap-analysen (story 2.6–2.8, 3.4) og mottak av skjemaet derfra."""
 
 from collections.abc import Mapping
 
@@ -94,8 +94,8 @@ def vis_steg_2(
             "tekstvalg": tekstvalg,
             "eksempelmerknad": eksempelmerknad,
             "svarfeil": svarfeil,
-            # Uten manglende krav finnes det ingen svar å lagre underveis
-            "svar_url": SVAR_URL if svarlagring is not None and analyse.mangler else None,
+            # Autolagringen gjelder også tekstvalget, så den er på uten svarfelt (story 3.4)
+            "svar_url": SVAR_URL if svarlagring is not None else None,
             "svar_visning": svarlagring.visning if svarlagring is not None else None,
             "svar_sekvens": neste_sekvens,
             "lagringsfeil": lagringsfeil,

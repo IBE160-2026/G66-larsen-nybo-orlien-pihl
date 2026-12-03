@@ -1,4 +1,4 @@
-"""Tester av «Lag tekst» og steg 3 gjennom HTTP (story 3.1–3.2, issue #34).
+"""Tester av «Lag tekst» og steg 3 gjennom HTTP (story 3.1–3.2 og 3.4, issue #34).
 
 «Lager tekst …» og sperren mot dobbelttrykk skjer i nettleseren og dekkes ikke her. Redigering og
 lagring av teksten (story 3.3) testes i `test_tekstlagring.py`. Testene sender skjemaet slik
@@ -365,6 +365,94 @@ def test_endret_svar_eller_valg_gir_nytt_kall_forst_ved_lag_tekst(klient, modell
     assert_laget(lag(klient, valg=endring.get("valg", HELT)))
     assert len(modell.kall) == 2
     assert brevtekst(steg_3(klient)) != gammel
+
+
+def eldre_tekst(side: Element) -> Element | None:
+    """«Eldre tekst»-meldingen på steg 3, eller None."""
+    treff = [e for e in side.alle() if e.attributter.get("id") == "eldre-tekst"]
+    return treff[0] if treff else None
+
+
+@pytest.mark.parametrize("lenke", ["tilbakelenken", "stegindikatoren"])
+def test_tilbake_til_steg_2_beholder_svar_og_valg_uten_kall(klient, modell, lenke):
+    til_steg_2(klient)
+    assert_laget(lag(klient, svar="Jeg har ikke førerkort", valg=FORSLAG))
+    side = steg_3(klient)
+    omrade = side.en("div", "handlingslinje") if lenke == "tilbakelenken" else side.en("nav")
+    [_] = [a for a in omrade.finn("a") if a.attributter["href"] == "/gap-analyse?via=steg"]
+    respons = klient.get("/gap-analyse?via=steg")
+    assert (respons.status_code, respons.headers["location"]) == (303, "/gap-analyse")
+    side = steg_2(klient)
+    assert side.med_id("svar-1").raatekst.removeprefix("\n") == "Jeg har ikke førerkort"
+    valgt = [r for r in side.finn("input") if "checked" in r.attributter]
+    assert [r.attributter["value"] for r in valgt] == [FORSLAG]
+    assert not side.finn("dialog")
+    assert len(modell.kall) == 1
+
+
+@pytest.mark.parametrize("endring", [{"svar": "Jeg har førerkort klasse B"}, {"valg": FORSLAG}])
+def test_eldre_tekst_vises_til_grunnlaget_er_som_da_teksten_ble_laget(klient, modell, endring):
+    til_steg_2(klient)
+    assert_laget(lag(klient, svar="Jeg har ikke førerkort"))
+    assert eldre_tekst(steg_3(klient)) is None
+    data = skjema(klient, **{"svar": "Jeg har ikke førerkort", **endring})
+    assert klient.post("/gap-analyse/svar", data=data).status_code == 303  # «Lagre svar»
+
+    side = steg_3(klient)
+    melding = eldre_tekst(side)
+    assert melding is not None
+    assert melding.klasser == ["melding", "melding-info"]
+    assert melding.en(klasse="melding-tekst").tekst == (
+        "Teksten ble laget før du endret svar eller tekstvalg. Gå til steg 2 og trykk "
+        "«Lag tekst» for å oppdatere den."
+    )
+    # Over brevet, og ikke noe fokus eller opplesing ved vanlig visning
+    rekkefolge = list(side.en("main").alle()).index
+    assert rekkefolge(side.en("h1")) < rekkefolge(melding) < rekkefolge(side.med_id("brev"))
+    assert "autofocus" not in melding.attributter and "role" not in melding.attributter
+    assert eldre_tekst(steg_3(klient)) is not None  # sideoppdatering
+    assert len(modell.kall) == 1
+
+    # Endret tilbake: ingen melding
+    tilbake = skjema(klient, svar="Jeg har ikke førerkort")
+    assert klient.post("/gap-analyse/svar", data=tilbake).status_code == 303
+    assert eldre_tekst(steg_3(klient)) is None
+
+    # Etter ny «Lag tekst» bygger teksten på det nye grunnlaget
+    assert klient.post("/gap-analyse/svar", data=skjema(klient, **endring)).status_code == 303
+    assert eldre_tekst(steg_3(klient)) is not None
+    assert_laget(lag(klient, **endring))
+    assert eldre_tekst(steg_3(klient)) is None
+    assert len(modell.kall) == 2
+
+
+def test_tekstvalget_lagres_uten_svarfelt_og_gir_eldre_tekst(klient, modell):
+    cv, annonse, _ = les_par("04-alle-krav-dekket")  # ingen krav mangler, så ingen svarfelt
+    til_steg_2(klient, cv=cv, annonse=annonse)
+    assert_laget(lag(klient))
+    side = steg_2(klient)
+    assert not side.finn("textarea")
+    # Autolagringen er på for tekstvalget, men uten «Lagre svar» og teksten om svarene
+    assert side.med_id("gap-svar").attributter["action"] == "/gap-analyse/svar"
+    assert side.med_id("svar-lagringsfeil").attributter["role"] == "alert"
+    skript = [s.attributter.get("src") for s in side.finn("script")]
+    assert {"/static/lagring.js", "/static/steg_2-lagring.js"} <= set(skript)
+    assert "Lagre svar" not in knapper(side)
+    assert "Svarene lagres" not in side.tekst
+    assert [a.tekst for a in side.en("div", "handlingslinje").finn("a")] == [
+        "← Endre CV eller annonse"
+    ]
+
+    # Det `steg_2-lagring.js` sender når et valgkort velges
+    data = skjema(klient)
+    innsending = {felt: data[felt] for felt in ("csrf", "visning", "sekvens")}
+    valgt_forslag = {**innsending, "svar": {}, "tekstvalg": FORSLAG}
+    assert klient.post("/gap-analyse/svar", json=valgt_forslag).status_code == 204
+    assert arbeid(klient).tekstvalg == FORSLAG
+    assert eldre_tekst(steg_3(klient)) is not None
+    valgt = [r for r in steg_2(klient).finn("input") if "checked" in r.attributter]
+    assert [r.attributter["value"] for r in valgt] == [FORSLAG]
+    assert len(modell.kall) == 1
 
 
 def test_json_lagring_lagrer_tekstvalget_og_avviser_ukjent_valg(klient):

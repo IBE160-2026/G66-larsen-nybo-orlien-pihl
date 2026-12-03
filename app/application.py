@@ -306,6 +306,11 @@ def er_egenredigert(arbeid: Arbeidsomrade) -> bool:
     return arbeid.tekst is not None and tekst_i_arket(arbeid) != arbeid.tekst.resultat.tekst
 
 
+def er_eldre_tekst(arbeid: Arbeidsomrade) -> bool:
+    """Svar eller teksttype er endret etter at teksten ble laget, og ikke endret tilbake."""
+    return arbeid.tekst is not None and arbeid.tekst.grunnlag != tekstgrunnlag(arbeid)
+
+
 def tekstversjon(arbeid: Arbeidsomrade) -> str | None:
     """Merker teksten slik den er nå, så noe bundet til den kan avvises etter en senere lagring."""
     if arbeid.tekst is None:

@@ -2,7 +2,7 @@
 title: 'Endre svar eller teksttype (story 3.4)'
 type: 'feature'
 created: '2026-12-03'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'a3cfc7e7b90e810ecd6af474846a554492f62df2'
@@ -68,12 +68,12 @@ context: ['{project-root}/_bmad-output/implementation-artifacts/epic-3-context.m
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `app/application.py`, `app/routes/steg_3.py`, `app/templates/steg_3.html` -- «Eldre tekst»-meldingen på steg 3 -- AC 2
-- [ ] `app/templates/makroer/dialog.html`, `app/static/dialog.js`, `app/static/stil.css`, `app/templates/steg_2.html` -- dialogen «Erstatt teksten» med `form method="dialog"` for «Behold teksten», «Lag ny tekst» som `knapp-primar` med `erstatt`, `autofocus` på «Behold teksten», id på «Lag tekst →» -- AC 3–4
-- [ ] `app/routes/steg_2.py`, `steg_2.html`, `steg_2-lagring.js` -- autolagring av tekstvalget også uten svarfelt, med test for testpar 4 (valg lagret → «Eldre tekst» på steg 3)
-- [ ] `tests/test_tekstlagring.py`, `tests/test_steg_3.py` -- radene i matrisen gjennom HTTP: melding/ingen melding, dialogens markering og knapper, ingen kall
-- [ ] `tests_nettleser/test_kjerneflyt_nettleser.py` -- dialog i ekte nettleser: fokus på «Behold teksten», Escape og «Behold teksten» lukker med fokus på «Lag tekst →», «Logg ut» er inert, «Lag ny tekst» gir ny tekst
-- [ ] `tests/maler/komponentside.html`, `README.md` (linje 76, 103–104), `deferred-work.md` (lukk avviket linje 127–128), EXPERIENCE.md (fjern merknaden «Før dialogen i story 3.4 …» linje 247)
+- [x] `app/application.py`, `app/routes/steg_3.py`, `app/templates/steg_3.html` -- «Eldre tekst»-meldingen på steg 3 -- AC 2
+- [x] `app/templates/makroer/dialog.html`, `app/static/dialog.js`, `app/static/stil.css`, `app/templates/steg_2.html` -- dialogen «Erstatt teksten» med `form method="dialog"` for «Behold teksten», «Lag ny tekst» som `knapp-primar` med `erstatt`, `autofocus` på «Behold teksten», id på «Lag tekst →» -- AC 3–4
+- [x] `app/routes/steg_2.py`, `steg_2.html`, `steg_2-lagring.js` -- autolagring av tekstvalget også uten svarfelt, med test for testpar 4 (valg lagret → «Eldre tekst» på steg 3)
+- [x] `tests/test_tekstlagring.py`, `tests/test_steg_3.py` -- radene i matrisen gjennom HTTP: melding/ingen melding, dialogens markering og knapper, ingen kall
+- [x] `tests_nettleser/test_kjerneflyt_nettleser.py` -- dialog i ekte nettleser: fokus på «Behold teksten», Escape og «Behold teksten» lukker med fokus på «Lag tekst →», «Logg ut» er inert, «Lag ny tekst» gir ny tekst
+- [x] `tests/maler/komponentside.html`, `README.md` (linje 76, 103–104), `deferred-work.md` (lukk avviket linje 127–128), EXPERIENCE.md (fjern merknaden «Før dialogen i story 3.4 …» linje 247)
 
 **Acceptance Criteria:**
 - Given steg 3, when brukeren går til steg 2 med tilbakelenken eller stegindikatoren, then er svar og valg beholdt og ingen modellkall startet.
@@ -84,6 +84,27 @@ context: ['{project-root}/_bmad-output/implementation-artifacts/epic-3-context.m
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1, 2026-12-03. Lag: blindgjennomgang (B), kanttilfeller (K) og hull i verifiseringen (V). Ingen funn krevde endring i intensjonen eller specen; rettingene sendes til samme underagent som implementerte.
+
+| Funn | Dom | Rute | Belegg |
+|---|---|---|---|
+| V1: At dialogen lukkes ved «Lag ny tekst», og at «Lager tekst …» havner på `#lag-tekst`, er ikke testet | medium | patch | Forhåndsverifisert. Nettlesertesten sjekker bare steg 3 etterpå. |
+| V2: Hjelpeteksten om svar og «← Til CV og annonse» er bare testet for testpar 4 (fravær) | medium | patch | Forhåndsverifisert: ingen test påstår at de finnes for testpar 1. |
+| B1/K1: Fokus havner på `body` etter «Lag ny tekst», fordi `#lag-tekst` er deaktivert når `close` kjører | low | avvist | Stemmer, men varer bare til neste side lastes, og «Lager tekst …» leses opp (`role="status"`). Samme som når «Lag tekst →» selv deaktiveres i dag. Rettingen krever en ny gren. |
+| B2/K4: Etter «Behold teksten» står adressen på `/tekst` (svar på POST), så omlasting ber om å sende skjemaet igjen | low | patch (README) | Stemmer. Gjeninnsending er et duplikat og viser dialogen igjen, uten kall. Samme mønster som feilsidene. PRG med engangsflagg i økten gir ny tilstand, så det dokumenteres som kjent begrensning. |
+| B3: Lagring av tekstvalget gir ingen synlig status, og regelen om autolagring uten svarfelt står ikke i EXPERIENCE.md | low | delvis patch | Status: UX definerer lagringsstatus bare under tekstfelt, og tekstvalget har aldri hatt det (avvist). Vedtaket føres inn i EXPERIENCE.md (patch). |
+| B4: Makroen setter alltid `open` og `autofocus`, så komponentsiden fokuserer midt på siden | low | avvist | Komponentsiden er en testside, ikke en appside. Alle planlagte dialoger vises av serveren. En parameter er spekulativ. |
+| B5/K2: `max-width: 60ch` fjerner nettleserens marg i smale vinduer; `padding: 28px` er ikke et token | low | patch | Appen støttes fra 1024 px, men rettingen er én linje. 28px finnes ikke i `spacing` i DESIGN.md (24 eller 32). |
+| B6: Specens AC mangler epicens femte kriterium (uendret → ingen kall) | false | avvist | Dekkes av raden «Uendret grunnlag» og testen `test_tilbake_til_steg_2_og_lag_tekst_uten_endring_…`. Rettingen ville endret specen. |
+| B7: «Finnes det svarfelt?» avgjøres to steder i `steg_2.html` | low | patch | Hjelpeteksten og tilbakelenkens tekst kan gli fra hverandre. Én variabel øverst. |
+| B8: `deferred-work.md` sier «Løst» før gjennomgangen | false | avvist | Oppføringen hører til denne grenen og blir sann ved merge. |
+| B9: Linjenumre i specen blir feil | false | avvist | Rettingen er å endre specen. |
+| B10: Frosne vedtak blander prosess og produkt | false | avvist | Rettingen er å endre specen. Vedtakene er Helles og står der de ble tatt. |
+| B11: Tab-sjekken i nettlesertesten låser Chromiums rekkefølge | low | patch | Påstanden kan heller være at fokus aldri er på et element utenfor dialogen. |
+| B12: Steg 2-lenken i stegindikatoren velges med indeks `[1]` | low | patch | Velg med `href`. |
+| K3: Makroen uten `call` gir `UndefinedError` | false | avvist | Ingen kaller den uten `call`, og kommentaren i makroen viser `call`. |
+| K5: Nettleser uten `:modal` og uten JavaScript mister hele regelen | low | avvist | `:modal` støttes i alle aktuelle nettlesere, og rettingen er en ny `@supports`-blokk. |
 
 ## Design Notes
 

@@ -1,0 +1,17 @@
+{#- Dialog (DESIGN.md og EXPERIENCE.md, «dialog»). Handlingen gis med call:
+      {% call dialog("erstatt", "Erstatt teksten", "Forklaringen.", "Behold teksten", "lag-tekst") %}
+      <button class="knapp-primar" type="submit" form="skjema">Lag ny tekst</button>
+      {% endcall %}
+    Dialogen står åpen i siden, så den virker uten JavaScript. dialog.js åpner den modalt.
+    Det trygge valget har fokus og lukker dialogen uten å sende noe (form method="dialog"), også
+    uten JavaScript. Når dialogen lukkes, går fokus til elementet med id fokus_etter. -#}
+{% macro dialog(id, tittel, forklaring, trygt_valg, fokus_etter) -%}
+<dialog class="dialog" id="{{ id }}" open data-modal data-fokus-etter="{{ fokus_etter }}" aria-labelledby="{{ id }}-tittel" aria-describedby="{{ id }}-forklaring">
+  <h2 class="dialog-tittel" id="{{ id }}-tittel">{{ tittel }}</h2>
+  <p id="{{ id }}-forklaring">{{ forklaring }}</p>
+  <div class="valgknapper">
+    <form method="dialog"><button class="knapp-sekundar" type="submit" autofocus>{{ trygt_valg }}</button></form>
+    {{ caller() }}
+  </div>
+</dialog>
+{%- endmacro %}

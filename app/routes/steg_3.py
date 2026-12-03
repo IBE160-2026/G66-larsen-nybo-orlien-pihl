@@ -1,4 +1,4 @@
-"""Steg 3: teksten, med redigering og kopiering (story 3.1–3.3)."""
+"""Steg 3: teksten, med redigering og kopiering (story 3.1–3.4)."""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -68,6 +68,7 @@ def _vis(
             "grensemelding": application.BREV_FOR_LANG,
             "brevfeil": brevfeil,
             "utdatert": utdatert,
+            "eldre_tekst": application.er_eldre_tekst(arbeid),
             "lagre_url": LAGRE_URL,
             "visning": arbeid.tekstlagring.visning,
             "sekvens": neste_sekvens or arbeid.tekstlagring.sist_mottatt + 1,

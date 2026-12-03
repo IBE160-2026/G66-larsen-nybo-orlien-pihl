@@ -126,6 +126,7 @@
 - source_spec: `spec-gh-34-rediger-og-kopier.md`
   summary: Midlertidig avvik: i stedet for den modale dialogen i story 3.4 spør steg 2 i siden før egenredigert tekst erstattes.
   evidence: Vedtatt av Helle 2026-12-01. Spørsmålet har «Behold teksten» (lenke til steg 3) og «Lag ny tekst» (knapp med `erstatt` bundet til tekstversjonen brukeren så). Story 3.4 bytter det mot dialogen med fokusfelle og Escape og gjenbruker serverregelen.
+  status: Løst 2026-12-03 (#34, story 3.4, `spec-gh-34-endre-svar-og-teksttype.md`). Steg 2 viser dialogen «Erstatt teksten» (`makroer/dialog.html`, `static/dialog.js`), modal med `showModal()`. «Behold teksten» og Escape lukker den uten å forlate steg 2, og fokus går til «Lag tekst →». Uten JavaScript står dialogen i siden, og «Behold teksten» lukker den (`form method="dialog"`). Serverregelen er uendret.
 - source_spec: `spec-gh-34-rediger-og-kopier.md`
   summary: Samordning mellom flere faner for teksten er ikke bygget. Sekvensen er per visning, så to faner mot samme tekst avviser hverandre med 409.
   evidence: Valgfritt etter AD-4 og holdt utenfor 3.3. Den fanen som får 409, viser lagret tekst med melding. Etter 409 lagrer JavaScript ikke flere endringer før siden lastes på nytt, og en oppdatering forkaster da det som ikke er lagret.
