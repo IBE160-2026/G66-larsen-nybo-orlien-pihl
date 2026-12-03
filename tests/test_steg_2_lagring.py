@@ -201,3 +201,17 @@ def test_reload_venter_pa_pagaende_lagring(flyt, monkeypatch):
         traad.join(TIMEOUT)
     assert not traad.is_alive()
     assert "Synlig etter venting" in resultat[0].text
+
+
+def test_reload_som_venter_til_fristen_forlenger_ikke_okten(flyt, monkeypatch):
+    """T-10: en omlasting som venter på en lagring som aldri kommer, er ikke aktivitet."""
+    klient, klokke = flyt
+    data = skjema(klient)
+    monkeypatch.setattr(steg_2, "VENTETID", 0)
+    sist_aktiv = okt(klient).sist_aktiv
+    klokke.gaa(60)
+    klient.cookies.set(steg_2.VENTER_COOKIE, f"{data['visning']}.1", path="/gap-analyse")
+    respons = klient.get("/gap-analyse")
+    assert respons.status_code == 200
+    assert steg_2.LAGRINGSFEIL in respons.text  # ventet til fristen uten å få lagringen
+    assert okt(klient).sist_aktiv == sist_aktiv
