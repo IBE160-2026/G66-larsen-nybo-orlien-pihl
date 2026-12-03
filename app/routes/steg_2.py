@@ -63,6 +63,9 @@ def vis_steg_2(
     forsok_id: str | None = None,
     erstatt: str = "",
     bekreftet_erstatning: str = "",
+    endre: bool = False,
+    bekreft_visning: str = "",
+    bekreft_sekvens: int = 0,
     status: int | None = None,
 ) -> HTMLResponse:
     """Vis bare en godkjent analyse. Handlingsadresser kommer fra søknadsflyten."""
@@ -83,7 +86,7 @@ def vis_steg_2(
             "svar": normaliserte_svar,
             "demosvar": demosvar or {},
             "fokuser_overskrift": fokuser_overskrift
-            and not (svarfeil or har_feltfeil or modellfeil or erstatt or lagringsfeil),
+            and not (svarfeil or har_feltfeil or modellfeil or erstatt or endre or lagringsfeil),
             "svargrense": SVARGRENSE,
             "svargrense_visning": SVARGRENSE_VISNING,
             "varselgrense": (SVARGRENSE * 9 + 9) // 10,
@@ -104,6 +107,9 @@ def vis_steg_2(
             "forsok_id": forsok_id,
             "erstatt": erstatt,
             "bekreftet_erstatning": bekreftet_erstatning,
+            "endre": endre,
+            "bekreft_visning": bekreft_visning,
+            "bekreft_sekvens": bekreft_sekvens,
         },
         status_code=status or (422 if svarfeil else 200),
     )
@@ -124,9 +130,12 @@ def vis_okt(
     forsok_id: str | None = None,
     erstatt: str = "",
     bekreftet_erstatning: str = "",
+    endre: bool = False,
     status: int | None = None,
 ) -> Response:
-    """Steg 2 slik økten er nå. Kalles med øktlåsen holdt."""
+    """Steg 2 slik økten er nå. Kalles med øktlåsen holdt. `endre` viser dialogen «Endre CV eller
+    annonse», bundet til svarvisningen og sekvensen som er lagret nå.
+    """
     analysert = okt.arbeid.analysert
     if analysert is None:
         return RedirectResponse("/", status_code=303)
@@ -151,6 +160,9 @@ def vis_okt(
         forsok_id=forsok_id,
         erstatt=erstatt,
         bekreftet_erstatning=bekreftet_erstatning,
+        endre=endre,
+        bekreft_visning=okt.arbeid.svarlagring.visning,
+        bekreft_sekvens=okt.arbeid.svarlagring.sist_lagret,
         status=status,
     )
 
@@ -182,7 +194,11 @@ async def gap_analyse_side(request: Request) -> Response:
         sti="/gap-analyse",
         hent=hent,
         vis=lambda okt, neste_sekvens, feil: vis_okt(
-            request, okt, neste_sekvens=neste_sekvens, lagringsfeil=feil
+            request,
+            okt,
+            neste_sekvens=neste_sekvens,
+            lagringsfeil=feil,
+            endre="endre" in request.query_params,
         ),
     )
 

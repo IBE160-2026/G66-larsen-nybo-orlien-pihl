@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from styrt_modell import TIMEOUT, StyrtModelloppgave, i_tradd
 
-from app import application, documents
+from app import application
 from app.config import Settings
 from app.main import create_app
 from app.models.contracts import Mockscenario, Modellkonfigurasjonsfeil, Modellresultat
@@ -24,13 +24,12 @@ from tests.test_documents import TESTPAR
 from tests.test_maler import Element, les
 from tests.test_okter import MINUTT, Klokke, logg_inn_som_testbruker
 from tests.test_steg_1 import (
-    ANNONSE,
     CV,
     SCENARIOER,
     analyser,
     arbeid,
-    csrf,
     fokusert,
+    forkast,
     knapper,
     okt,
     send,
@@ -579,8 +578,8 @@ def test_sent_tekstsvar_publiseres_aldri(klient, klokke, monkeypatch, avbrudd):
                 assert klient.post("/gap-analyse/svar", data=nytt).status_code == 303
             elif avbrudd == "nytt_valg":
                 assert_laget(lag(klient, valg=FORSLAG))
-            else:  # uten svar og tekst er steg 1 ulåst
-                assert send(klient, "behold", cv="Ny CV").status_code == 303
+            else:  # bekreftet forkasting av analysen
+                assert forkast(klient).status_code == 303
         finally:
             styring.slipp()
             traad.join(TIMEOUT)
@@ -684,7 +683,7 @@ def test_for_stort_skjema_avvises_uten_kall(klient, modell):
 def test_skjema_uten_analyse_gir_409_pa_steg_1(klient, modell):
     til_steg_2(klient)
     data = skjema(klient)
-    assert send(klient, "behold", cv="Nytt grunnlag").status_code == 303
+    assert forkast(klient).status_code == 303
     respons = lag(klient, data)
     assert respons.status_code == 409
     assert "En nyere handling er allerede lagret." in respons.text
@@ -860,47 +859,6 @@ def test_tekst_uten_tekst_sender_brukeren_videre(klient, modell, tilstand, mal):
     assert modell.kall == []
 
 
-@pytest.mark.parametrize("under_lesingen", ["tekst-uten-svar", "lagret-svar"])
-def test_sen_filinnlesing_sletter_ikke_tekst_eller_svar_fra_mens_filen_ble_lest(
-    klient, monkeypatch, under_lesingen
-):
-    til_steg_2(klient)
-    token = csrf(klient)
-    # Samme grunnlag som analysen, så den første lagringen i «les-fil» beholder den
-    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
-    uttrekk = StyrtModelloppgave(documents.LestFil("CV fra filen"))
-    monkeypatch.setattr(documents, "les_cv_fil", lambda *_: uttrekk())
-
-    def last_opp():
-        return send(egen, "les-fil", token=token, fil=("ny.txt", b"ny"), **felter)
-
-    with _samtidig(klient) as egen:
-        traad, svar = i_tradd(last_opp)
-        try:
-            uttrekk.vent_til_startet()
-            if under_lesingen == "tekst-uten-svar":
-                assert_laget(lag(klient))
-            else:
-                data = skjema(klient, svar="Jeg har ikke førerkort")
-                assert klient.post("/gap-analyse/svar", data=data).status_code == 303
-            cv, analysert = arbeid(klient).cv, arbeid(klient).analysert
-            tekst, lagret_svar = arbeid(klient).tekst, dict(arbeid(klient).svar)
-        finally:
-            uttrekk.slipp()
-            traad.join(TIMEOUT)
-    assert not traad.is_alive()
-    assert (tekst is not None, bool(lagret_svar)) == (
-        under_lesingen == "tekst-uten-svar",
-        under_lesingen == "lagret-svar",
-    )
-    assert svar[0].status_code == 409
-    assert "Bekreft at analyse, svar og tekst skal forkastes" in svar[0].text
-    assert analysert is not None
-    assert (arbeid(klient).cv, arbeid(klient).svar) == (cv, lagret_svar)
-    assert arbeid(klient).analysert is analysert
-    assert arbeid(klient).tekst is tekst
-
-
 def test_utlogging_fra_steg_3_sletter_teksten(klient):
     til_steg_2(klient)
     assert_laget(lag(klient))
@@ -918,7 +876,7 @@ def test_en_tekst_uten_svar_laser_steg_1_til_grunnlaget_forkastes(klient, modell
     assert arbeid(klient).svar == {}
     side = vis(klient)
     assert "readonly" in side.med_id("cv").attributter
-    assert "Du har lagrede svar eller en tekst til denne analysen." in side.tekst
+    assert "CV-en og annonsen er analysert." in side.tekst
     avvist = analyser(klient, cv=CV, annonse=annonse, **stilling(klient))
     assert avvist.status_code == 409
     assert "Bekreft at analyse, svar og tekst skal forkastes" in avvist.text
@@ -926,8 +884,8 @@ def test_en_tekst_uten_svar_laser_steg_1_til_grunnlaget_forkastes(klient, modell
         assert send(klient, handling, fil=fil, cv=cv, annonse=annonse).status_code == 409
     assert arbeid(klient).tekst is not None
 
-    bekreft = send(klient, "endre-grunnlag")
-    assert "Analysen, svarene og teksten slettes" in bekreft.text
+    bekreft = klient.get("/?endre")
+    assert "Svarene, gap-analysen og teksten, også det du har redigert, forkastes." in bekreft.text
     felter = {
         felt.attributter["name"]: felt.attributter["value"]
         for felt in les(bekreft.text).finn("input")

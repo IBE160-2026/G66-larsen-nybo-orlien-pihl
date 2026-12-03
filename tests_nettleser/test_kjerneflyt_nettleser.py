@@ -2,7 +2,7 @@
 
 Dekker det HTTP-testene i `tests/test_kjerneflyt.py` ikke ser: fokus etter stegbytte og ved feil,
 autolagringen i steg 2, sideoppdatering mens en redigering ennå ikke er kvittert, og den modale
-dialogen «Erstatt teksten» (story 3.4).
+dialogene «Erstatt teksten» (story 3.4) og «Endre CV eller annonse» (story 3.5).
 """
 
 import json
@@ -200,6 +200,69 @@ def test_dialogen_erstatt_teksten(side):
     assert "Redigert av meg" not in tekst
     assert all(linje.startswith("- ") for linje in tekst.split("\n"))
     assert server.kall == (1, 2)
+
+
+def test_dialogen_endre_cv_eller_annonse(side):
+    """Story 3.5: fra steg 2 og steg 1 er fokus på «Avbryt», Escape og «Avbryt» gir fokus tilbake
+    til knappen, og «Forkast og endre» låser opp steg 1 uten at noe kalles.
+    """
+    page, server = side.page, side.server
+    logg_inn(page)
+    analyser_testpar_1(page)
+    endre = page.locator("#endre-grunnlag")
+    dialog = page.locator("dialog#endre")
+
+    def apne_fra(lenke):
+        lenke.click()
+        expect(dialog).to_be_visible()
+        assert dialog.evaluate("dialog => dialog.matches(':modal')")
+        expect(dialog.get_by_role("button", name="Avbryt")).to_be_focused()
+
+    apne_fra(endre)
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+    # Resten av siden, også «Logg ut», kan ikke brukes mens dialogen er åpen
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        assert page.evaluate(
+            "() => document.activeElement === document.body"
+            " || document.activeElement.closest('dialog') !== null"
+        )
+    page.locator("header button").click(force=True)  # treffer den mørke bakgrunnen
+    expect(dialog).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(endre).to_be_focused()
+    apne_fra(endre)
+    dialog.get_by_role("button", name="Avbryt").click()
+    expect(dialog).to_be_hidden()
+    expect(endre).to_be_focused()
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+
+    # Steg 1 er låst etter analysen, og dialogen virker også derfra
+    page.get_by_role("navigation", name="Steg").get_by_role("link", name="CV og annonse").click()
+    expect(page.locator("h1")).to_contain_text("Steg 1 av 3")
+    expect(page.locator("#cv")).to_have_attribute("readonly", "")
+    expect(page.locator(".melding-info").first).to_contain_text("CV-en og annonsen er analysert.")
+    apne_fra(endre)
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(endre).to_be_focused()
+    expect(page.locator("#cv")).to_have_attribute("readonly", "")
+
+    apne_fra(endre)
+    dialog.get_by_role("button", name="Forkast og endre").click()
+    expect(dialog).to_have_count(0)
+    expect(page.locator("#cv")).not_to_have_attribute("readonly", "")
+    expect(page.locator("#cv")).to_be_focused()
+    expect(page.locator("#cv")).to_have_value(
+        re.compile("Ida Testesen")
+    )  # CV og annonse er beholdt
+    analyser(page)  # uendret grunnlag
+    expect(
+        page.get_by_text("Endre CV-en eller annonsen før du analyserer på nytt.")
+    ).to_be_visible()
+    expect(page.locator("h1")).to_contain_text("Steg 1 av 3")
+    assert server.kall == (1, 0)
 
 
 def test_ukvittert_svar_overlever_sideoppdatering(side):

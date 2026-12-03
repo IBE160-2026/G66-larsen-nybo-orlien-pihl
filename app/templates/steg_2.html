@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
 {% from "makroer/melding.html" import melding, eksempelmelding %}
-{% from "makroer/dialog.html" import dialog %}
+{% from "makroer/dialog.html" import dialog, endre_dialog %}
 
 {% set aktivt_steg = 2 %}
 {% set steg_lenker = {1: endre_url, 3: steg_3_url} %}
@@ -18,6 +18,7 @@
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}{{ eksempelmelding(eksempelmerknad) }}{% endif %}
+{% if endre %}{{ endre_dialog(csrf_token, bekreft_visning, bekreft_sekvens) }}{% endif %}
 {% if erstatt %}
 {% call dialog("erstatt", "Erstatt teksten", "Du har redigert teksten. Lager du ny, erstattes endringene dine.", "Behold teksten", "lag-tekst") %}
 <button class="knapp-primar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="erstatt" value="{{ erstatt }}" data-lag-tekst>Lag ny tekst</button>
@@ -173,7 +174,7 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" href="{{ steglenke(endre_url) }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svarfelt_lagres else "Endre CV eller annonse" }}</a>{% endif %}
+{% if endre_url %}<a class="knapp-sekundar" id="endre-grunnlag" href="/gap-analyse?endre" data-vent-pa-svar>← Endre CV eller annonse</a>{% endif %}
 {% if svarfelt_lagres %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
@@ -258,5 +259,5 @@
 <script src="/static/lagring.js"></script>
 <script src="/static/steg_2-lagring.js"></script>
 {% endif %}
-{% if erstatt %}<script src="/static/dialog.js"></script>{% endif %}
+{% if erstatt or endre %}<script src="/static/dialog.js"></script>{% endif %}
 {% endblock %}
