@@ -115,5 +115,6 @@
 - [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #82: gjennomgå på nytt mot punktene i kommentaren på #78 før den merges
 - [ ] 2026-12-03 [review-pr77](981-2026-12-03-11-03-20-review-pr77.md) — `lagre_svar` i `app/routes/steg_2.py` svarer med rå JSON (400) til et vanlig HTML-skjema ved lesefeil (f.eks. `%FF`). Steg 3 viser HTML. Opprett issue
 - [ ] 2026-12-03 [review-pr77](981-2026-12-03-11-03-20-review-pr77.md) — `tests/test_steg_2_lagring.py:54`: meldingen sier `Svarlagring`, klassen heter nå `Sekvenslagring`
+- [ ] 2026-12-03 [endre-svar-og-teksttype](980-2026-12-03-12-44-14-endre-svar-og-teksttype.md) — PR #102 (story 3.5): flette `main` inn og løse konflikten i `sprint-status.yaml` etter merge av #97 (3-4 `done`, 3-5 `review`)
 - [ ] 2026-12-03 [endre-svar-og-teksttype](980-2026-12-03-12-44-14-endre-svar-og-teksttype.md) — #34 (story 3.4): sjekke dialogen «Erstatt teksten» manuelt i Edge ved 1024 og 1440 px, med og uten JavaScript (bare sjekket i Chromium)
 - [ ] 2026-12-03 [endre-svar-og-teksttype](980-2026-12-03-12-44-14-endre-svar-og-teksttype.md) — si fra til Elisabeth (#35, story 3.5) at dialogmakroen `makroer/dialog.html` og `dialog.js` kan brukes til «Endre CV eller annonse»
