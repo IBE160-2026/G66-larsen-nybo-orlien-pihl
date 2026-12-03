@@ -1,7 +1,8 @@
 """Tester av «Lag tekst» og steg 3 gjennom HTTP (story 3.1–3.2, issue #34).
 
-«Lager tekst …», skrivebeskyttede felt og samspillet med autolagringen skjer i nettleseren og
-dekkes ikke her. Testene sender skjemaet slik serveren viser det.
+«Lager tekst …» og sperren mot dobbelttrykk skjer i nettleseren og dekkes ikke her. Redigering og
+lagring av teksten (story 3.3) testes i `test_tekstlagring.py`. Testene sender skjemaet slik
+serveren viser det.
 """
 
 import json
@@ -210,17 +211,23 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     assert fokusert(steg_3(klient)) == []  # sideoppdatering
     assert len(modell.kall) == 1
     brev = side.med_id("brev")
-    assert brev.tag == "textarea" and "readonly" in brev.attributter
+    assert brev.tag == "textarea" and "readonly" not in brev.attributter
     assert brev.forelder.forelder.klasser == ["brev-ark"]
-    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == ["/", "/gap-analyse"]
+    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == [
+        "/?via=steg",
+        "/gap-analyse?via=steg",
+    ]
     linje = side.en("div", "handlingslinje")
     assert [a.tekst for a in linje.finn("a")] == ["← Endre svar eller tekstvalg"]
-    assert linje.en("a").attributter["href"] == "/gap-analyse"
-    assert not linje.finn("button")
-    assert [s.attributter["src"] for s in side.finn("script")] == ["/static/handlingslinje.js"]
+    assert linje.en("a").attributter["href"] == "/gap-analyse?via=steg"
+    assert [s.attributter["src"] for s in side.finn("script")] == [
+        "/static/handlingslinje.js",
+        "/static/lagring.js",
+        "/static/steg_3.js",
+    ]
     # Etter første tekst lenker de andre stegene til steg 3
     for annen_side in (steg_2(klient), vis(klient)):
-        assert "/tekst" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
+        assert "/tekst?via=steg" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
 
 
 @pytest.mark.parametrize("valg", TEKSTVALG)
@@ -253,7 +260,8 @@ def test_testparene_gir_tekst_og_kildegrunnlag_i_begge_typer(klient, scenario_id
         *[["Fra CV-en din", f"«{krav['kilde']}»"] for krav in dekket],
         *[[krav["krav"], "Ikke nevnt i teksten"] for krav in mangler],
     ]
-    assert side.en("aside").en("h2").tekst == "Teksten bygger på"
+    overskrifter = [h2.tekst for h2 in side.en("aside").finn("h2")]
+    assert overskrifter == ["Før du sender", "Teksten bygger på"]
     assert GRUNNLAGSMERKE in side.en("aside").tekst
     assert veiledning(side) == [
         f"{krav['krav']} er et krav i annonsen. CV-en dokumenterer det ikke. "

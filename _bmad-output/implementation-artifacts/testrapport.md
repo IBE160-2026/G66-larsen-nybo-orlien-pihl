@@ -4,7 +4,7 @@ Rapporten samler testkjøringer, runder mot ekte modell, manuelle kontroller, in
 
 ## Testkjøringer
 
-Automatiske tester i mock, kjørt med `uv run pytest` slik README beskriver. De krever verken nøkkel, nettverk eller nettleser.
+Automatiske tester i mock, kjørt med `uv run pytest` slik README beskriver. De krever verken nøkkel, nettverk eller nettleser. Nettlesertestene (story 5.2) har egen kommando og krever Chromium fra Playwright.
 
 | Dato | Commit | Ansvarlig | Miljø | Kommando | Resultat |
 |---|---|---|---|---|---|
@@ -12,6 +12,11 @@ Automatiske tester i mock, kjørt med `uv run pytest` slik README beskriver. De 
 | 2026-12-02 | `66adaea` | Elisabeth | Som over | `uv run pytest tests/test_kjerneflyt.py` | 24 av 24 bestått (story 5.1) |
 | 2026-12-02 | `61a0370` (gren `miranda-33-verifisering`) | Miranda | Python 3.12.14, uv-låst miljø, pypdf 7.2.0 | `uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"` | 26 T-8/T-9-tester bestått; gjennomført før senere integrasjon i `main` |
 | 2026-12-02 | `61a0370` (samme gren) | Miranda | Som over | `uv run pytest` | 681 bestått, 0 feilet; Ruff lint og format besto på grenen |
+| 2026-12-03 | `bc75ecb` (gren `gh-37-nettlesertest`) | Elisabeth | Windows 11, Python 3.12.11, Playwright 1.65.3, headless Chromium | `uv run --group nettleser pytest tests_nettleser` | 4 av 4 bestått, tre kjøringer på rad (ca. 6 s hver) (story 5.2) |
+| 2026-12-03 | Som over | Elisabeth | Som over | `uv run pytest` | 707 bestått, 0 feilet (ca. 2 min, ingen Playwright-import). Tallet er før HTTP-testen for øktfristen ble lagt til, se story 5.2 |
+| 2026-12-03 | `bc75ecb` | Elisabeth | Som over | `uv run pytest` og `uv run --group nettleser pytest tests_nettleser` | 708 bestått, 0 feilet, etter rettingene fra KI-gjennomgangen. Nettlesertestene: 4 av 4 bestått, tre kjøringer på rad |
+
+Antallet gikk fra 679 til 707 fordi andre PR-er, blant dem #75, ble merget mellom de to kjøringene.
 
 ### Story 5.1: kjerneflyten i mock
 
@@ -27,6 +32,31 @@ Automatiske tester i mock, kjørt med `uv run pytest` slik README beskriver. De 
 Kopiering og fokus i nettleseren dekkes av story 5.2.
 
 **Funn under arbeidet:** Det første utkastet til testen (KI-generert) forventet at en ny analyse med uendret inndata etter at teksten var laget, skulle gå rett til steg 2. Appen svarte 409. Det var testen som tok feil: FR-21 låser grunnlaget så snart det finnes svar eller tekst. Kontrollen av uendret analyse ble flyttet til steg 2 før svarene, og låsen ble lagt til som egen kontroll.
+
+### Story 5.2: kjerneflyten i nettleseren
+
+`tests_nettleser/test_kjerneflyt_nettleser.py` kjører appen i mock i samme prosess (loopback, ledig port, midlertidig database, styrt klokke) og styrer headless Chromium med Playwright. Modellkallene telles på serveren med `tests/tellemodell.py`, som også brukes av story 5.1. Alle forespørsler utenfor testserveren stoppes, og testen feiler hvis det kom noen.
+
+| Test | Hva den kontrollerer |
+|---|---|
+| `test_hele_flyten_fra_innlogging_til_tekst` | Innlogging, testpar 1 limt inn, «Analyser kravene» to ganger, svar på førerkortkravet, «Lag tekst». Teksten i steg 3 har innledningen og svaret, «Teksten bygger på» viser svaret. Ett analysekall og ett tekstkall. |
+| `test_fokus_pa_overskriften_ved_stegbytte` | Fokus står på `h1` etter analysen, etter «Lag tekst» og etter klikk på «Gap-analyse» og «CV og annonse» i stegindikatoren. |
+| `test_fokus_pa_forste_ugyldige_felt_i_steg_1` | Tom CV og annonse gir fokus og `aria-invalid="true"` på CV-feltet. Gyldig CV og tom annonse gir fokus på annonsefeltet. Ingen modellkall. |
+| `test_ukvittert_svar_overlever_sideoppdatering` (T-10) | Lagringen holdes igjen på serveren til omlastingen av steg 2 har startet, og testen kontrollerer at nøyaktig én lagring måtte vente. Etter omlasting vises svaret med «Lagret i økten» og uten lagringsfeil, og lagringen er registrert som aktivitet. En ny omlasting endrer ikke `sist_aktiv` for økten. Ingen modellkall. |
+| `tests/test_steg_2_lagring.py::test_reload_som_venter_til_fristen_forlenger_ikke_okten` (T-10, HTTP) | En omlasting med cookien `steg2_venter` for en lagring som aldri kommer, venter til fristen (satt til 0 i testen), viser lagringsfeilen og endrer ikke `sist_aktiv`. Feiler hvis `GET /gap-analyse` registrerer aktivitet (kontrollert med en midlertidig mutasjon). |
+
+**Mutasjoner.** Hver test ble kjørt mot en midlertidig endret app for å vise at den faktisk fanger feilen. Endringene ble tilbakestilt etterpå.
+
+| Mutasjon | Test som feilet |
+|---|---|
+| `autofocus` fjernet fra overskriften i `makroer/sideoverskrift.html` | `test_fokus_pa_overskriften_ved_stegbytte` (`h1` ikke fokusert) |
+| Linjen som setter cookien `steg2_venter` i `planlegg()` i `steg_2-lagring.js` fjernet | `test_ukvittert_svar_overlever_sideoppdatering` (svarfeltet tomt etter omlasting) |
+| Fokus på første ugyldige felt fjernet i `routes/steg_1.py` | `test_fokus_pa_forste_ugyldige_felt_i_steg_1` (`#cv` ikke fokusert) |
+| Mock lar være å ta med svaret i teksten (`models/mock.py`) | `test_hele_flyten_fra_innlogging_til_tekst` |
+
+**Funn under arbeidet:** Den første KI-genererte T-10-testen holdt ikke lagringen igjen. Siden serveren kjører i samme prosess, rakk lagringen som regel å bli kvittert før omlastingen, så testen ville bestått også uten cookie-markeringen i `steg_2-lagring.js`. Alle tre gjennomgangslagene fant dette. Testen holder nå `POST /gap-analyse/svar` på serveren til omlastingen har startet, og kontrollerer at lagringen måtte vente på omlastingen. En lagring telles bare når den faktisk venter. Mutasjonen over viser at den nå feiler uten markeringen. Gjennomgangen fant også at `Tellemodell` var duplisert og at oppsettet kunne henge uten melding. Begge er rettet.
+
+Kopiering av teksten og T-10 i steg 3 legges til når story 3.3 (PR #77) er på `main`.
 
 ### T-8/T-9 – gap-analyse og ansettelsesvilkår i mock
 

@@ -24,7 +24,7 @@ from app.models.contracts import (
     Modellkonfigurasjonsfeil,
     Modellresultat,
 )
-from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Svarlagring, Tekstgrunnlag
+from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Sekvenslagring, Tekstgrunnlag
 from app.soknadstekst import STANDARDVALG, TEKSTFEIL, UgyldigTekst, bygg_soknadstekst
 
 CV_TOMT = "CV-feltet er tomt. Lim inn CV-teksten eller last opp en fil."
@@ -44,10 +44,18 @@ MODELL_IKKE_SATT_OPP = (
 )
 INGEN_SVAR = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
+BREVGRENSE = 10_000  # tegn i den redigerte teksten, der et linjeskift teller som ett
+BREVGRENSE_VISNING = f"{BREVGRENSE:,}".replace(",", " ")
+BREV_FOR_LANG = f"Teksten er over {BREVGRENSE_VISNING} tegn. Kort den ned."
+BREV_UGYLDIG = "Teksten inneholder tegn som ikke kan lagres. Fjern dem og prøv igjen."
 
 
 class UgyldigModellresultat(Exception):
     """Modellresultatet besto ikke valideringen."""
+
+
+class UgyldigBrev(ValueError):
+    """Den redigerte teksten kan ikke lagres. Meldingen er klar til å vises."""
 
 
 @dataclass(frozen=True)
@@ -87,7 +95,17 @@ def forkast_analyse(arbeid: Arbeidsomrade) -> None:
     arbeid.tekst = None
     arbeid.tekstvalg = STANDARDVALG
     arbeid.svarlagring.varsle()
-    arbeid.svarlagring = Svarlagring()
+    arbeid.svarlagring = Sekvenslagring()
+    _nullstill_redigering(arbeid)
+
+
+def _nullstill_redigering(arbeid: Arbeidsomrade) -> None:
+    """En ny eller forkastet tekst får tom redigering og ny lagringsfølge, så sene lagringer til den
+    gamle teksten avvises.
+    """
+    arbeid.redigert = None
+    arbeid.tekstlagring.varsle()
+    arbeid.tekstlagring = Sekvenslagring()
 
 
 def er_laast(arbeid: Arbeidsomrade) -> bool:
@@ -274,3 +292,47 @@ def last_eksempel(arbeid: Arbeidsomrade, *, bekreftet: bool = False) -> None:
     _sett_annonse(arbeid, eksempelet.annonse)
     arbeid.eksempelstatus = "lagt-inn"
     _forkast_utdatert_analyse(arbeid)
+
+
+def tekst_i_arket(arbeid: Arbeidsomrade) -> str | None:
+    """Teksten brukeren ser: siste redigering, ellers den genererte. None uten tekst."""
+    if arbeid.tekst is None:
+        return None
+    return arbeid.tekst.resultat.tekst if arbeid.redigert is None else arbeid.redigert
+
+
+def er_egenredigert(arbeid: Arbeidsomrade) -> bool:
+    """Teksten i arket er ulik den genererte."""
+    return arbeid.tekst is not None and tekst_i_arket(arbeid) != arbeid.tekst.resultat.tekst
+
+
+def tekstversjon(arbeid: Arbeidsomrade) -> str | None:
+    """Merker teksten slik den er nå, så noe bundet til den kan avvises etter en senere lagring."""
+    if arbeid.tekst is None:
+        return None
+    lagring = arbeid.tekstlagring
+    return f"{lagring.visning}.{lagring.sist_lagret}"
+
+
+def valider_redigert_tekst(tekst: object) -> str:
+    """Teksten med LF som linjeskift. Den kuttes aldri: en for lang tekst avvises i sin helhet."""
+    if not isinstance(tekst, str):
+        raise UgyldigBrev(BREV_UGYLDIG)
+    try:
+        tekst.encode("utf-8")
+    except UnicodeEncodeError:
+        raise UgyldigBrev(BREV_UGYLDIG) from None
+    tekst = normaliser_linjeskift(tekst)
+    if len(tekst) > BREVGRENSE:
+        raise UgyldigBrev(BREV_FOR_LANG)
+    return tekst
+
+
+def lagre_redigert_tekst(arbeid: Arbeidsomrade, tekst: str) -> None:
+    arbeid.redigert = tekst
+
+
+def publiser_tekst(arbeid: Arbeidsomrade, tekst: LagetTekst) -> None:
+    """En ny generert tekst erstatter den gamle og eventuelle redigeringer."""
+    arbeid.tekst = tekst
+    _nullstill_redigering(arbeid)

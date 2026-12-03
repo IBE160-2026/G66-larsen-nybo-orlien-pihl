@@ -4,7 +4,7 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan ikke redigeres i appen eller kopieres med en knapp ennå, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan redigeres og kopieres. Det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
 
 ## Forutsetninger
 
@@ -55,7 +55,7 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 og av den redigerte teksten i steg 3 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
 
@@ -80,7 +80,7 @@ Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et
 
 ## Steg 3: Teksten
 
-Steg 3 viser søknadsbrevet eller formuleringsforslagene, foreløpig skrivebeskyttet. Ved siden av står «Teksten bygger på» med stilling, arbeidsgiver, CV-sitatene, svarene dine og om hvert manglende krav er besvart eller ikke nevnt i teksten. Serveren setter sammen listen fra analysen og svarene, ikke fra modellens svar. Under brevet kan det stå veiledning som ikke er del av søknaden. «← Endre svar eller tekstvalg» går tilbake til steg 2. Teksten på steg 3 er uendret til du trykker «Lag tekst» igjen og det lykkes.
+Steg 3 viser søknadsbrevet eller formuleringsforslagene i et redigerbart felt. Endringene lagres fortløpende i økten («Lagrer …», så «Lagret i økten»), står igjen etter omlasting og er begrenset til 10 000 tegn (for lang tekst lagres ikke, og kuttes aldri). «Kopier tekst» kopierer bare feltets innhold, ikke veiledningen. Tillater ikke nettleseren kopiering, markeres teksten, og du bes trykke Ctrl+C. «Før du sender» har to råd og punktet «Kopier teksten», som hakes av etter kopiering og åpnes igjen når teksten endres. Uten JavaScript finnes ikke «Kopier tekst», og «Lagre teksten» lagrer teksten. Haken «Kopier teksten» huskes ikke etter sidebytte eller sideoppdatering. Ved siden av står «Teksten bygger på» med stilling, arbeidsgiver, CV-sitatene, svarene dine og om hvert manglende krav er besvart eller ikke nevnt i teksten. Serveren setter sammen listen fra analysen og svarene, ikke fra modellens svar. Under brevet kan det stå veiledning som ikke er del av søknaden. «← Endre svar eller tekstvalg» går tilbake til steg 2. Teksten på steg 3 er uendret til du trykker «Lag tekst» igjen og det lykkes.
 
 I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for eksempel «Jeg har ikke førerkort» eller «Jeg øvelseskjører til klasse B» i testpar 1. Skriver du noe annet, står svaret i «Teksten bygger på», og veiledningen sier «Mock brukte ikke svaret ditt om <krav>.»
 
@@ -103,7 +103,7 @@ uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 
 ## Kjente begrensninger i steg 1–3
 
-- Teksten kan ikke redigeres, og «Kopier tekst» og «Før du sender» mangler (story 3.3). Du kan markere teksten og kopiere den selv.
+- Trykker du «Lag tekst» over en tekst du har redigert, og svar eller teksttype er endret, spør steg 2 i siden om du vil erstatte den («Behold teksten» eller «Lag ny tekst»). Den modale dialogen kommer med story 3.4. Omlasting før kvittering og fokus ved feil har ingen automatisk test, bare manuelle steg i `deferred-work.md`. «Kopier tekst» når utklippstavlen avviser, testes mot en falsk DOM i Node (se «Tester og kodestil»), men selve kopieringen i nettleseren er manuell.
 - Endrer du et svar etter at teksten er laget, varsler ikke steg 3 om at teksten er eldre enn svaret (story 3.4). Når ingen krav mangler, finnes det ingen autolagring, og da huskes et nytt valg av teksttype først når du trykker «Lag tekst».
 - I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
@@ -135,7 +135,32 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
+
+### Nettlesertester
+
+`tests_nettleser/` kjører kjerneflyten med testpar 1 i en ekte nettleser (headless Chromium): innlogging, analyse, svar i steg 2 og teksten i steg 3, fokus ved stegbytte og ved feil, og at et svar som ikke er lagret ennå, overlever en sideoppdatering. Appen startes automatisk i mock-modus på `127.0.0.1` med en midlertidig database, så du skal ikke starte den selv. Testene krever ingen nøkkel, og forespørsler utenfor testserveren stoppes.
+
+Nettlesertestene ligger i en egen avhengighetsgruppe, `nettleser`, så `uv sync` og `uv run pytest` virker uten nettleser. Derfor må **alle** kommandoene under ha med `--group nettleser`. Første gang lastes Playwright-pakkene og Chromium ned (ca. 200 MB til sammen).
+
+Installer Chromium én gang:
+
+```sh
+uv run --group nettleser playwright install chromium              # Windows og macOS
+uv run --group nettleser playwright install --with-deps chromium  # Linux (installerer også systempakker, kan be om sudo-passord)
+```
+
+`--with-deps` installerer systempakkene med `apt` og virker derfor på Debian, Ubuntu og lignende distribusjoner. På andre Linux-distribusjoner må Chromiums systempakker installeres på annen måte.
+
+Kjør testene:
+
+```sh
+uv run --group nettleser pytest tests_nettleser
+```
+
+Kopiering av teksten og redigering i steg 3 er ikke dekket ennå av nettlesertestene. De legges til i en oppfølgings-PR nå som story 3.3 (PR #77) er merget. Til da kjøres JavaScript-delen av steg 3 i Node (over).
+
+Regel for gruppa: PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene før PR, så fokus og autolagring ikke brytes uten at noen merker det.
 
 ## Planlegging og prosess
 
@@ -159,8 +184,9 @@ Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn
 
 | Mappe eller fil | Innhold |
 |---|---|
-| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js` og `steg_2-lagring.js`) |
-| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
+| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg, og `lagring.py` med det steg 2 og 3 har felles for lagring underveis), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js`, `lagring.js` (felles lagring underveis), `steg_2-lagring.js` og `steg_3.js`) |
+| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. `tests/js/` har selen som kjører JavaScript i Node. |
+| `tests_nettleser/` | Nettlesertester av kjerneflyten med Playwright. Kjøres med egen kommando, se «Nettlesertester». |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |
