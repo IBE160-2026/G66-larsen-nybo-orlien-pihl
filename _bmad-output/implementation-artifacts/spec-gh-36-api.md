@@ -51,6 +51,14 @@ Deaktivert transport, utilstrekkelig bekreftet restbudsjett og manglende verifis
 
 Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og utheving kan variere. Serveren godtar én avslutning med en signaturlinje, forkaster den modellskrevne signaturen og setter inn navnet utledet fra CV-en eller plassholderen. Ekstra tekstlinjer etter hilsenen blir avvist. Gjenkjennelig søkeridentitet tas ut av CV-grunnlaget før sending. Brevåpningen og brødteksten omfattes fortsatt av modellkontrakten og må vurderes mot de fiktive fasitene før ekte testing.
 
+### Oppfølging av Helles gjennomgang 3. desember 2026
+
+- **Rettet i denne PR-grenen:** Internmarkørene `[navn fjernet]` og `[e-post fjernet]` avvises nå dersom modellen gjengir dem i søknadsbrev eller formuleringer. Instruksjonen ber også modellen utelate dem. Avvisning brukes fremfor stille tekstendring; feil håndteres som ugyldig modellresultat.
+- **Rettet:** Gjenkjenning av CV-navn med bindestrek og apostrof samt varierende mellomrom rundt `Navn :` bruker nå samme mønster for signatur og fjerning før transport. `Med vennlig hilsen` kan normaliseres til standardavslutningen.
+- **Dokumentert:** `SUPERSOKER_OPENAI_MODELL` i README og forskjellen på API-rutenes budsjettmeldinger og terminaløvelsens samlede avvisningsmelding.
+- **Tester lagt til:** Regresjonstester med fiktivt CV-grunnlag og falsk transport for navn og personvernmarkører. De er **ikke kjørt på nytt** i denne oppfølgingen; tidligere rapporterte 684 beståtte pytest gjelder en eldre commit og skal ikke brukes som resultat for disse rettelsene.
+- **Fortsatt åpent før ekte modelltest:** Helles øvrige funn i PR #78, særlig inputgrense 16 000 byte versus inntil 10 000 tegn per dokumentfelt, streng tidsfrist også for DNS og trygg låsfil på Unix. Prosessbundet terminaloppstart og real HTTPS-transport er fortsatt ikke implementert. Kontroller konservativ maksimal kostnad og kjør hele testsettet før eventuell merge og aktivering.
+
 ### Hvorfor AD-6 har flere mekanismer
 
 | Mekanisme | Hva den sikrer |
