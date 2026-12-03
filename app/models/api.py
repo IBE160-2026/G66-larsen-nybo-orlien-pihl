@@ -22,7 +22,8 @@ from app.models.contracts import (
     Tekstvalg,
 )
 
-TIDSAVBRUDD = 30
+TIDSAVBRUDD = 30  # sluttfrist for hele modelloperasjonen (Operasjoner)
+TRANSPORT_TIDSAVBRUDD = 20  # egen, kortere transportfrist; gir 10 s til sluttbehandling
 # CV og annonse har hver sin tegngrense. JSON i JSON kan escape tegn to ganger.
 # Hele forespørselen har en egen bytegrense, med rom for krav, svar og skjema.
 # Kostnadstaket må dekke minst denne grensen før ekte transport kan autoriseres.
@@ -245,12 +246,12 @@ class ApiAdapter:
         # Uavklart fakturering beholder hele reservasjonen. Brukstall er ikke en sluttfaktura.
         startet = time.monotonic()
         try:
-            status, respons = self._transport(kropp, self._nokkel, TIDSAVBRUDD)
+            status, respons = self._transport(kropp, self._nokkel, TRANSPORT_TIDSAVBRUDD)
         except TimeoutError:
             raise TimeoutError from None
         except (OSError, HTTPException):
             raise RuntimeError("Midlertidig leverandørfeil.") from None
-        if time.monotonic() - startet >= TIDSAVBRUDD:
+        if time.monotonic() - startet >= TRANSPORT_TIDSAVBRUDD:
             raise TimeoutError
         if status in (400, 401, 403, 404):
             raise Modellkonfigurasjonsfeil
