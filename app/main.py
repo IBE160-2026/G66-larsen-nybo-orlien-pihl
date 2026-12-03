@@ -20,6 +20,7 @@ from app.models.mock import MockAdapter
 from app.operasjoner import Operasjoner
 from app.routes import auth, steg_1, steg_2, steg_3
 from app.sessions import Okter
+from app.stegnavigasjon import Stegnavigasjon, steglenke
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,7 @@ def create_app(
     settings = settings or Settings()
     templates = Jinja2Templates(directory=MAL_MAPPE)
     templates.env.globals["settings"] = settings
+    templates.env.globals["steglenke"] = steglenke
 
     # Ingen automatisk API-dokumentasjon: alle sider unntatt innlogging krever innlogging
     app = FastAPI(
@@ -87,6 +89,7 @@ def create_app(
         redoc_url=None,
         openapi_url=None,
     )
+    app.add_middleware(Stegnavigasjon)  # innenfor IngenLagring, så også omdirigeringen får no-store
     app.add_middleware(IngenLagring)
     app.state.settings = settings
     # API-adapteren er ikke bygget. Uten adapter sier analysen fra i stedet for å bruke mock.
