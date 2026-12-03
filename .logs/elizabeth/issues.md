@@ -35,7 +35,7 @@
 - [x] 2026-11-25 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — akseptansekriterium i storyene: brukeren ser hvilke svar mock forstår (gjennomgang av PR #48) (løst 2026-11-26: story 2.1 og 2.8)
 - [ ] 2026-11-25 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — README-ens mappetabell (#39): testparene i `tests/fixtures/` er også appdata (FR-27)
 - [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — gruppa vedtar kuttlinjen (3.12.) og flyttingen av story 3.5 i PR #45
-- [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26)
+- [x] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26) (løst 2026-12-03: PR #95, laget sent med ærlig merknad)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — PR «Story 1.3–1.5» fra gh-30-konto må opprettes etter push (reviewer Helle) (løst 2026-11-30: PR #53 opprettet)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — 19 ruff-feil i Mirandas tests/testgrunnlag/kontroller.py gjør at `ruff check .` feiler på main (løst 2026-11-30: Miranda rettet i PR #57)
 - [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #51: Miranda løser loggkonflikten (`.logs/miranda-larsen/issues.md`) før merge (løst 2026-11-30: Miranda merget #51)
@@ -76,3 +76,4 @@
 - [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — før Helles fire småpunkter fra reviewen av #75 inn i deferred-work.md og planen for story 5.3 (løst 2026-12-03: PR #92 og arbeidsfordelingen)
 - [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — kopiering og T-10 i steg 3 i nettlesertestene (oppfølgings-PR etter #77)
 - [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — lukk #35 (#75 og #77 er merget)
+- [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — avklar eier av story 3.5 (epics: Elisabeth/#35, arbeidsfordeling: Helle)
