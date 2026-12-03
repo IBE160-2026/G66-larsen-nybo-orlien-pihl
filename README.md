@@ -132,7 +132,32 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`.
+
+### Nettlesertester
+
+`tests_nettleser/` kjører kjerneflyten med testpar 1 i en ekte nettleser (headless Chromium): innlogging, analyse, svar i steg 2 og teksten i steg 3, fokus ved stegbytte og ved feil, og at et svar som ikke er lagret ennå, overlever en sideoppdatering. Appen startes automatisk i mock-modus på `127.0.0.1` med en midlertidig database, så du skal ikke starte den selv. Testene krever ingen nøkkel, og forespørsler utenfor testserveren stoppes.
+
+Nettlesertestene ligger i en egen avhengighetsgruppe, `nettleser`, så `uv sync` og `uv run pytest` virker uten nettleser. Derfor må **alle** kommandoene under ha med `--group nettleser`. Første gang lastes Playwright-pakkene og Chromium ned (ca. 200 MB til sammen).
+
+Installer Chromium én gang:
+
+```sh
+uv run --group nettleser playwright install chromium              # Windows og macOS
+uv run --group nettleser playwright install --with-deps chromium  # Linux (installerer også systempakker, kan be om sudo-passord)
+```
+
+`--with-deps` installerer systempakkene med `apt` og virker derfor på Debian, Ubuntu og lignende distribusjoner. På andre Linux-distribusjoner må Chromiums systempakker installeres på annen måte.
+
+Kjør testene:
+
+```sh
+uv run --group nettleser pytest tests_nettleser
+```
+
+Kopiering av teksten og redigering i steg 3 er ikke dekket ennå. De kommer med story 3.3 (PR #77).
+
+Regel for gruppa: PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene før PR, så fokus og autolagring ikke brytes uten at noen merker det.
 
 ## Planlegging og prosess
 
@@ -158,6 +183,7 @@ Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn
 |---|---|
 | `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js` og `steg_2-lagring.js`) |
 | `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
+| `tests_nettleser/` | Nettlesertester av kjerneflyten med Playwright. Kjøres med egen kommando, se «Nettlesertester». |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |

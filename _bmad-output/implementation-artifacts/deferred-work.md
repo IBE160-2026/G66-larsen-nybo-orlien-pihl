@@ -110,3 +110,9 @@
 - source_spec: `spec-gh-34-lag-tekst.md`
   summary: Serveren kontrollerer ikke innholdet i teksten. Før en ekte modell kobles til (story 4.1), må det avgjøres hvordan ubesvarte krav, tittel, arbeidsgiver og CV-eksempel kontrolleres.
   evidence: «Kravet er utelatt fra teksten» og «Ikke nevnt i teksten» bygger bare på om kravet er besvart. For mock er utdataene faste og testet mot de fire testparene. En ekte modell kan nevne et ubesvart krav uten at siden sier fra (granskning B8, alvorlighet medium). AD-5 krever kontroll mot fasit og brevsjekkliste.
+- source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
+  summary: Kopiering av teksten og T-10 i steg 3 mangler i nettlesertestene.
+  evidence: Begge avhenger av story 3.3 i PR #77, som ikke er merget. Legges til i nettlesertestene for story 5.2 når #77 er på `main`. Eier: Elisabeth.
+- source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
+  summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
+  evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.
