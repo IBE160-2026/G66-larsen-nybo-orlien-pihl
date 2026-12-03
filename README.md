@@ -192,6 +192,7 @@ Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn
 | `.docs/` | [Sensorveiledningen](.docs/sensorveiledning.md) |
 | `.logs/` | Sesjonslogger per gruppemedlem: hva som ble gjort, og hva som gjenstår |
 | `_bmad/`, `.claude/` | BMAD-rammeverket og oppsett for KI-assistenten |
+| `.impeccable/config.json` | Unntak for designsjekken i Impeccable-pluginet, hvert med begrunnelse (f.eks. papirbakgrunnen #F6F1E8 som gruppa valgte, og falske alarmer kontrollert på skjermbilde) |
 
 Nye sider legges i `app/routes/` (én fil per funksjon) og maler i `app/templates/`.
 
