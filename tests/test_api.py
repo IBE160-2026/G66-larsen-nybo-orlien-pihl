@@ -277,9 +277,7 @@ def test_adapter_avviser_overskredet_transportfrist_uten_a_frigjore_reservasjon(
     monkeypatch,
 ):
     klokkeslett = iter((100.0, 121.0))
-    monkeypatch.setattr(
-        api, "time", SimpleNamespace(monotonic=lambda: next(klokkeslett))
-    )
+    monkeypatch.setattr(api, "time", SimpleNamespace(monotonic=lambda: next(klokkeslett)))
     transport = FalskTransport()
     budsjett = Budsjett()
     budsjett._tildel(11, 0, 0)
@@ -352,9 +350,7 @@ def test_ukjent_kostnad_overskridelse_og_ekte_transport_er_sperret():
         "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=falsk
     )
     with pytest.raises(Modellinndatafeil):
-        adapter.analyser(
-            Modellgrunnlag("ø" * (api.TEKSTGRENSE + 1), "Annonse", "Tittel", "Firma")
-        )
+        adapter.analyser(Modellgrunnlag("ø" * (api.TEKSTGRENSE + 1), "Annonse", "Tittel", "Firma"))
     # Et for lavt *verifisert kostnadstak* stopper også gyldige tekster før transport.
     with pytest.raises(Kostnadssperre):
         adapter.analyser(Modellgrunnlag("ø" * 9_000, "Annonse", "Tittel", "Firma"))
@@ -649,9 +645,9 @@ def test_navn_med_bindestrek_apostrof_og_varierende_kolon_behandles_likt(etikett
     assert "navn:" not in sendt["cv"].casefold()
     assert navn not in sendt["cv"]
     assert "[navn fjernet]" in sendt["cv"]
-    assert api._signer(
-        "Jeg søker på stillingen.\n\nMed vennlig hilsen\n[ditt navn]", cv
-    ).endswith(f"Vennlig hilsen\n{navn}")
+    assert api._signer("Jeg søker på stillingen.\n\nMed vennlig hilsen\n[ditt navn]", cv).endswith(
+        f"Vennlig hilsen\n{navn}"
+    )
 
 
 @pytest.mark.parametrize(
