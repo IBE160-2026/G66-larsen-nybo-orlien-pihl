@@ -1,6 +1,7 @@
 """Simulerte Responses-kall. Ingen leverandørnøkkel eller ekstern transport."""
 
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +16,7 @@ from styrt_modell import TIMEOUT, i_tradd
 from app import application
 from app.config import Settings
 from app.main import create_app
-from app.models import api, simuler_budsjett
+from app.models import api, budget, simuler_budsjett
 from app.models.budget import (
     Budsjett,
     Kostnadssperre,
@@ -431,6 +432,67 @@ def test_prosesslas_ved_krasj_og_ny_prosess():
     assert resultat.returncode == 9
     with prosesslas(), pytest.raises(Kostnadssperre):
         Budsjett().reserver(1)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Bare Unix-låsen bruker låsfil")
+def test_unix_prosesslas_bruker_priv_katalog_og_tilgangsbegrenset_fil(tmp_path, monkeypatch):
+    katalog = tmp_path / "privat-ad6"
+    monkeypatch.setattr(budget, "_unix_laskatalog", lambda: katalog)
+    with prosesslas():
+        lasfil = katalog / "leverandor.lock"
+        assert katalog.is_dir() and lasfil.is_file()
+        assert katalog.stat().st_uid == os.geteuid()
+        assert lasfil.stat().st_uid == os.geteuid()
+        assert katalog.stat().st_mode & 0o077 == 0
+        assert lasfil.stat().st_mode & 0o077 == 0
+        with pytest.raises(Kostnadssperre), prosesslas():
+            pytest.fail("Den samme prosessen fikk låsen to ganger")
+    with prosesslas():
+        assert (katalog / "leverandor.lock").is_file()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Bare Unix-låsen bruker låsfil")
+@pytest.mark.parametrize(
+    "forurensning",
+    ["katalog-symlink", "fil-symlink", "katalog-apen", "fil-apen", "hardlenke", "fifo"],
+)
+def test_unix_prosesslas_avviser_utrygg_lasfil_uten_sideeffekter(
+    tmp_path, monkeypatch, forurensning
+):
+    katalog = tmp_path / "privat-ad6"
+    offer = tmp_path / "viktig-fil"
+    offer.write_text("behold-innholdet", encoding="utf-8")
+    monkeypatch.setattr(budget, "_unix_laskatalog", lambda: katalog)
+    if forurensning == "katalog-symlink":
+        katalog.symlink_to(tmp_path, target_is_directory=True)
+    else:
+        katalog.mkdir(mode=0o700)
+        lasfil = katalog / "leverandor.lock"
+        if forurensning == "fil-symlink":
+            lasfil.symlink_to(offer)
+        elif forurensning == "katalog-apen":
+            katalog.chmod(0o777)
+        elif forurensning == "fil-apen":
+            lasfil.touch()
+            lasfil.chmod(0o666)
+        elif forurensning == "hardlenke":
+            os.link(offer, lasfil)
+        elif forurensning == "fifo":
+            os.mkfifo(lasfil, mode=0o600)
+    with pytest.raises(Kostnadssperre), prosesslas():
+        pytest.fail("Lås med usikkert oppsett skal ikke autoriseres")
+    assert offer.read_text(encoding="utf-8") == "behold-innholdet"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Bare Unix-låsen bruker låsfil")
+def test_unix_prosesslas_skjuler_ikke_oserror_fra_kaller(tmp_path, monkeypatch):
+    monkeypatch.setattr(budget, "_unix_laskatalog", lambda: tmp_path / "privat-ad6")
+    with pytest.raises(OSError, match="feil i kaller"):
+        with prosesslas():
+            raise OSError("feil i kaller")
+    # Kallerens unntak skal frigjøre låsen uten å gjøre feilen til kostnadssperre.
+    with prosesslas():
+        pass
 
 
 def test_ugyldig_respons_gir_egen_feil_og_sender_bare_en_gang(flyt):
