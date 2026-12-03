@@ -30,7 +30,7 @@ Implementer story 4.1–4.4. API-modus krever servernøkkel og øktbekreftelse. 
 
 ## Implementation Notes
 
-Den vanlige appoppstarten velger Responses-adapteren i API-modus, men betalt sending er sperret ved transportgrensen. Terminaløvelsen tildeler bare fiktive hele øre, bruker en kunstig priskonvolutt og sender gjennom falsk transport under maskinlåsen. Appen fristiller ingen reservasjon på grunnlag av HTTP-status eller estimerte brukstall. Funksjonen for dokumentert oppgjør er testet separat.
+Den vanlige appoppstarten velger Responses-adapteren i API-modus. Adapteren har ingen transport ved ordinær oppstart. Terminaløvelsen tildeler fiktive hele øre, beregner kostnad med fiktive priser og sender gjennom falsk transport under maskinlåsen. Reservasjonen beholdes ved HTTP-feil, tidsavbrudd og uavklart fakturering. Funksjonen for dokumentert oppgjør er testet separat.
 
 ## Review Triage Log
 
@@ -44,3 +44,42 @@ Den vanlige appoppstarten velger Responses-adapteren i API-modus, men betalt sen
 - Middels, rettet. Godta eksplisitt navn eller en gjenkjennelig kontaktblokk, ellers bruk plassholder. Modellen velger ikke den endelige signaturen.
 - Middels, rettet. Begge tekstvalg og HTTPS-grensen er testet med falske svar og forbindelser.
 - Middels, avgrenset. Appen beholder hele reservasjonen. Automatisk kobling til leverandørens sluttfaktura inngår ikke i denne simulerte øvelsen.
+
+## Oppfølging av PR #78
+
+Deaktivert transport, utilstrekkelig bekreftet restbudsjett og manglende verifisert kostnadsdekning har hver sin feilmelding. Alle tre stopper før utsending og gir ingen «Prøv igjen»-handling. Den tidligere `send_openai` var en sperret standardfunksjon. Den separate `_post_openai` kunne opprette en HTTPS-forbindelse, men var bare koblet til en test med falsk forbindelse. Begge er fjernet. Adapterens ordinære transport er nå fraværende, og simuleringen får sin falske transport eksplisitt.
+
+Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og utheving kan variere. Serveren godtar én avslutning med en signaturlinje, forkaster den modellskrevne signaturen og setter inn navnet utledet fra CV-en eller plassholderen. Ekstra tekstlinjer etter hilsenen blir avvist. Gjenkjennelig søkeridentitet tas ut av CV-grunnlaget før sending. Brevåpningen og brødteksten omfattes fortsatt av modellkontrakten og må vurderes mot de fiktive fasitene før ekte testing.
+
+### Oppfølging av Helles gjennomgang 3. desember 2026
+
+- **Rettet i denne PR-grenen:** Internmarkørene `[navn fjernet]` og `[e-post fjernet]` avvises nå dersom modellen gjengir dem i søknadsbrev eller formuleringer. Instruksjonen ber også modellen utelate dem. Avvisning brukes fremfor stille tekstendring; feil håndteres som ugyldig modellresultat.
+- **Rettet:** Gjenkjenning av CV-navn med bindestrek og apostrof samt varierende mellomrom rundt `Navn :` bruker nå samme mønster for signatur og fjerning før transport. `Med vennlig hilsen` kan normaliseres til standardavslutningen.
+- **Dokumentert:** `SUPERSOKER_OPENAI_MODELL` i README og forskjellen på API-rutenes budsjettmeldinger og terminaløvelsens samlede avvisningsmelding.
+- **Tester lagt til:** Regresjonstester med fiktivt CV-grunnlag og falsk transport for navn og personvernmarkører. De er **ikke kjørt på nytt** i denne oppfølgingen; tidligere rapporterte 684 beståtte pytest gjelder en eldre commit og skal ikke brukes som resultat for disse rettelsene.
+- **Rettet i oppfølgingen:** Helles hovedfunn om 16 000 byte mot dokumentenes to grenser på 10 000 tegn. API-adapteren bruker nå samme `TEKSTGRENSE` som dokumentlesingen og en separat totalgrense på 256 000 byte for hele JSON-forespørselen. Den tar høyde for to ganger tegnbegrensningen, dobbelt JSON-escaping og plass til modellskjema, krav og svar. Ved ekte autorisering må `Kostnadstak.input_tokens` dekke minst totalgrensen, med verifisert maksimal tokenkostnad; ellers sperres sendingen konservativt. Grensen betyr ikke at en bestemt modell eller budsjett allerede er godkjent.
+- **Regresjonstester lagt til:** Fiktiv CV og annonse helt opptil 10 000 tegn hver, inkludert norske og kinesiske tegn og escapet JSON, blir sendt via falsk transport når kostnadstaket dekker hele forespørselen. Tekst over dokumentgrensen, for lavt verifisert budsjettak og en urimelig stor totalforespørsel avvises før transport. Disse testene er ikke ennå kjørt i hele pytest-miljøet.
+- **Rettet i Unix-prosesslåsen:** I stedet for en forutsigbar låsfil direkte i delt `/tmp`, bruker alle prosesser for **samme Unix-konto** `~/.supersoker-ad6/leverandor.lock`, der hjemmekatalogen hentes fra operativsystemets brukerdatabase (ikke `HOME`/`TMPDIR`). Låskatalogen må tilhøre prosessens UID og ikke være tilgjengelig for gruppe/andre. Den åpnes med `O_DIRECTORY | O_NOFOLLOW`; filen åpnes relativt til verifisert katalog med `O_NOFOLLOW`, `O_NONBLOCK` og kontroll av UID, type, rettigheter og hardlenkeantall før `flock(LOCK_EX | LOCK_NB)`. Manglende støtte eller utrygt oppsett stopper tildelingen. Brukerens egne `OSError` under den låste operasjonen blir ikke omskrevet til `Kostnadssperre`.
+- **Sikkerhetsregresjon:** Nytt Unix-testgrunnlag kontrollerer private rettigheter, re-entrering, katalog-/fil-symlink, gruppe-/allmenn tilgang, hardlenke og FIFO, samt at kallerens egne `OSError` bevares. Testene er lagt til, men **ikke kjørt som del av repoets pytest-suite**. En isolert kontroll av den samme låsealgoritmen på Linux avviste alle seks usikre oppsett.
+- **Begrensning ved aktivering:** Unix-låsen samordner *én OS-bruker på én maskin*, ikke ulike brukerkontoer, maskiner eller gamle prosesser som fortsatt bruker den tidligere låsfilen. Gruppas nøkkel skal derfor bare brukes i én godkjent prosess/konto; gammel prosess stanses og tilgang tilbakekalles før ny tildeling etter AD-6, og Teams-/leverandøravstemming må gjennomføres.
+- **Rettet i API-tidsvinduet:** Selve modelloperasjonen beholder 30 sekunder, mens adapteren nå gir den injiserte transporten 20 sekunder og kontrollerer samme transportfrist etter retur. Differansen på 10 sekunder er en sikkerhetsmargin til validering, øktlåsing og publisering/feilhåndtering. Begge API-rutene bruker nå samme forståelige tidsfristmelding; tidligere villedende «Vi fikk ikke svar» ved timeout er erstattet. Ved timeout beholdes kostnadsreservasjonen når faktisk fakturering er uavklart. Falsk transport og simulert klokke brukes i nye regresjonstester. Full pytest/Ruff på siste gren må fortsatt gjennomføres.
+- **DNS/ressursgrensen er fremdeles ikke bevist:** En transportfunksjon som ignorerer den oppgitte fristen kan fortsatt blokkere en arbeidstråd i `socket.getaddrinfo`. Den nye 20-sekundersgrensen er *ikke* en hard prosess- eller DNS-kansellering. Før ekte betalt trafikk i #38 må HTTPS-kallet derfor utføres med en kontrollerbar, tidsbegrenset prosessgrense der en DNS-blokkert underprosess kan termineres og ryddes innen operasjonsfristen. Prøv dette med falsk transport som henger i DNS, og dokumenter faktisk prosessopprydding og sperret kostnadsreservasjon.
+- **Fortsatt åpent før ekte modelltest:** Prosessbundet terminaloppstart, verifisert DNS-/ressurskansellering og ekte HTTPS-transport. Kontroller konservativ maksimal kostnad, kjør hele testsettet og få uavhengig sikkerhetsreview før merge og aktivering.
+
+### Hvorfor AD-6 har flere mekanismer
+
+| Mekanisme | Hva den sikrer |
+|---|---|
+| Manuell tildeling fra ansvarlig i terminal | Kobler beløpet til en konkret prosess og en Teams-avstemming som trekker både dokumentert forbruk og uavklarte bevilgninger fra gruppens 100 kr. |
+| OS-lås på samme maskin | Sperrer parallelle kjøringer selv om prosessene har hver sin teller. På Windows brukes navngitt mutex, og på Unix en låst fil. Teams og tilbakekalling av tidligere nøkkel håndterer andre maskiner. |
+| Atomisk reservasjon | Gjør kontroll og trekk under samme lås slik at samtidige kall ikke kan bruke samme øre. |
+| Eksakt og konservativ beregning | Regner med heltall, desimalpriser og eksakte brøker fram til avrunding opp til hele øre. Dekker beregnet maksimal eksponering. Ukjent pris, kostnadsgrunnlag eller restbeløp stopper utsending. |
+| Prosessbundet tildeling | En ny prosess starter sperret. Tildelingen kan bare skje én gang per budsjettobjekt, og oppgjør frigjør kun dokumentert ubrukt beløp mens tildelingen er aktiv. Etter krasj står hele bevilgningen som uavklart i Teams fram til avstemming. |
+
+### Før #38 kan autoriseres
+
+1. Bekreft ansvarlig og godkjenning fra gruppa. Opprett et dedikert leverandørprosjekt og avklar databehandling og vilkår. Avstem Teams mot faktiske leverandørtall og utestående eksponering. Stopp tidligere prosess og verifiser tilbakekalling av gammel nøkkel før en ny prosess får tilgang.
+2. Verifiser modell-ID, gjeldende makspriser for alle fakturerbare kategorier, hard grense for hele forespørselen med prompt og skjema, hard utgrense, konservativ valutakurs, avgifter og forsinkelse i fakturering. Knytt de kontrollerte verdiene til akkurat den godkjente modellen. Ukjent verdi eller usikker tidligere tilgang holder kjøringen sperret.
+3. Implementer en eksplisitt terminaloppstart som holder OS-låsen i hele serverens levetid, tildeler midler én gang og injiserer samme budsjett og prisgrunnlag i modellen. Håndhev én godkjent serverprosess uten flere workers eller reload. Koble HTTPS-transport først i denne inngangen. Krev fast TLS-vert, ingen omdirigeringer eller automatiske nye forsøk, avgrenset svar og en håndhevet frist også for DNS og ressursopprydding.
+4. Kjør hele oppstarts- og faktureringsforløpet med fiktiv transport, inkludert to prosesser, omstart, nøkkeltilbakekalling, tidsavbrudd, uavklart faktura og manuell retry. Verifiser samtykke og personvern for godkjent testdata. Dokumenter resultatet og få uttrykkelig godkjenning før en ekte nøkkel gis til den ene prosessen.
+5. Bruk bare fiktive testpar i godkjent serie. Avstem etter kjøring og publiser dato, modell-/testversjon, antall kall, resultat og avstemt kostnad i #38. Trekk tilbake nøkkel ved avslutning. Hold reell tildeling og kostnadsmetadata i Teams.

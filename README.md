@@ -120,9 +120,16 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen verifisert tildeling, så utsending er sperret. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+
+### Simulert budsjettsperre
+
+Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Oppgi fiktivt tildelt beløp, avstemt forbruk og uavklart eksponering i hele øre. Øvelsen reserverer 11 fiktive øre for ett simulert kall og avslutter. Den lokale tildelingen utløper med prosessen.
+
+I vanlig API-modus vises «API-modus er ikke åpnet for betalte kall ennå». Webrutene skiller mellom manglende verifisert kostnadsdekning og et bekreftet restbudsjett som er for lite. Den separate terminaløvelsen oppgir bare at simulert tildeling eller reservasjon ble avvist. Se [AD-6 og planen for #38](_bmad-output/implementation-artifacts/spec-gh-36-api.md#oppfølging-av-pr-78).
 
 ## Tester og kodestil
 
@@ -208,9 +215,3 @@ uv run python -m tests.komponentside
 - Miranda Eriksen Larsen
 - Helle Hoggen Nybø
 - Elisabeth Kirkeland Orlien
-
-### Simulert budsjettsperre
-
-Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Øvelsen bruker fiktive beløp i hele øre. Oppgi simulert avstemt forbruk og uavklarte bevilgninger, også når de i øvelsen er null. Prosessen reserverer 11 fiktive øre for ett simulert kall med fiktive priser og avslutter. Teams-oversikten håndteres manuelt. Den lokale tildelingen utløper med prosessen.
-
-Ekte transport er sperret i denne leveransen. Før en senere betalt kjøring må gruppa verifisere pris, modell, kurs, fakturerbare tokenkategorier og prosedyren i AD-6.

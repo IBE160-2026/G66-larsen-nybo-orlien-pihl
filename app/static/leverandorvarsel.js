@@ -1,4 +1,4 @@
-﻿const leverandorvarsel = document.getElementById("leverandorvarsel");
+const leverandorvarsel = document.getElementById("leverandorvarsel");
 const avbrytLeverandor = document.getElementById("leverandor-avbryt");
 if (typeof leverandorvarsel.showModal === "function") {
   leverandorvarsel.close();

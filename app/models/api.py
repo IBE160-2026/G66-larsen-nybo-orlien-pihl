@@ -4,13 +4,11 @@ import json
 import re
 import time
 from collections.abc import Callable, Mapping
-from contextlib import suppress
 from dataclasses import asdict
-from http.client import HTTPException, HTTPSConnection
-from socket import SHUT_RDWR
-from threading import Timer
+from http.client import HTTPException
 from typing import cast
 
+from app.documents import TEKSTGRENSE
 from app.models.budget import Budsjett, Kostnadssperre, Kostnadstak
 from app.models.contracts import (
     Analyse,
@@ -20,16 +18,25 @@ from app.models.contracts import (
     Modellkonfigurasjonsfeil,
     Modellresponsfeil,
     Modellresultat,
+    ModelltransportDeaktivert,
     Tekstvalg,
 )
 
-TIDSAVBRUDD = 30
-INNDATABYTES = 16_000
+TIDSAVBRUDD = 30  # sluttfrist for hele modelloperasjonen (Operasjoner)
+TRANSPORT_TIDSAVBRUDD = 20  # egen, kortere transportfrist; gir 10 s til sluttbehandling
+# CV og annonse har hver sin tegngrense. JSON i JSON kan escape tegn to ganger.
+# Hele forespørselen har en egen bytegrense, med rom for krav, svar og skjema.
+# Kostnadstaket må dekke minst denne grensen før ekte transport kan autoriseres.
+INNDATABYTES = 2 * TEKSTGRENSE * 8 + 96_000
 UTDATA_TOKENS = 2_000
 _RESPONSGRENSE = 100_000
 type Transport = Callable[[bytes, str, float], tuple[int, bytes]]
 _STRENG = {"type": "string"}
-_NAVN = re.compile(r"[^\W\d_][^\W\d_’'-]*(?: +[^\W\d_][^\W\d_’'-]*){1,5}")
+_NAVNELEDD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
+_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+{_NAVNELEDD}){{1,5}}")
+_NAVNEFELT = re.compile(r"(?im)^[ \t]*navn[ \t]*:[ \t]*([^\n]*)$")
+_INTERNE_PLASSHOLDERE = re.compile(r"\[(?:navn|e-post)[ \t]+fjernet\]", re.IGNORECASE)
+_HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 _KONTAKTLINJE = re.compile(
     r"(?im)^\s*(?:adresse|e-post|epost|telefon|tlf\.?|mobil|fødselsnummer)\s*:[^\n]*"
@@ -73,57 +80,11 @@ _INSTRUKSJONER = {
         "Bruk bare CV og egne svar som støtte for kvalifikasjoner. Behold negasjoner, "
         "forbehold og nivå. Utelat ubesvarte, usikre og motstridende påstander. "
         "For forslag: én formuleringslinje per punkt, med '- ' foran. "
-        "For brev: avslutt med «Vennlig hilsen» og navnet fra CV-en på egen linje, "
-        "eller «[ditt navn]» hvis CV-en mangler navn. Utelat kontaktopplysninger."
+        "For brev: avslutt med «Vennlig hilsen» og «[ditt navn]» på egen linje. "
+        "Utelat navn og kontaktopplysninger. Ikke gjengi interne plassholdere som "
+        "«[navn fjernet]» eller «[e-post fjernet]» i teksten."
     ),
 }
-
-
-def send_openai(kropp: bytes, nokkel: str, timeout: float) -> tuple[int, bytes]:
-    """Betalt transport forblir stengt fram til manuell verifisering etter AD-6."""
-    raise Kostnadssperre
-
-
-def _post_openai(kropp: bytes, nokkel: str, timeout: float) -> tuple[int, bytes]:
-    """Fast vert, TLS, ingen proxy, omdirigering, automatisk retry eller logging."""
-    frist = time.monotonic() + timeout
-    forbindelse = HTTPSConnection("api.openai.com", timeout=timeout)
-    tidsvakt = None
-    try:
-        forbindelse.connect()
-        gjenstar = frist - time.monotonic()
-        if gjenstar <= 0:
-            raise TimeoutError
-        kanal = forbindelse.sock
-
-        def avbryt():
-            with suppress(OSError):
-                kanal.shutdown(SHUT_RDWR)
-
-        tidsvakt = Timer(gjenstar, avbryt)
-        tidsvakt.daemon = True
-        tidsvakt.start()
-        forbindelse.request(
-            "POST",
-            "/v1/responses",
-            body=kropp,
-            headers={"Authorization": f"Bearer {nokkel}", "Content-Type": "application/json"},
-        )
-        svar = forbindelse.getresponse()
-        if svar.status != 200:
-            return svar.status, b""
-        data = svar.read(_RESPONSGRENSE + 1)
-        if time.monotonic() >= frist:
-            raise TimeoutError
-        return svar.status, data
-    except (OSError, HTTPException):
-        if time.monotonic() >= frist:
-            raise TimeoutError from None
-        raise
-    finally:
-        if tidsvakt is not None:
-            tidsvakt.cancel()
-        forbindelse.close()
 
 
 def _les_resultat(data: bytes) -> dict:
@@ -151,8 +112,8 @@ def _les_resultat(data: bytes) -> dict:
 def _cv_navn(cv: str) -> str | None:
     linjer = [linje.strip() for linje in cv.splitlines() if linje.strip()]
     for linje in linjer:
-        if linje.casefold().startswith("navn:"):
-            navn = linje.partition(":")[2].strip()
+        if treff := _NAVNEFELT.fullmatch(linje):
+            navn = treff.group(1).strip()
             return navn if _NAVN.fullmatch(navn) else None
     if (
         len(linjer) >= 2
@@ -164,11 +125,23 @@ def _cv_navn(cv: str) -> str | None:
 
 
 def _signer(tekst: str, cv: str) -> str:
-    linjer = tekst.rstrip().splitlines()
-    if len(linjer) < 3 or linjer[-2].strip().rstrip(",") != "Vennlig hilsen":
+    linjer = tekst.splitlines()
+    hilsener = [
+        indeks
+        for indeks, linje in enumerate(linjer)
+        if _HILSEN.fullmatch(linje.strip().strip("*_").strip())
+    ]
+    if len(hilsener) != 1:
         raise Modellresponsfeil
-    navn = _cv_navn(cv) or "[ditt navn]"
-    return "\n".join([*linjer[:-2], "Vennlig hilsen", navn])
+    skille = hilsener[0]
+    brev = "\n".join(linjer[:skille]).rstrip()
+    signaturlinjer = [linje.strip() for linje in linjer[skille + 1 :] if linje.strip()]
+    if not brev.strip() or len(signaturlinjer) != 1:
+        raise Modellresponsfeil
+    signatur = signaturlinjer[0].strip("*_").strip()
+    if signatur.casefold() != "[ditt navn]" and not _NAVN.fullmatch(signatur):
+        raise Modellresponsfeil
+    return f"{brev}\n\nVennlig hilsen\n{_cv_navn(cv) or '[ditt navn]'}"
 
 
 class ApiAdapter:
@@ -179,7 +152,7 @@ class ApiAdapter:
         budsjett: Budsjett,
         *,
         kostnadstak: Kostnadstak | None = None,
-        transport: Transport = send_openai,
+        transport: Transport | None = None,
     ) -> None:
         self._nokkel = nokkel
         self._modell = modell
@@ -188,9 +161,7 @@ class ApiAdapter:
         self._transport = transport
 
     def analyser(self, grunnlag: Modellgrunnlag) -> Modellresultat[Analyse]:
-        return Modellresultat(
-            cast(Analyse, self._kall("analyse", self._grunnlag(grunnlag, med_navn=False)))
-        )
+        return Modellresultat(cast(Analyse, self._kall("analyse", self._grunnlag(grunnlag))))
 
     def lag_tekst(
         self,
@@ -202,7 +173,7 @@ class ApiAdapter:
         if resultattype not in _VALG or any(len(tekst) > 1_000 for tekst in svar.values()):
             raise Modellinndatafeil
         data = {
-            **self._grunnlag(grunnlag, med_navn=resultattype == "helt_soknadsutkast"),
+            **self._grunnlag(grunnlag),
             "analyse": {
                 "kompetansekrav": [
                     {felt: krav[felt] for felt in ("id", "krav", "status")}
@@ -214,25 +185,30 @@ class ApiAdapter:
             "resultattype": resultattype,
         }
         resultat = self._kall("tekst", data)
-        if resultattype == "helt_soknadsutkast" and isinstance(resultat.get("tekst"), str):
-            resultat["tekst"] = _signer(resultat["tekst"], grunnlag.cv)
+        tekst = resultat.get("tekst")
+        if isinstance(tekst, str) and _INTERNE_PLASSHOLDERE.search(tekst):
+            # Ikke la modellens gjengivelse av redigeringsmarkører havne i søkerens tekst.
+            raise Modellresponsfeil
+        if resultattype == "helt_soknadsutkast" and isinstance(tekst, str):
+            resultat["tekst"] = _signer(tekst, grunnlag.cv)
         return Modellresultat(cast(GenerertTekst, resultat))
 
     @staticmethod
-    def _grunnlag(grunnlag: Modellgrunnlag, *, med_navn: bool = True) -> dict:
-        if len(grunnlag.cv) > 10_000 or len(grunnlag.annonse) > 10_000:
+    def _grunnlag(grunnlag: Modellgrunnlag) -> dict:
+        if len(grunnlag.cv) > TEKSTGRENSE or len(grunnlag.annonse) > TEKSTGRENSE:
             raise Modellinndatafeil
         data = asdict(grunnlag)
         cv = _POSTADRESSE.sub("", _KONTAKTLINJE.sub("", grunnlag.cv))
-        if not med_navn:
-            cv = re.sub(r"(?im)^navn\s*:[^\n]*", "", cv)
-            navn = _cv_navn(grunnlag.cv)
-            if navn:
-                cv = cv.replace(navn, "[navn fjernet]")
+        cv = _NAVNEFELT.sub("", cv)
+        navn = _cv_navn(grunnlag.cv)
+        if navn:
+            cv = cv.replace(navn, "[navn fjernet]")
         data["cv"] = _EPOST.sub("[e-post fjernet]", cv)
         return data
 
     def _kall(self, handling: str, data: dict) -> dict:
+        if self._transport is None:
+            raise ModelltransportDeaktivert
         if not self._nokkel or not self._nokkel.isascii() or not self._nokkel.isprintable():
             raise Modellkonfigurasjonsfeil
         if not self._modell or not self._modell.isascii() or not self._modell.isprintable():
@@ -270,12 +246,12 @@ class ApiAdapter:
         # Uavklart fakturering beholder hele reservasjonen. Brukstall er ikke en sluttfaktura.
         startet = time.monotonic()
         try:
-            status, respons = self._transport(kropp, self._nokkel, TIDSAVBRUDD)
+            status, respons = self._transport(kropp, self._nokkel, TRANSPORT_TIDSAVBRUDD)
         except TimeoutError:
             raise TimeoutError from None
         except (OSError, HTTPException):
             raise RuntimeError("Midlertidig leverandørfeil.") from None
-        if time.monotonic() - startet >= TIDSAVBRUDD:
+        if time.monotonic() - startet >= TRANSPORT_TIDSAVBRUDD:
             raise TimeoutError
         if status in (400, 401, 403, 404):
             raise Modellkonfigurasjonsfeil

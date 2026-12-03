@@ -19,6 +19,10 @@ class Kostnadssperre(Modellkonfigurasjonsfeil):
     """Utsendingen har ikke verifisert kostnadsdekning."""
 
 
+class UtilstrekkeligBudsjett(Kostnadssperre):
+    """Bekreftet restbeløp dekker ikke reservasjonen."""
+
+
 @dataclass(frozen=True)
 class Kostnadstak:
     """Verifiserte maksverdier, inklusive alle fakturerbare tokenkategorier."""
@@ -56,9 +60,8 @@ class Budsjett:
 
     def __init__(self):
         self._las = Lock()
-        self._rest = 0
+        self._rest: int | None = None
         self._tildelt = False
-        self._aktiv = False
         self._reservert: dict[object, int] = {}
 
     def _tildel(self, belop: int, brukt: int, uavklart: int) -> None:
@@ -70,16 +73,18 @@ class Budsjett:
             ):
                 raise Kostnadssperre
             self._rest = belop
-            self._aktiv = self._tildelt = True
+            self._tildelt = True
 
     def _steng(self) -> None:
         with self._las:
-            self._aktiv = False
+            self._rest = None
 
     def reserver(self, belop: int) -> object:
         with self._las:
-            if not self._aktiv or type(belop) is not int or not 0 < belop <= self._rest:
+            if self._rest is None or type(belop) is not int or belop <= 0:
                 raise Kostnadssperre
+            if belop > self._rest:
+                raise UtilstrekkeligBudsjett
             referanse = object()
             self._rest -= belop
             self._reservert[referanse] = belop
@@ -89,10 +94,78 @@ class Budsjett:
         """Bare dokumentert sluttkostnad, aldri statuskode eller anslått tokenbruk."""
         with self._las:
             reservert = self._reservert.get(referanse)
-            if reservert is None or type(kostnad) is not int or not 0 <= kostnad <= reservert:
+            if (
+                self._rest is None
+                or reservert is None
+                or type(kostnad) is not int
+                or not 0 <= kostnad <= reservert
+            ):
                 raise Kostnadssperre
             del self._reservert[referanse]
             self._rest += reservert - kostnad
+
+
+def _unix_laskatalog() -> Path:
+    """Stabil katalog for alle prosesser til den samme Unix-brukeren, uavhengig av TMPDIR."""
+    import pwd
+
+    return Path(pwd.getpwuid(os.geteuid()).pw_dir) / ".supersoker-ad6"
+
+
+def _ta_unixlas() -> int:
+    """Åpne og lås en privat, vanlig fil. Returner fd som holder låsen aktiv."""
+    import fcntl
+    import stat
+
+    # Manglende NOFOLLOW eller DIRECTORY skal stoppe trygg tildeling, ikke svekke vernet.
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+        raise Kostnadssperre
+    try:
+        katalog = _unix_laskatalog()
+        try:
+            os.mkdir(katalog, mode=0o700)
+        except FileExistsError:
+            pass
+        katalog_fd = os.open(
+            katalog,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0),
+        )
+        try:
+            info = os.fstat(katalog_fd)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid != os.geteuid()
+                or info.st_mode & 0o077
+            ):
+                raise Kostnadssperre
+            fil_fd = os.open(
+                "leverandor.lock",
+                os.O_RDWR
+                | os.O_CREAT
+                | os.O_NONBLOCK
+                | os.O_NOFOLLOW
+                | getattr(os, "O_CLOEXEC", 0),
+                0o600,
+                dir_fd=katalog_fd,
+            )
+            try:
+                info = os.fstat(fil_fd)
+                if (
+                    not stat.S_ISREG(info.st_mode)
+                    or info.st_uid != os.geteuid()
+                    or info.st_mode & 0o077
+                    or info.st_nlink != 1
+                ):
+                    raise Kostnadssperre
+                fcntl.flock(fil_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return fil_fd
+            except BaseException:
+                os.close(fil_fd)
+                raise
+        finally:
+            os.close(katalog_fd)
+    except (OSError, KeyError):
+        raise Kostnadssperre from None
 
 
 @contextmanager
@@ -105,15 +178,11 @@ def prosesslas():
             with _windowslas():
                 yield
         else:
-            import fcntl
-
+            fd = _ta_unixlas()
             try:
-                fil = Path("/tmp/supersoker-leverandor.lock").open("a+b")
-                with fil:
-                    fcntl.flock(fil, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    yield
-            except OSError:
-                raise Kostnadssperre from None
+                yield
+            finally:
+                os.close(fd)
     finally:
         _LOKAL_LAS.release()
 

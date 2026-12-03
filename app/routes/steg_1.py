@@ -12,8 +12,13 @@ from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
 from app import application, documents
-from app.models.budget import Kostnadssperre
-from app.models.contracts import Modellgrunnlag, Modellinndatafeil, Modellkonfigurasjonsfeil
+from app.models.budget import Kostnadssperre, UtilstrekkeligBudsjett
+from app.models.contracts import (
+    Modellgrunnlag,
+    Modellinndatafeil,
+    Modellkonfigurasjonsfeil,
+    ModelltransportDeaktivert,
+)
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes.auth import avvis_csrf
 from app.routes.pages import til_innlogging
@@ -239,10 +244,10 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
                             return vis_utdatert(request, okt)
                         okt.leverandorgrunnlag = None
                         return _vis(request, forhåndsvisning, fokus="analyser")
-                    feil, preview = application.forbered_analyse(kopi, stilling_sendt=True)
+                    feil, analysegrunnlag = application.forbered_analyse(kopi, stilling_sendt=True)
                     if feil:
                         return _vis(request, forhåndsvisning, status=422, feil=feil)
-                    if preview is None:
+                    if analysegrunnlag is None:
                         okt.siste_gyldige_steg_1_post = post_nr
                         application.lagre_grunnlag(arbeid, application.Innsending(**felter))
                         application.forbered_analyse(arbeid, stilling_sendt=True)
@@ -369,8 +374,12 @@ async def _analyser(
                     melding = (
                         _TIDSFRISTFEIL
                         if request.app.state.settings.mode == "mock"
-                        else application.INGEN_SVAR
+                        else application.API_TIDSFRISTFEIL
                     )
+                case ModelltransportDeaktivert():
+                    status, melding = 503, application.API_DEAKTIVERT
+                case UtilstrekkeligBudsjett():
+                    status, melding = 503, application.BUDSJETT_OPPBRUKT
                 case Kostnadssperre():
                     status, melding = 503, application.KOSTNADSFEIL
                 case Modellinndatafeil():
