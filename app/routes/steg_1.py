@@ -374,7 +374,7 @@ async def _analyser(
                     melding = (
                         _TIDSFRISTFEIL
                         if request.app.state.settings.mode == "mock"
-                        else application.INGEN_SVAR
+                        else application.API_TIDSFRISTFEIL
                     )
                 case ModelltransportDeaktivert():
                     status, melding = 503, application.API_DEAKTIVERT
