@@ -32,3 +32,21 @@ Story 3.5 (#34) med `bmad-build`: endre CV eller annonse etter analysen, med dia
 ### Åpne punkter
 - #34 (story 3.5): sjekke dialogen «Endre CV eller annonse» manuelt i Edge ved 1024 og 1440 px, med og uten JavaScript. Den er bare testet i Chromium.
 - `origin/dok-story-3-5` (eierlinjen for 3.5 i epics.md, Helle og #34) må merges. Inntil da sier epics.md på main fortsatt Elisabeth og #35.
+
+## 2026-12-03 kl. 15:15 — Helle Hoggen Nybø
+
+### Oppgave
+Løse konflikten i PR #102 (story 3.5). Basen `gh-34-endre-svar-og-teksttype` var merget til `main` via PR #97, og `main` hadde fått nye commits etterpå.
+
+### Plan
+- Merge `origin/main` inn i `gh-34-endre-cv-eller-annonse` i stedet for rebase, siden grenen alt er pushet og har en åpen PR.
+- Løse konflikten, pushe, og flytte PR-basen til `main`, slik forrige økt planla.
+
+### Resultat
+- Konflikt bare i `_bmad-output/implementation-artifacts/sprint-status.yaml`. Løst slik: story 3.4 er `done` (fra `main`, etter merge av #97), story 3.5 er `review` (fra PR-en). Kommentarlinjen for 3.5 er nå «lås og dialog i PR #102 (til review)». YAML-en er sjekket, og diffen mot `main` er bare de to 3.5-linjene.
+- Merge-commit `bfef84d` er pushet. Basen til PR #102 er flyttet til `main`, og PR-en er nå `MERGEABLE`/`CLEAN`.
+- Linjen om basen i PR-beskrivelsen er oppdatert til `main`.
+- Testene er ikke kjørt på nytt: merge-en endret ingen kode, bare logger, sprint-status og dokumentasjon fra `main`.
+
+### Åpne punkter
+- Ved merge av PR #102: sette story 3.5 til `done` i sprint-status.
