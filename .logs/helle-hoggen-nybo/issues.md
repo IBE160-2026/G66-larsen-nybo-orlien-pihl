@@ -126,3 +126,6 @@
 - [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: `ControlOrMeta+C` i stedet for `Control+C` i testen for sperret utklippstavle (virker ikke på macOS)
 - [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: rutekonstant for `/gap-analyse` i `tests_nettleser/conftest.py`, og `HoldLagring` som slipper lagringen bare på sin egen side
 - [ ] 2026-12-03 [review-pr100](977-2026-12-03-15-47-32-review-pr100.md) — #100/#37: tredje mutasjon (fjernet `hakAv(false)`/`copy`-lytter) ikke kjørt i gjennomgangen
+- [ ] 2026-12-03 [review-pr103](976-2026-12-03-15-58-40-review-pr103.md) — PR #103: gjennomgå på nytt og godkjenne når budsjettavsnittet under «Konfigurasjon» er rettet (Eli1409)
+- [ ] 2026-12-03 [review-pr103](976-2026-12-03-15-58-40-review-pr103.md) — #40: dele uv-blokken i PowerShell og `sh`, legge til `uv --version` og beskrive forventet resultat av `uv run pytest`
+- [ ] 2026-12-03 [review-pr103](976-2026-12-03-15-58-40-review-pr103.md) — #40: bekrefte nedre versjonsgrense for uv og Node på ren maskin, og notere Node-versjonen i `testrapport.md`
