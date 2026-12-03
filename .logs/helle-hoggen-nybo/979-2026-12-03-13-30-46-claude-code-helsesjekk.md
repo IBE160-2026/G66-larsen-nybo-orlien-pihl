@@ -16,6 +16,7 @@ Kjøre `/doctor`: kontrollere at Claude Code-oppsettet er i orden, og rydde i de
 - Slettet `~/.local/bin/claude.exe.old.*` (419 MB), en rest etter oppdateringen 2.12.
 - Ingen repo-filer er endret, og CLAUDE.md er beholdt som den er. Ingen nye tillatelsesregler, fordi det ikke fantes gjentatte avvisninger.
 - Oppfølging (13:37): SessionStart-hooken kommer fra `pbakaus/impeccable` på GitHub, ikke fra gruppa. For mappa `.impeccable/` er grenen `impeccable-config` laget fra `origin/main`. Commit `fa3c8ec` versjonerer `config.json` (unntakene for designsjekken med begrunnelser), legger `hook.cache.json` i `.gitignore` og nevner fila i mappestrukturen i README. PR #98 venter på gruppas godkjenning. `config.json` er lagt tilbake som usporet fil på denne grenen, så pluginet beholder unntakene.
+- Loggen ble først committet og pushet på `gh-34-endre-svar-og-teksttype` (PR #97), men handler ikke om story 3.4. Den er flyttet hit til `impeccable-config` (PR #98) med cherry-pick og fjernet fra #97 med force-push. Det var Helles valg.
 - Bare lokalt oppsett, ikke ført i issues.md:
   - Kjør `/mcp disable "claude.ai Claude Docs"` selv. Koblingen er ubrukt.
   - SessionStart-hooken i impeccable-pluginet når tidsgrensen på 5 s ved hver oppstart. Meld fra til utgiveren.
