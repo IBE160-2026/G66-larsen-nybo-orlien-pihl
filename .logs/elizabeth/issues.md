@@ -77,3 +77,4 @@
 - [x] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — kopiering og T-10 i steg 3 i nettlesertestene (oppfølgings-PR etter #77) (løst 2026-12-03: PR #100, venter på review fra Helle)
 - [x] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — lukk #35 (#75 og #77 er merget) (løst 2026-12-03)
 - [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — avklar eier av story 3.5 (epics: Elisabeth/#35, arbeidsfordeling: Helle)
+- [ ] 2026-12-03 [readme-del-2](979-2026-12-03-15-07-36-readme-del-2.md) — oppdater README med resultatet fra #38 (ekte modell) når kjøringen er gjort
