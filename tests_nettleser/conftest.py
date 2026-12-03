@@ -28,7 +28,8 @@ except ImportError as feil:
 
 from app.config import Settings
 from app.main import create_app
-from app.routes.steg_2 import SVAR_URL
+from app.routes.steg_2 import SVAR_URL, TEKST_URL
+from app.routes.steg_3 import LAGRE_URL
 from app.sessions import OKT_COOKIE
 from tests.tellemodell import Tellemodell
 from tests.test_okter import Klokke
@@ -36,19 +37,24 @@ from tests.test_okter import Klokke
 TESTBRUKER_FIL = Path(__file__).parent.parent / "tests" / "fixtures" / "testbruker.json"
 OPPSTARTSFRIST = 10.0  # sekunder
 AVSLUTNINGSFRIST = 10.0
+# Autolagringene som kan holdes igjen, og sidene som slipper dem (steg 2 og steg 3)
+LAGRINGER = {SVAR_URL, LAGRE_URL}
+SIDER = {"/gap-analyse", TEKST_URL}
 
 
 class HoldLagring:
-    """ASGI-innpakning som kan holde autolagringen i steg 2 igjen til neste visning av steg 2.
+    """ASGI-innpakning som kan holde autolagringen igjen til siden den hører til, vises på nytt.
 
-    Med `hold()` venter `POST /gap-analyse/svar` til en `GET /gap-analyse` har startet. Slik er
-    en redigering ukvittert når nettleseren laster siden på nytt (T-10).
+    Med `hold()` venter `POST /gap-analyse/svar` og `POST /tekst/lagre` til en visning av steg 2
+    eller steg 3 har startet. Slik er en redigering ukvittert når nettleseren laster siden på nytt
+    (T-10). Testene holder én lagring om gangen, så det spiller ingen rolle hvilket steg som
+    slipper den.
     """
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
         self.aktiv = False
-        self.holdt = 0  # lagringer som måtte vente på en visning av steg 2
+        self.holdt = 0  # lagringer som måtte vente på en ny visning
         self._slipp: asyncio.Event | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
 
@@ -67,11 +73,11 @@ class HoldLagring:
             if self._slipp is None:
                 self._loop = asyncio.get_running_loop()
                 self._slipp = asyncio.Event()
-            if scope["method"] == "POST" and scope["path"] == SVAR_URL:
+            if scope["method"] == "POST" and scope["path"] in LAGRINGER:
                 if not self._slipp.is_set():
                     self.holdt += 1
                     await self._slipp.wait()
-            elif scope["method"] == "GET" and scope["path"] == "/gap-analyse":
+            elif scope["method"] == "GET" and scope["path"] in SIDER:
                 self._slipp.set()
         await self.app(scope, receive, send)
 
