@@ -294,8 +294,73 @@ def test_ukjent_kostnad_overskridelse_og_ekte_transport_er_sperret():
         "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=falsk
     )
     with pytest.raises(Modellinndatafeil):
+        adapter.analyser(
+            Modellgrunnlag("ø" * (api.TEKSTGRENSE + 1), "Annonse", "Tittel", "Firma")
+        )
+    # Et for lavt *verifisert kostnadstak* stopper også gyldige tekster før transport.
+    with pytest.raises(Kostnadssperre):
         adapter.analyser(Modellgrunnlag("ø" * 9_000, "Annonse", "Tittel", "Firma"))
     assert not falsk.kall
+    budsjett.reserver(100)
+
+
+@pytest.mark.parametrize(
+    ("cv", "annonse"),
+    [
+        ("ø" * api.TEKSTGRENSE, "漢" * api.TEKSTGRENSE),
+        ('"\\' * (api.TEKSTGRENSE // 2), "A" * api.TEKSTGRENSE),
+        ("B" * 8_000, "C" * 8_000),
+    ],
+    ids=["unicode-full-grense", "json-escaping-full-grense", "vanlig-tekst"],
+)
+def test_api_godtar_innenfor_begge_dokumentgrensene_med_dekkende_budsjett(cv, annonse):
+    budsjett = Budsjett()
+    budsjett._tildel(100, 0, 0)
+    transport = FalskTransport()
+    tak = Kostnadstak(
+        api.INNDATABYTES,
+        api.UTDATA_TOKENS,
+        Decimal("0.25"),
+        Decimal("2"),
+        Decimal("11"),
+        Decimal("1.25"),
+    )
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel",
+        "fiktiv-modell",
+        budsjett,
+        kostnadstak=tak,
+        transport=transport,
+    )
+    resultat = adapter.analyser(Modellgrunnlag(cv, annonse, "Medarbeider", "Fiktivt AS"))
+    assert resultat.innhold == ANALYSE
+    assert len(transport.kall) == 1
+    sendt = json.loads(transport.kall[0]["input"])
+    assert sendt["cv"] == cv
+    assert sendt["annonse"] == annonse
+    assert len(json.dumps(transport.kall[0], ensure_ascii=False).encode("utf-8")) <= (
+        api.INNDATABYTES
+    )
+
+
+def test_api_stopper_for_stor_totalforesporsel_for_budsjett_og_transport():
+    budsjett = Budsjett()
+    budsjett._tildel(100, 0, 0)
+    transport = FalskTransport()
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel",
+        "fiktiv-modell",
+        budsjett,
+        kostnadstak=TAK,
+        transport=transport,
+    )
+    with pytest.raises(Modellinndatafeil):
+        adapter._kall(
+            "analyse",
+            {"tittel": "A" * api.INNDATABYTES, "cv": "CV", "annonse": "annonse"},
+        )
+    assert transport.kall == []
+    # Ingen reservasjon ble gjort av avvist forespørsel.
     budsjett.reserver(100)
 
 
