@@ -113,3 +113,5 @@
 - [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: `SUPERSOKER_OPENAI_MODELL` mangler i README-tabellen (`.env.example` er ikke sjekket)
 - [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: `avvis_csrf` brukes for feil som ikke er CSRF. Timeout-melding i API-modus og `_tildel`/`_steng` er ikke kontrollert mot koden
 - [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #82: gjennomgå på nytt mot punktene i kommentaren på #78 før den merges
+- [ ] 2026-12-03 [review-pr77](981-2026-12-03-11-03-20-review-pr77.md) — `lagre_svar` i `app/routes/steg_2.py` svarer med rå JSON (400) til et vanlig HTML-skjema ved lesefeil (f.eks. `%FF`). Steg 3 viser HTML. Opprett issue
+- [ ] 2026-12-03 [review-pr77](981-2026-12-03-11-03-20-review-pr77.md) — `tests/test_steg_2_lagring.py:54`: meldingen sier `Svarlagring`, klassen heter nå `Sekvenslagring`
