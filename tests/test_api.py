@@ -476,6 +476,7 @@ def test_unix_prosesslas_avviser_utrygg_lasfil_uten_sideeffekter(
             lasfil.touch()
             lasfil.chmod(0o666)
         elif forurensning == "hardlenke":
+            offer.chmod(0o600)  # Bruk trygge modus-biter, så det er linkantallet som avvises.
             os.link(offer, lasfil)
         elif forurensning == "fifo":
             os.mkfifo(lasfil, mode=0o600)
