@@ -10,7 +10,7 @@ Automatiske tester i mock, kjørt med `uv run pytest` slik README beskriver. De 
 |---|---|---|---|---|---|
 | 2026-12-02 | `66adaea` (gren `gh-37-kjerneflyt-tester`) | Elisabeth | Windows 11, Python 3.12.11, uv 0.8.23 | `uv run pytest` | 679 bestått, 0 feilet (ca. 2 min 15 s) |
 | 2026-12-02 | `66adaea` | Elisabeth | Som over | `uv run pytest tests/test_kjerneflyt.py` | 24 av 24 bestått (story 5.1) |
-| 2026-12-03 | _fylles inn ved commit_ (gren `gh-37-nettlesertest`) | Elisabeth | Windows 11, Python 3.12.11, Playwright 1.65.3, headless Chromium | `uv run --group nettleser pytest tests_nettleser` | 4 av 4 bestått, tre kjøringer på rad (ca. 6 s hver) (story 5.2) |
+| 2026-12-03 | `bc75ecb` (gren `gh-37-nettlesertest`) | Elisabeth | Windows 11, Python 3.12.11, Playwright 1.65.3, headless Chromium | `uv run --group nettleser pytest tests_nettleser` | 4 av 4 bestått, tre kjøringer på rad (ca. 6 s hver) (story 5.2) |
 | 2026-12-03 | Som over | Elisabeth | Som over | `uv run pytest` | 707 bestått, 0 feilet (ca. 2 min, ingen Playwright-import). Tallet er før HTTP-testen for øktfristen ble lagt til, se story 5.2 |
 
 Antallet gikk fra 679 til 707 fordi andre PR-er, blant dem #75, ble merget mellom de to kjøringene.
