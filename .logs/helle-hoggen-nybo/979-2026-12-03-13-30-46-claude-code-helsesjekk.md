@@ -15,6 +15,7 @@ Kjøre `/doctor`: kontrollere at Claude Code-oppsettet er i orden, og rydde i de
 - `~/.claude/settings.json`: `env.CLAUDE_CODE_SUBAGENT_MODEL = "sonnet"`, fordi general-purpose-subagenter fra BMAD-skillene sto for 45 % av forbruket på Opus, og `permissions.defaultMode = "auto"`. Sikkerhetskopi av den gamle fila: `~/.claude/settings.json.bak-doctor`.
 - Slettet `~/.local/bin/claude.exe.old.*` (419 MB), en rest etter oppdateringen 2.12.
 - Ingen repo-filer er endret, og CLAUDE.md er beholdt som den er. Ingen nye tillatelsesregler, fordi det ikke fantes gjentatte avvisninger.
+- Oppfølging (13:37): SessionStart-hooken kommer fra `pbakaus/impeccable` på GitHub, ikke fra gruppa. For mappa `.impeccable/` er grenen `impeccable-config` laget fra `origin/main`. Commit `fa3c8ec` versjonerer `config.json` (unntakene for designsjekken med begrunnelser), legger `hook.cache.json` i `.gitignore` og nevner fila i mappestrukturen i README. PR #98 venter på gruppas godkjenning. `config.json` er lagt tilbake som usporet fil på denne grenen, så pluginet beholder unntakene.
 - Bare lokalt oppsett, ikke ført i issues.md:
   - Kjør `/mcp disable "claude.ai Claude Docs"` selv. Koblingen er ubrukt.
   - SessionStart-hooken i impeccable-pluginet når tidsgrensen på 5 s ved hver oppstart. Meld fra til utgiveren.
