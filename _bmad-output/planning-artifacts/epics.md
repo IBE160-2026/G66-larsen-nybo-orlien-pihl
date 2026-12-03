@@ -980,7 +980,7 @@ Som bruker,
 vil jeg kunne endre CV-en eller annonsen etter analysen, med varsel om hva som forkastes,
 slik at jeg ikke mister arbeid ved et uhell.
 
-**Krav:** FR-21, FR-30 · AR-9 · UX-DR11, UX-DR19 · T-4 · **Issue:** #35 (Elisabeth). Flyttet fra #34 2026-11-26, fordi den bygger på revisjonene i story 1.9 og jevner ut fordelingen. Bekreftes av Helle i PR #45.
+**Krav:** FR-21, FR-30 · AR-9 · UX-DR11, UX-DR19 · T-4 · **Issue:** #34 (Helle). Flyttet til #35 (Elisabeth) 2026-11-26 fordi den bygger på revisjonene i story 1.9, og tilbake til Helle 2026-12-03 (arbeidsfordelingen): 3.4 og 3.5 trenger samme dialog, så én person lager den og gjenbruker den.
 
 **Akseptansekriterier:**
 
