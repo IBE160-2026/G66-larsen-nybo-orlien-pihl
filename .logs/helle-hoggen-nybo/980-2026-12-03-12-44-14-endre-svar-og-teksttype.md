@@ -31,6 +31,10 @@ Bygge story 3.4 (Endre svar eller teksttype, issue #34) med `bmad-build` på en 
   - marg og avstandstoken på dialogen;
   - adressen `/tekst` etter dialogen står som kjent begrensning i README.
 - Lukket i `issues.md`: story 3.4 (to punkter fra 2026-12-01).
+- **Push og PR (samme økt):**
+  - `main` med #95 (`sprint-status.yaml`) er merget inn i grenen (`f2d7506`).
+  - Story 3.4 er satt til `review` i `sprint-status.yaml`, med PR-nummeret i koblingslista (`87c30eb`, deretter PR-nummeret i en egen commit). Regelen fra #95 er at `bmad-build` oppdaterer fila selv.
+  - Grenen er pushet, og PR #97 er laget mot `main`: <https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/97>. Den er «del av #34», fordi #34 venter på story 4.1.
 
 ### Åpne punkter
 - Manuell sjekk i Edge ved 1024 og 1440 px, med og uten JavaScript. Underagenten sjekket bare Chromium, med skjermbilder.
