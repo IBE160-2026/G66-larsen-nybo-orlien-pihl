@@ -58,7 +58,7 @@
 #   3-1-velge-teksttype-og-lage-tekst: PR #74
 #   3-2-teksten-bygger-på-og-veiledning: PR #74
 #   3-3-redigere-og-kopiere-teksten: PR #77
-#   3-4-endre-svar-eller-teksttype: midlertidig spørsmål i siden i PR #77; dialogen gjenstår
+#   3-4-endre-svar-eller-teksttype: midlertidig spørsmål i siden i PR #77; dialogen og «Eldre tekst» i PR #97
 #   3-5-endre-cv-eller-annonse-etter-analysen: låsen finnes (FR-21); dialogen gjenstår
 #   4-1-api-adapter-bak-samme-grensesnitt: PR #78 + #82 (til review)
 #   4-2-varsel-før-data-sendes-til-leverandøren: PR #78 + #82 (til review)
@@ -70,7 +70,7 @@
 #   5-4-komplett-readme: del 1 i PR #76; del 2 gjenstår (#39)
 
 generated: 12-03-2026 11:49
-last_updated: 12-03-2026 11:51
+last_updated: 12-03-2026 15:10
 project: Supersøker
 project_key: NOKEY
 tracking_system: file-system
@@ -103,7 +103,7 @@ development_status:
   3-1-velge-teksttype-og-lage-tekst: done
   3-2-teksten-bygger-på-og-veiledning: done
   3-3-redigere-og-kopiere-teksten: done
-  3-4-endre-svar-eller-teksttype: in-progress
+  3-4-endre-svar-eller-teksttype: done
   3-5-endre-cv-eller-annonse-etter-analysen: in-progress
   epic-3-retrospective: optional
 

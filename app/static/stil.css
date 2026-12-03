@@ -51,6 +51,9 @@
   --skygge-bevis: 0 3px 6px rgba(30, 26, 36, .15);
   --skygge-handlingslinje: 0 -6px 16px rgba(30, 26, 36, .08);
 
+  /* Mørklagt bakgrunn bak en dialog */
+  --dialog-bakgrunn: rgba(30, 26, 36, .55);
+
   /* Former */
   --rounded-sm: 10px;
   --rounded-md: 14px;
@@ -954,6 +957,40 @@ textarea.felt-inndata {
 /* Kopieringsmeldingen står ved teksten og tar ingen plass før den vises */
 .kopimelding > .melding {
   margin: 16px 0 0;
+}
+
+/* ---------- Dialog ---------- */
+
+/* Modal: midtstilt kort over mørklagt bakgrunn. Nettleseren midtstiller en modal dialog. */
+.dialog {
+  max-width: min(60ch, calc(100% - 2em));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--rounded-xl);
+  background: var(--kort);
+  color: var(--blekk);
+}
+
+.dialog::backdrop {
+  background: var(--dialog-bakgrunn);
+}
+
+/* Uten JavaScript står dialogen åpen i siden, som et kort i flyten */
+.dialog:not(:modal) {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0 0 16px;
+  border: 1.5px solid var(--blekk);
+}
+
+.dialog-tittel {
+  margin: 0 0 8px;
+  font: var(--seksjon);
+}
+
+.dialog p {
+  margin: 0 0 20px;
 }
 
 /* ---------- Bredder ---------- */

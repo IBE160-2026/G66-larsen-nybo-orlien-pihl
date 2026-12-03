@@ -1066,6 +1066,11 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     assert side.en("nav").en("a").attributter["href"] == "/?via=steg"
     linje = side.en("div", "handlingslinje")
     assert linje.en("a").attributter["href"] == "/?via=steg"
+    # Med svarfelt: teksten om lagringen og tilbakelenken som venter på den
+    assert linje.en("a").tekst == "← Til CV og annonse"
+    assert "Svarene lagres bare i denne økten og slettes ved utlogging eller utløp." in [
+        p.tekst for p in side.finn("p", "hjelpetekst")
+    ]
     knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
     assert "disabled" not in knapper["Lag tekst →"].attributter
     assert "disabled" not in knapper["Lagre svar"].attributter
