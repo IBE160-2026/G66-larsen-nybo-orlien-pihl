@@ -59,7 +59,7 @@
 #   3-2-teksten-bygger-på-og-veiledning: PR #74
 #   3-3-redigere-og-kopiere-teksten: PR #77
 #   3-4-endre-svar-eller-teksttype: midlertidig spørsmål i siden i PR #77; dialogen og «Eldre tekst» i PR #97
-#   3-5-endre-cv-eller-annonse-etter-analysen: låsen finnes (FR-21); dialogen gjenstår
+#   3-5-endre-cv-eller-annonse-etter-analysen: lås og dialog i PR #102 (til review)
 #   4-1-api-adapter-bak-samme-grensesnitt: PR #78 + #82 (til review)
 #   4-2-varsel-før-data-sendes-til-leverandøren: PR #78 + #82 (til review)
 #   4-3-feil-fra-språkmodellen: PR #78 + #82 (til review)
@@ -104,7 +104,7 @@ development_status:
   3-2-teksten-bygger-på-og-veiledning: done
   3-3-redigere-og-kopiere-teksten: done
   3-4-endre-svar-eller-teksttype: done
-  3-5-endre-cv-eller-annonse-etter-analysen: in-progress
+  3-5-endre-cv-eller-annonse-etter-analysen: review
   epic-3-retrospective: optional
 
   epic-4: in-progress
