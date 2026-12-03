@@ -18,6 +18,7 @@
      ingress="Les gjennom, juster og kopier når du er fornøyd. Du kjenner erfaringen din best.",
      autofokus=fokuser_overskrift) }}
 {% if utdatert %}{% call melding("feil", autofokus=true) %}{{ utdatert }}{% endcall %}{% endif %}
+{% if eldre_tekst %}{% call melding("info", id="eldre-tekst") %}Teksten ble laget før du endret svar eller tekstvalg. Gå til steg 2 og trykk «Lag tekst» for å oppdatere den.{% endcall %}{% endif %}
 {% if merknad %}{{ eksempelmelding(merknad) }}{% endif %}
 <form id="brev-skjema" method="post" action="{{ lagre_url }}">
   <input type="hidden" name="csrf" value="{{ csrf_token }}">

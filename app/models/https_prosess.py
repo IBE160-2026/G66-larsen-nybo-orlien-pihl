@@ -21,9 +21,7 @@ _OPPRYDDING_SEKUNDER = 1.0
 
 def _post_https(kropp: bytes, nokkel: str, tidsfrist: float) -> tuple[int, bytes]:
     """Én HTTPS POST til fast vert og sti; ingen omdirigering eller automatisk retry."""
-    forbindelsen = HTTPSConnection(
-        _VERT, timeout=tidsfrist, context=ssl.create_default_context()
-    )
+    forbindelsen = HTTPSConnection(_VERT, timeout=tidsfrist, context=ssl.create_default_context())
     try:
         forbindelsen.request(
             "POST",

@@ -48,6 +48,7 @@ CV, ANNONSE = (
 )
 SCENARIOER = sorted(mappe.name for mappe in TESTPAR.glob("0*"))
 GRENSE = "multipart-grense"
+BESKYTTET = "Bekreft at analyse, svar og tekst skal forkastes før du endrer grunnlaget."
 
 
 @pytest.fixture
@@ -92,6 +93,19 @@ def send(klient: TestClient, handling: str, *, fil: tuple | None = None, token=N
 
 def analyser(klient: TestClient, cv: str = CV, annonse: str = ANNONSE, **felter):
     return send(klient, "analyser", cv=cv, annonse=annonse, **felter)
+
+
+def forkast(klient: TestClient, **avvik):
+    """«Forkast og endre» med bekreftelsen dialogen har nå. `avvik` erstatter feltene."""
+    lagring = arbeid(klient).svarlagring
+    data = {
+        "csrf": csrf(klient),
+        "handling": "forkast-og-endre",
+        "bekreft_visning": lagring.visning,
+        "bekreft_sekvens": str(lagring.sist_lagret),
+        **avvik,
+    }
+    return klient.post("/steg-1", data=data)
 
 
 def fokusert(side: Element) -> list[str]:
@@ -516,6 +530,7 @@ def test_cv_tekst_havner_aldri_i_loggene(klient, caplog, capfd):
     caplog.set_level(logging.DEBUG)
     til_steg_2(klient, cv=f"Ida {markor}")
     assert klient.get("/gap-analyse").status_code == 200
+    assert forkast(klient).status_code == 303
     klient.app.state.modell = Fastmodell(ugyldig_analyse(f"Sitat {markor}"))
     assert analyser(klient, cv=f"Kari {markor}", **stilling(klient)).status_code == 502
     assert send(klient, "les-fil", fil=(f"{markor}.txt", markor.encode())).status_code == 303
@@ -620,17 +635,20 @@ def test_dobbelttrykk_pa_forste_analyse_viser_funnene_igjen(klient, modell):
 
 
 @pytest.mark.parametrize("rettet", [False, True], ids=["som-funnet", "rettet-tittel"])
-def test_analyse_uten_stillingsfelt_er_en_forste_kontroll_ogsa_etter_analysen(
+def test_analyse_uten_stillingsfelt_er_en_forste_kontroll_ogsa_etter_forkasting(
     klient, modell, rettet
 ):
     til_steg_2(klient, **({"tittel": "Kontorvikar"} if rettet else {}))
-    analysen = arbeid(klient).analysert
+    assert forkast(klient).status_code == 303
     svar = analyser(klient)
-    assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    if rettet:
+        assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    else:  # stillingen leses på nytt, og grunnlaget er likt det som ble forkastet
+        assert svar.status_code == 422
+        assert UENDRET in svar.text
     assert feltverdi(vis(klient), "tittel") == "Sommervikar i hjemmetjenesten"
     assert len(modell.kall) == 1
-    # Analysen står bare så lenge grunnlaget er det samme
-    assert arbeid(klient).analysert is (None if rettet else analysen)
+    assert arbeid(klient).analysert is None
 
 
 def test_handling_uten_stillingsfelt_sletter_dem_ikke(klient):
@@ -1065,7 +1083,12 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     assert TESTBRUKER["epost"] in side.en("header").tekst
     assert side.en("nav").en("a").attributter["href"] == "/?via=steg"
     linje = side.en("div", "handlingslinje")
-    assert linje.en("a").attributter["href"] == "/?via=steg"
+    # Med svarfelt: teksten om lagringen og tilbakelenken til dialogen, som venter på lagringen
+    assert linje.en("a").tekst == "← Endre CV eller annonse"
+    assert linje.en("a").attributter["href"] == "/gap-analyse?endre"
+    assert "Svarene lagres bare i denne økten og slettes ved utlogging eller utløp." in [
+        p.tekst for p in side.finn("p", "hjelpetekst")
+    ]
     knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
     assert "disabled" not in knapper["Lag tekst →"].attributter
     assert "disabled" not in knapper["Lagre svar"].attributter
@@ -1160,17 +1183,20 @@ def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, res
     assert_ingen_analyse(klient)
 
 
-def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatch):
+def test_api_modus_uten_tildeling_sperrer_og_bruker_aldri_mock(klokke, monkeypatch):
     monkeypatch.setattr(MockAdapter, "analyser", lambda *a: pytest.fail("Brukte mock"))
     app = create_app(Settings(mode="api", openai_api_key="test", _env_file=None), klokke)
     app.state.kontoer.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
     klient = TestClient(app, follow_redirects=False)
     logg_inn_som_testbruker(klient)
     analyser(klient)
-    svar = analyser(klient, **stilling(klient))
-    assert svar.status_code == 502
+    felt = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    assert "Send og analyser" in analyser(klient, **stilling(klient)).text
+    svar = send(klient, "send-og-analyser", **felt)
+    assert svar.status_code == 503
     boks = les(svar.text).en("div", "modellfeil")
-    assert boks.en(klasse="melding-tekst").tekst == application.MODELL_IKKE_SATT_OPP
+    assert boks.en(klasse="melding-tekst").tekst == application.API_DEAKTIVERT
+    assert "Prøv igjen" not in svar.text
     assert application.MODELL_IKKE_SATT_OPP == (
         "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen "
         "eller konfigurasjonen. Inndataene dine er beholdt."
@@ -1178,10 +1204,10 @@ def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatc
     assert arbeid(klient).cv == CV
     assert_ingen_analyse(klient)
     assert "Prøv igjen" not in knapper(les(svar.text))
-    assert not okt(klient).operasjoner
+    assert okt(klient).operasjoner["analyse"].forsok_id is None
 
 
-def test_tilbake_og_uendret_gar_til_steg_2_uten_nytt_kall(klient, modell):
+def test_uendret_grunnlag_i_laast_steg_1_gir_409_uten_nytt_kall(klient, modell):
     til_steg_2(klient)
     steg_2(klient)
     side = vis(klient)
@@ -1194,36 +1220,47 @@ def test_tilbake_og_uendret_gar_til_steg_2_uten_nytt_kall(klient, modell):
         annonse=ANNONSE.replace("\n", "\r\n"),
         **{navn: f" {verdi} " for navn, verdi in stilling(klient).items()},
     )
-    assert (svar.status_code, svar.headers["location"]) == (303, "/gap-analyse")
-    assert [e.tag for e in steg_2(klient).alle() if "autofocus" in e.attributter] == ["h1"]
+    assert svar.status_code == 409
+    assert BESKYTTET in svar.text
     assert len(modell.kall) == 1
 
 
 @pytest.mark.parametrize(
-    ("handling", "fil"),
+    ("handling", "fil", "felter"),
     [
-        pytest.param("behold", None, id="behold"),
-        pytest.param("eksempel", None, id="eksempel-lik-grunnlaget"),
-        pytest.param("bruk-eksempel", None, id="bruk-eksempel-lik-grunnlaget"),
-        pytest.param("les-fil", ("cv.txt", CV.encode()), id="samme-cv-fra-fil"),
-        pytest.param("les-fil", ("cv.docx", b"PK\x00"), id="avvist-fil"),
-        pytest.param("les-fil", None, id="ingen-fil"),
+        pytest.param("behold", None, {}, id="behold"),
+        pytest.param("eksempel", None, {}, id="eksempel-lik-grunnlaget"),
+        pytest.param("bruk-eksempel", None, {}, id="bruk-eksempel-lik-grunnlaget"),
+        pytest.param("bruk-eksempel", None, {"cv": "Annen CV"}, id="eksempelet-erstatter"),
+        pytest.param("les-fil", ("cv.txt", CV.encode()), {}, id="samme-cv-fra-fil"),
+        pytest.param("les-fil", ("ny.txt", b"En annen CV"), {}, id="ny-cv-fra-fil"),
+        pytest.param("les-fil", ("cv.docx", b"PK\x00"), {}, id="avvist-fil"),
+        pytest.param("les-fil", None, {}, id="ingen-fil"),
+        pytest.param("analyser", None, {"cv": ""}, id="med-feltfeil"),
+        pytest.param("analyser", None, {"cv": CV + " endret"}, id="endret-cv"),
     ],
 )
-def test_handlinger_som_ikke_endrer_grunnlaget_beholder_analysen(klient, modell, handling, fil):
+def test_laast_grunnlag_avviser_alle_handlinger_og_beholder_analysen(
+    klient, modell, handling, fil, felter
+):
     til_steg_2(klient)
     analysen = arbeid(klient).analysert
-    send(klient, handling, fil=fil, cv=CV, annonse=ANNONSE, **stilling(klient))
+    sendt = {"cv": CV, "annonse": ANNONSE, **stilling(klient), **felter}
+    svar = send(klient, handling, fil=fil, **sendt)
+    assert svar.status_code == 409
+    assert BESKYTTET in svar.text
     assert arbeid(klient).analysert is analysen
+    assert arbeid(klient).cv == CV
     assert len(modell.kall) == 1
 
 
 @pytest.mark.parametrize("felt", ["cv", "annonse", "tittel", "arbeidsgiver"])
-def test_endret_grunnlag_forkaster_analysen(klient, modell, felt):
+def test_endret_grunnlag_etter_forkasting_gir_ny_analyse(klient, modell, felt):
     til_steg_2(klient)
     felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
     felter[felt] += " endret"
-    assert send(klient, "behold", **felter).status_code == 303
+    assert send(klient, "behold", **felter).status_code == 409  # låst til forkastingen
+    assert forkast(klient).status_code == 303
     assert arbeid(klient).analysert is None
     assert_ingen_analyse(klient)
     assert len(modell.kall) == 1
@@ -1239,19 +1276,207 @@ def test_endret_grunnlag_forkaster_analysen(klient, modell, felt):
     assert getattr(modell.kall[1], felt) == getattr(arbeid(klient), felt)
 
 
+# ---------- Endre CV eller annonse (story 3.5, FR-21) ----------
+
+LAASEMELDING = (
+    "CV-en og annonsen er analysert. Trykk «Endre CV eller annonse» hvis du vil endre dem."
+)
+FORKLARING = "Svarene, gap-analysen og teksten, også det du har redigert, forkastes."
+UENDRET = "Endre CV-en eller annonsen før du analyserer på nytt."
+UTDATERT_MELDING = "En nyere handling er allerede lagret."
+
+
+def assert_dialogen_endre(side: Element, klient: TestClient) -> None:
+    """Dialogen står åpen i siden, har fokus på «Avbryt» og forkaster i sitt eget skjema."""
+    dialog = side.med_id("endre")
+    assert {"open", "data-modal", "aria-labelledby", "aria-describedby"} <= set(dialog.attributter)
+    assert dialog.attributter["data-fokus-etter"] == "endre-grunnlag"
+    assert dialog.med_id("endre-tittel").tekst == "Endre CV eller annonse"
+    assert dialog.med_id("endre-forklaring").tekst == FORKLARING
+    assert fokusert(side) == ["Avbryt"]
+    avbryt = dialog.en("button", "knapp-sekundar")
+    assert avbryt.forelder.attributter["method"] == "dialog"  # sender ingenting
+    (skjema,) = [f for f in dialog.finn("form") if f.attributter["method"] == "post"]
+    assert skjema.attributter["action"] == "/steg-1"
+    lagring = arbeid(klient).svarlagring
+    assert {
+        felt.attributter["name"]: felt.attributter["value"] for felt in skjema.finn("input")
+    } == {
+        "csrf": okt(klient).csrf,
+        "bekreft_visning": lagring.visning,
+        "bekreft_sekvens": str(lagring.sist_lagret),
+    }
+    (forkast_knapp,) = skjema.finn("button")
+    assert forkast_knapp.tekst == "Forkast og endre"
+    assert forkast_knapp.attributter["name"] == "handling"
+    assert forkast_knapp.attributter["value"] == "forkast-og-endre"
+    assert "form" not in forkast_knapp.attributter  # aldri skjemaets standardknapp (Enter)
+
+
+def test_analysert_steg_1_er_laast_uten_svar_og_tekst(klient, modell):
+    til_steg_2(klient)
+    assert arbeid(klient).svar == {} and arbeid(klient).tekst is None
+    side = vis(klient)
+    for felt in ("cv", "annonse", "tittel", "arbeidsgiver"):
+        assert "readonly" in side.med_id(felt).attributter
+        assert "disabled" not in side.med_id(felt).attributter
+    assert LAASEMELDING in side.tekst
+    assert side.finn("dialog") == []
+    forste = side.med_id("steg-1").finn("button")[0]
+    assert {"disabled", "hidden"} <= set(forste.attributter)  # Enter i feltene sender ikke
+    assert "Les inn filen" not in [knapp.tekst for knapp in side.finn("button")]
+    linje = side.en("div", "handlingslinje")
+    assert [(a.tekst, a.attributter["href"]) for a in linje.finn("a")] == [
+        ("Endre CV eller annonse", "/?endre"),
+        ("Til gap-analysen →", "/gap-analyse"),
+    ]
+    assert linje.finn("a")[0].attributter["id"] == "endre-grunnlag"
+    assert linje.finn("button") == []
+    assert len(modell.kall) == 1
+
+
+def test_uten_analyse_er_steg_1_ulast_og_endre_viser_ingen_dialog(klient):
+    side = les(klient.get("/?endre").text)
+    assert side.finn("dialog") == []
+    assert LAASEMELDING not in side.tekst
+    assert "readonly" not in side.med_id("cv").attributter
+
+
+def test_endre_i_steg_1_viser_dialogen_uten_a_endre_noe(klient, klokke, modell):
+    til_steg_2(klient)
+    for_ = (arbeid(klient).analysert, okt(klient).revisjon, okt(klient).sist_aktiv)
+    klokke.gaa(MINUTT)
+    svar = klient.get("/?endre")
+    assert svar.status_code == 200
+    assert svar.headers["cache-control"] == "no-store"
+    side = les(svar.text)
+    assert_dialogen_endre(side, klient)
+    assert "/static/dialog.js" in svar.text
+    assert (arbeid(klient).analysert, okt(klient).revisjon, okt(klient).sist_aktiv) == for_
+    assert len(modell.kall) == 1
+    # En vanlig visning, uten `?endre`, viser ikke dialogen
+    assert vis(klient).finn("dialog") == []
+
+
+def test_endre_i_steg_2_viser_dialogen_uten_a_endre_noe(klient, klokke, modell):
+    til_steg_2(klient)
+    steg_2(klient)
+    lenke = steg_2(klient).med_id("endre-grunnlag")
+    assert (lenke.tekst, lenke.attributter["href"]) == (
+        "← Endre CV eller annonse",
+        "/gap-analyse?endre",
+    )
+    assert "data-vent-pa-svar" in lenke.attributter  # venter på ventende svarlagring
+    assert steg_2(klient).finn("dialog") == []
+    for_ = (arbeid(klient).analysert, okt(klient).revisjon, okt(klient).sist_aktiv)
+    klokke.gaa(MINUTT)
+    svar = klient.get("/gap-analyse?endre")
+    assert svar.status_code == 200
+    assert_dialogen_endre(les(svar.text), klient)
+    assert "/static/dialog.js" in svar.text
+    assert (arbeid(klient).analysert, okt(klient).revisjon, okt(klient).sist_aktiv) == for_
+    assert len(modell.kall) == 1
+
+
+def test_forkast_og_endre_laaser_opp_steg_1_og_beholder_cv_og_annonse(klient, modell):
+    til_steg_2(klient)
+    svar = forkast(klient)
+    assert (svar.status_code, svar.headers["location"]) == (303, "/")
+    assert arbeid(klient).analysert is None
+    side = vis(klient)
+    assert fokusert(side) == ["cv"]
+    for felt in ("cv", "annonse", "tittel", "arbeidsgiver"):
+        assert "readonly" not in side.med_id(felt).attributter
+    assert feltverdi(side, "cv").strip() == CV.strip()
+    assert feltverdi(side, "annonse").strip() == ANNONSE.strip()
+    assert side.finn("dialog") == []
+    assert LAASEMELDING not in side.tekst
+    assert_ingen_analyse(klient)
+    assert len(modell.kall) == 1
+
+
+def test_forkast_og_endre_tar_svar_og_valg_i_samme_operasjon(klient):
+    til_steg_2(klient)
+    arbeid(klient).svar["a"] = "Et svar"
+    arbeid(klient).tekstvalg = "forslag_til_formuleringer"
+    assert forkast(klient).status_code == 303
+    assert arbeid(klient).svar == {}
+    assert arbeid(klient).tekstvalg == application.STANDARDVALG
+
+
 @pytest.mark.parametrize(
-    ("handling", "fil", "felter"),
+    "avvik",
     [
-        pytest.param("les-fil", ("ny.txt", b"En annen CV"), {}, id="ny-cv-fra-fil"),
-        pytest.param("bruk-eksempel", None, {}, id="eksempelet-erstatter"),
-        pytest.param("analyser", None, {"cv": ""}, id="med-feltfeil"),
+        pytest.param({"bekreft_visning": "gammel-visning"}, id="annen-visning"),
+        pytest.param({"bekreft_sekvens": "7"}, id="annen-sekvens"),
+        pytest.param({"bekreft_sekvens": ""}, id="uten-sekvens"),
+        pytest.param({"bekreft_visning": ""}, id="uten-visning"),
     ],
 )
-def test_andre_endringer_forkaster_ogsa_analysen(klient, handling, fil, felter):
-    til_steg_2(klient, cv="Min egen CV")
-    sendt = {"cv": "Min egen CV", "annonse": ANNONSE, **stilling(klient), **felter}
-    send(klient, handling, fil=fil, **sendt)
+def test_utdatert_bekreftelse_forkaster_ingenting(klient, avvik):
+    til_steg_2(klient)
+    analysen = arbeid(klient).analysert
+    svar = forkast(klient, **avvik)
+    assert svar.status_code == 409
+    assert UTDATERT_MELDING in svar.text
+    assert arbeid(klient).analysert is analysen
+    assert arbeid(klient).forkastet_grunnlag is None
+    assert "readonly" in les(svar.text).med_id("cv").attributter
+
+
+def test_forkasting_uten_analyse_gir_409_og_husker_ingenting(klient):
+    assert forkast(klient).status_code == 409
+    assert arbeid(klient).forkastet_grunnlag is None
+    assert analyser(klient).status_code == 303  # den første kontrollen virker som før
+
+
+def test_forkasting_krever_gyldig_csrf(klient):
+    til_steg_2(klient)
+    assert forkast(klient, csrf="feil").status_code == 403
+    assert arbeid(klient).analysert is not None
+
+
+def test_uendret_ny_analyse_etter_forkasting_gir_meldingen_og_ingen_kall(klient, modell):
+    til_steg_2(klient)
+    assert forkast(klient).status_code == 303
+    for _ in range(2):
+        svar = send(klient, "analyser", cv=CV, annonse=ANNONSE, **stilling(klient))
+        assert svar.status_code == 422
+        side = les(svar.text)
+        (melding,) = [m for m in side.finn(klasse="melding-feil") if m.forelder.tag != "template"]
+        assert melding.tekst.endswith(UENDRET)
+        assert arbeid(klient).analysert is None
+        assert len(modell.kall) == 1
+    assert "readonly" not in side.med_id("cv").attributter
+
+
+def test_stilling_endret_etter_forkasting_gir_kall(klient, modell):
+    til_steg_2(klient)
+    assert forkast(klient).status_code == 303
+    nye = {**stilling(klient), "tittel": "Kontorvikar"}
+    svar = send(klient, "analyser", cv=CV, annonse=ANNONSE, **nye)
+    assert svar.headers["location"] == "/gap-analyse"
+    assert len(modell.kall) == 2
+
+
+def test_feilet_ny_analyse_etter_forkasting_beholder_cv_og_annonse(klient, modell, monkeypatch):
+    til_steg_2(klient)
+    assert forkast(klient).status_code == 303
+
+    def feiler(grunnlag):
+        raise application.UgyldigModellresultat("intern feil")
+
+    monkeypatch.setattr(modell, "analyser", feiler)
+    felter = {"cv": CV + " endret", "annonse": ANNONSE, **stilling(klient)}
+    svar = send(klient, "analyser", **felter)
+    assert svar.status_code == 502
+    assert "Inndataene dine er beholdt" in svar.text
     assert arbeid(klient).analysert is None
+    assert arbeid(klient).svar == {} and arbeid(klient).tekst is None
+    assert arbeid(klient).cv.endswith(" endret")
+    assert arbeid(klient).annonse.strip() == ANNONSE.strip()
+    side = vis(klient)
+    assert "readonly" not in side.med_id("cv").attributter  # fortsatt ulåst
     assert_ingen_analyse(klient)
 
 
@@ -1349,6 +1574,55 @@ def test_sen_filinnlesing_bevarer_nyere_cv_og_analyse(klient, monkeypatch):
         gammel.close()
     assert not traad.is_alive()
     assert svar[0].status_code == 409
+    assert arbeid(klient).cv.strip() == CV.strip()
+    assert arbeid(klient).analysert is analyse
+
+
+def test_sen_filinnlesing_etter_publisert_analyse_gir_409_og_beholder_cv(klient, monkeypatch):
+    """Den nyeste steg 1-posten består postnummerkontrollen, så det er låsen etter filinnlesingen
+    som avviser den.
+    """
+    styring, felt = _styr_modellen(klient, monkeypatch)
+    token = csrf(klient)
+    uttrekk = StyrtModelloppgave(documents.LestFil("Eldre CV"))
+    monkeypatch.setattr(documents, "les_cv_fil", lambda *_: uttrekk())
+    lesende = _samtidig_klient(klient)
+
+    def send_analyse():
+        return send(klient, "analyser", token=token, cv=CV, annonse=ANNONSE, **felt)
+
+    def last_opp():
+        return send(
+            lesende,
+            "les-fil",
+            token=token,
+            fil=("cv.txt", b"eldre"),
+            cv=CV,
+            annonse=ANNONSE,
+            **felt,
+        )
+
+    with klient:
+        analysetraad, analysesvar = i_tradd(send_analyse)
+        try:
+            styring.vent_til_startet()
+            lesetraad, lesesvar = i_tradd(last_opp)
+            try:
+                uttrekk.vent_til_startet()
+            finally:
+                styring.slipp()
+                analysetraad.join(TIMEOUT)
+            assert not analysetraad.is_alive()
+            analyse = arbeid(klient).analysert
+            assert analyse is not None  # analysen er publisert før innlesingen er ferdig
+        finally:
+            uttrekk.slipp()
+            lesetraad.join(TIMEOUT)
+            lesende.close()
+    assert not lesetraad.is_alive()
+    assert analysesvar[0].headers["location"] == "/gap-analyse"
+    assert lesesvar[0].status_code == 409
+    assert BESKYTTET in lesesvar[0].text
     assert arbeid(klient).cv.strip() == CV.strip()
     assert arbeid(klient).analysert is analyse
 
@@ -1466,6 +1740,7 @@ def test_adapterfeil_gir_trygg_melding_og_eksplisitt_retry(klient, monkeypatch, 
         if felt.attributter.get("name") == "forsok_id"
     )
     assert send(klient, "prov-igjen", forsok_id=forsok_id, **felter).status_code == 303
+    assert forkast(klient).status_code == 303
     assert send(klient, "behold", cv="Ny CV", annonse=ANNONSE).status_code == 303
     revisjon = okt(klient).revisjon
     assert send(klient, "prov-igjen", forsok_id=forsok_id, **felter).status_code == 409

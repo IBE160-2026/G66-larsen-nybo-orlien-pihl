@@ -82,6 +82,8 @@ class Arbeidsomrade:
     eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
     fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
     analysert: Analysert | None = None
+    # Grunnlaget analysen ble forkastet fra. Uendret grunnlag gir ikke ny analyse (FR-21).
+    forkastet_grunnlag: Modellgrunnlag | None = None
     svar: dict[str, str] = field(default_factory=dict)
     svarlagring: Sekvenslagring = field(default_factory=Sekvenslagring)
     tekstvalg: Tekstvalg = STANDARDVALG
@@ -98,6 +100,8 @@ class Okt:
     sist_aktiv: float
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
+    leverandor_bekreftet: bool = False
+    leverandorgrunnlag: tuple[int, bytes] | None = None
     revisjon: int = 0  # øker når inndata endres og bekreftes
     mottatte_steg_1_post: int = 0
     siste_gyldige_steg_1_post: int = 0

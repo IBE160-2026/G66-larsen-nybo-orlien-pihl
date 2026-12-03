@@ -173,7 +173,7 @@ def test_forkast_krever_bekreftelse_og_gjor_svarvisning_utdatert(flyt):
     data = skjema(klient)
     assert lagre(klient, data).status_code == 204
     assert send(klient, "behold", cv="Nytt grunnlag").status_code == 409
-    respons = send(klient, "endre-grunnlag")
+    respons = klient.get("/?endre")
     assert respons.status_code == 200
     assert arbeid(klient).svar == data["svar"]
     felter = {
@@ -185,9 +185,25 @@ def test_forkast_krever_bekreftelse_og_gjor_svarvisning_utdatert(flyt):
     assert send(klient, "forkast-og-endre", **felter).status_code == 303
     assert arbeid(klient).analysert is None
     assert arbeid(klient).svar == {}
-    til_steg_2(klient)
+    til_steg_2(klient, cv="Nytt grunnlag")
     klient.get("/gap-analyse")
     assert lagre(klient, {**data, "sekvens": "2"}).status_code == 409
+
+
+def test_dialogen_fra_steg_2_er_utdatert_etter_en_nyere_lagring(flyt):
+    klient, _ = flyt
+    data = skjema(klient)
+    dialog = les(klient.get("/gap-analyse?endre").text).med_id("endre")
+    felter = {
+        felt.attributter["name"]: felt.attributter["value"]
+        for felt in dialog.finn("input")
+        if felt.attributter["name"].startswith("bekreft_")
+    }
+    assert lagre(klient, data).status_code == 204  # en nyere lagring, f.eks. fra en annen fane
+    respons = send(klient, "forkast-og-endre", **felter)
+    assert respons.status_code == 409
+    assert arbeid(klient).analysert is not None
+    assert arbeid(klient).svar == data["svar"]
 
 
 def test_reload_venter_pa_pagaende_lagring(flyt, monkeypatch):

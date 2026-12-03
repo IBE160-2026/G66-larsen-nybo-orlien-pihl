@@ -24,6 +24,7 @@
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Midlertidig avvik fra AD-4 til story 3.5. Steg 1 låses ikke etter analyse, og analysen forkastes når CV, annonse eller stilling faktisk endres.
   evidence: Besluttet av Helle 2026-11-30. Låst steg 1 og dialogen «Endre CV eller annonse» hører til story 3.5. Uendret grunnlag gir ikke nytt kall, og går til steg 2 uten meldingen «Endre CV-en eller annonsen før du analyserer på nytt.» (story 2.6), som hører til den låste flyten.
+  status: Løst 2026-12-03 (#34, story 3.5, `spec-gh-34-endre-cv-eller-annonse.md`). Steg 1 er låst så lenge det finnes en analyse. «Endre CV eller annonse» i steg 1 og steg 2 åpner dialogen, og «Forkast og endre» forkaster analyse, svar og tekst i én operasjon. Serveren husker det forkastede grunnlaget, så uendret ny analyse gir meldingen og intet kall. `_forkast_utdatert_analyse` er fjernet.
 - source_spec: `spec-gh-31-cv-og-annonse.md`
   summary: Svarene i steg 2 lagres ikke, så de forsvinner ved navigering og sideoppdatering. Må løses med story 1.8 og 2.8 før «Lag tekst» (#34) kan bruke dem.
   evidence: Lagring av svar er holdt utenfor #31. Svarfeltene kan fylles ut, og siden varsler etter #70 om at svarene ikke lagres. Det samme tapet gjelder tekst i steg 1 som ikke er sendt når brukeren følger en lenke.
@@ -126,6 +127,7 @@
 - source_spec: `spec-gh-34-rediger-og-kopier.md`
   summary: Midlertidig avvik: i stedet for den modale dialogen i story 3.4 spør steg 2 i siden før egenredigert tekst erstattes.
   evidence: Vedtatt av Helle 2026-12-01. Spørsmålet har «Behold teksten» (lenke til steg 3) og «Lag ny tekst» (knapp med `erstatt` bundet til tekstversjonen brukeren så). Story 3.4 bytter det mot dialogen med fokusfelle og Escape og gjenbruker serverregelen.
+  status: Løst 2026-12-03 (#34, story 3.4, `spec-gh-34-endre-svar-og-teksttype.md`). Steg 2 viser dialogen «Erstatt teksten» (`makroer/dialog.html`, `static/dialog.js`), modal med `showModal()`. «Behold teksten» og Escape lukker den uten å forlate steg 2, og fokus går til «Lag tekst →». Uten JavaScript står dialogen i siden, og «Behold teksten» lukker den (`form method="dialog"`). Serverregelen er uendret.
 - source_spec: `spec-gh-34-rediger-og-kopier.md`
   summary: Samordning mellom flere faner for teksten er ikke bygget. Sekvensen er per visning, så to faner mot samme tekst avviser hverandre med 409.
   evidence: Valgfritt etter AD-4 og holdt utenfor 3.3. Den fanen som får 409, viser lagret tekst med melding. Etter 409 lagrer JavaScript ikke flere endringer før siden lastes på nytt, og en oppdatering forkaster da det som ikke er lagret.

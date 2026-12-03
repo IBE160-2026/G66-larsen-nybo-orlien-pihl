@@ -84,9 +84,9 @@ def test_kjerneflyten_fra_innlogging_til_tekst(klient, scenario_id, inndata, val
 
     # Steg 2: gap-analysen viser testparets krav, og det manglende kravet besvares
     assert_viser_testpar(klient, scenario_id)
-    # Uendret inndata før svarene finnes gir ingen ny analyse
+    # Etter analysen er steg 1 låst, så en ny analyse må bekreftes og gir ikke noe kall (FR-21)
     igjen = analyser(klient, cv=innlest, annonse=annonse, **fasit["stilling"])
-    assert (igjen.status_code, igjen.headers["location"]) == (303, "/gap-analyse")
+    assert igjen.status_code == 409
     assert modell.analyser_kall == 1
     mangler = [krav for krav in fasit["krav"] if krav["status"] == "mangler"]
     dekket = [krav for krav in fasit["krav"] if krav["status"] == "dekket"]
