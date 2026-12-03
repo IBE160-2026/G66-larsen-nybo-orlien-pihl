@@ -25,7 +25,8 @@ Story 3.5 (#34) med `bmad-build`: endre CV eller annonse etter analysen, med dia
   - `4e73988`: spec og epic-kontekst.
   - `c4df78c`: story 3.5.
   - `4b42830`: sprint-status.
-  - Ingenting er pushet, og PR mot `gh-34-endre-svar-og-teksttype` er ikke opprettet.
+  - `e964eeb`: sprint-status med PR-nummeret.
+  - Pushet, og [PR #102](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/102) er opprettet med `gh-34-endre-svar-og-teksttype` (PR #97) som base. Basen flyttes til `main` når #97 er merget.
 - **issues.md:** To punkter om å si fra til Elisabeth om låsen og dialogmakroen er lukket, fordi story 3.5 er tilbake hos Helle. Punktet om å bekrefte flyttingen av 3.5 og kuttlinjen er lukket, fordi begge er avgjort 3.12.
 
 ### Åpne punkter
