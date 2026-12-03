@@ -227,7 +227,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 | Tilstand | Oppførsel |
 |---|---|
 | Normal | Manglende krav først, hvert med valgfritt svar. |
-| Alt dokumentert (minst ett krav) | PRD-meldingen i stedet for opptellingen. Ingen svarfelt (FR-14). |
+| Alt dokumentert (minst ett krav) | PRD-meldingen i stedet for opptellingen. Ingen svarfelt (FR-14). Valget av teksttype lagres likevel i økten med en gang, uten «Lagre svar» og uten teksten om svarene (vedtatt av Helle 2026-12-03). |
 | Ingen krav eller vilkår | PRD-meldingen. Ingen opptelling eller huskeliste. Retting og begge teksttyper er mulig (FR-10). |
 | Bare vilkår | PRD-meldingen og `vilkar-boks`. Ellers som over. |
 | Mange krav | Kort stables, fliser fyller flere rader. Ingenting skjules eller slås sammen. |
@@ -244,7 +244,7 @@ Rekkefølge: opptelling → «Står ikke i CV-en» → «Dokumentert i CV-en» �
 | Helt søknadsutkast | Brev i `brev-ark`, signert med navnet fra CV-en eller «[ditt navn]». *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» er utsatt til story 4.1 (vedtatt av Helle). |
 | Forslag til formuleringer | Punktliste som ren tekst i samme ark. |
 | Med veiledning | Egen `melding-info` utenfor arket, merket «Veiledning – ikke del av søknaden». Følger ikke med kopien (FR-17). |
-| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. Teksten er begrenset til 10 000 tegn, med teller og «Teksten er over 10 000 tegn. Kort den ned.» (ny tekst, vedtatt av Helle 2026-12-01). For lang tekst lagres ikke og kuttes aldri. Før dialogen i story 3.4 er bygget, spør steg 2 i siden før egenredigert tekst erstattes: «Du har redigert teksten. Lager du ny, erstattes endringene dine.» med «Behold teksten» og «Lag ny tekst» (ny tekst). |
+| Redigert | Teksten merkes internt som egenredigert; lagringsstatus vises. Teksten er begrenset til 10 000 tegn, med teller og «Teksten er over 10 000 tegn. Kort den ned.» (ny tekst, vedtatt av Helle 2026-12-01). For lang tekst lagres ikke og kuttes aldri. |
 | Kopiert | `melding-bekreftelse` ved teksten. Bare innholdet i arket kopieres. |
 | Kopiering sperret | Teksten markeres, og Ctrl+C-meldingen vises. |
 | Eldre tekst | Er svar eller teksttype endret etter at teksten ble laget, vises `melding-info` om det. |

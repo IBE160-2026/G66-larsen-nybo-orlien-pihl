@@ -1,4 +1,5 @@
-"""Tester av redigering og kopiering av teksten i steg 3 (story 3.3 og 1.8, issue #34).
+"""Tester av redigering og kopiering av teksten i steg 3 (story 3.3 og 1.8, issue #34), og av
+dialogen «Erstatt teksten» før egen tekst erstattes (story 3.4).
 
 Testene sender det nettleseren sender: JSON slik `steg_3.js` bygger den, og vanlig skjema uten
 JavaScript. Ingen test påstår at JavaScript er kjørt. Kopiering, omlasting i nettleseren og fokus
@@ -483,7 +484,7 @@ def test_omlasting_uten_ventende_lagring_viser_ingen_feil_og_rydder_cookien(flyt
     assert "Max-Age=0" in respons.headers["set-cookie"]
 
 
-# --- «Lag tekst» over egen tekst ---
+# --- «Lag tekst» over egen tekst: dialogen «Erstatt teksten» (story 3.4) ---
 
 
 def test_tilbake_til_steg_2_og_lag_tekst_uten_endring_viser_redigert_tekst_uten_kall(flyt):
@@ -497,34 +498,50 @@ def test_tilbake_til_steg_2_og_lag_tekst_uten_endring_viser_redigert_tekst_uten_
 
 
 @pytest.mark.parametrize("endring", ["svar", "teksttype"])
-def test_lag_tekst_over_egen_tekst_spor_forst_og_gir_intet_kall(flyt, endring):
+def test_lag_tekst_over_egen_tekst_apner_dialogen_og_gir_intet_kall(flyt, monkeypatch, endring):
     klient, _ = flyt
     modell = klient.app.state.modell
     redigert(klient, "Redigert av meg")
     data = skjema(klient, svar=FORERKORT) if endring == "svar" else skjema(klient, valg=FORSLAG)
+    aktivitet = tell_aktivitet(klient, monkeypatch)
     respons = lag(klient, data)
     assert respons.status_code == 200
     side = les(respons.text)
-    [boks] = [
-        b
-        for b in side.finn("div", "melding-info")
-        if b.finn("strong") and b.en("strong").tekst == "Erstatt teksten"
-    ]
-    assert boks.en("strong").tekst == "Erstatt teksten"
-    assert boks.finn("p")[0].tekst == SPORSMAL
-    assert [e for e in side.alle() if "autofocus" in e.attributter] == [boks]
-    behold, ny = boks.en("a"), boks.en("button")
-    # Et stegbytte som stegindikatoren: registrerer aktivitet og gir overskriften fokus (#35)
-    assert (behold.tekst, behold.attributter["href"]) == ("Behold teksten", "/tekst?via=steg")
-    assert ny.tekst == "Lag ny tekst"
+    assert side.en("h1").tekst.startswith("Steg 2 av 3")
+    # Står åpen i siden, så den virker uten JavaScript. dialog.js åpner den modalt.
+    dialog = side.en("dialog")
+    assert dialog.klasser == ["dialog"]
+    assert {"open", "data-modal"} <= set(dialog.attributter)
+    tittel = side.med_id(dialog.attributter["aria-labelledby"])
+    assert (tittel.tag, tittel.tekst) == ("h2", "Erstatt teksten")
+    assert side.med_id(dialog.attributter["aria-describedby"]).tekst == SPORSMAL
+    # «Behold teksten» lukker dialogen uten å sende noe, også uten JavaScript
+    skjemaet = dialog.en("form")
+    assert skjemaet.attributter["method"] == "dialog"
+    behold = skjemaet.en("button")
+    assert (behold.tekst, behold.klasser) == ("Behold teksten", ["knapp-sekundar"])
+    assert [e for e in side.alle() if "autofocus" in e.attributter] == [behold]
+    # Fokus går så til «Lag tekst →»
+    assert side.med_id(dialog.attributter["data-fokus-etter"]).tekst == "Lag tekst →"
+    [ny] = [knapp for knapp in dialog.finn("button") if knapp is not behold]
+    assert (ny.tekst, ny.klasser) == ("Lag ny tekst", ["knapp-primar"])
     assert (ny.attributter["formaction"], ny.attributter["form"]) == ("/tekst", "gap-svar")
     assert ny.attributter["name"] == "erstatt"
     assert ny.attributter["value"] == application.tekstversjon(arbeid(klient))
     assert "data-lag-tekst" in ny.attributter  # får «Lager tekst …» og ny sekvens
+    assert "/static/dialog.js" in [s.attributter.get("src") for s in side.finn("script")]
+    # Svaret og valget er lagret, men teksten er urørt og intet kall er startet
     assert len(modell.kall) == 1
     assert arbeid(klient).redigert == "Redigert av meg"
-    # «Behold teksten» går til steg 3, med de egne endringene
+    assert len(aktivitet) == 1  # lagringen av skjemaet, ikke noe stegbytte
     assert brevtekst(steg_3(klient)) == "Redigert av meg"
+
+
+def test_uten_dialog_lastes_ikke_dialogskriptet(flyt):
+    klient, _ = flyt
+    side = les(klient.get("/gap-analyse").text)
+    assert not side.finn("dialog")
+    assert "/static/dialog.js" not in [s.attributter.get("src") for s in side.finn("script")]
 
 
 @pytest.mark.parametrize("endring", ["svar", "teksttype"])
@@ -581,6 +598,7 @@ def test_mislykket_ny_tekst_beholder_redigeringen_og_prov_igjen_spor_ikke_pa_nyt
     # Feilsiden er skjemaet brukeren sender på nytt: bekreftelsen står i det, så «Prøv igjen» ikke
     # spør en gang til
     side = les(respons.text)
+    assert not side.finn("dialog")
     bekreftelser = [
         felt.attributter["value"]
         for felt in side.med_id("gap-svar").finn("input")
@@ -805,7 +823,7 @@ def test_ukjent_modell_med_bekreftet_erstatning_gir_feilsiden_med_skjult_erstatt
     respons = lag(klient, {**skjema(klient, svar=FORERKORT), "erstatt": versjon})
     assert respons.status_code == 502
     side = les(respons.text)
-    assert SPORSMAL not in side.tekst
+    assert SPORSMAL not in side.tekst and not side.finn("dialog")
     skjult_erstatt = [
         e.attributter["value"]
         for e in side.med_id("gap-svar").finn("input")

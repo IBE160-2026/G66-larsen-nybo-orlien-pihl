@@ -1,11 +1,13 @@
 """Kjerneflyten i en ekte nettleser med testpar 1 (story 5.2, #37, T-7 og T-10).
 
 Dekker det HTTP-testene i `tests/test_kjerneflyt.py` ikke ser: fokus etter stegbytte og ved feil,
-autolagringen i steg 2 og sideoppdatering mens en redigering ennå ikke er kvittert.
+autolagringen i steg 2, sideoppdatering mens en redigering ennå ikke er kvittert, og den modale
+dialogen «Erstatt teksten» (story 3.4).
 """
 
 import json
 import re
+import time
 
 from playwright.sync_api import Page, expect
 
@@ -103,6 +105,101 @@ def test_fokus_pa_forste_ugyldige_felt_i_steg_1(side):
     expect(page.locator("#annonse")).to_have_attribute("aria-invalid", "true")
     expect(page.locator("#cv")).not_to_have_attribute("aria-invalid", "true")
     assert side.server.kall == (0, 0)
+
+
+def apne_erstatt_dialogen(page: Page):
+    """«Lag tekst» over egen tekst med endret grunnlag gir steg 2 med dialogen åpen."""
+    page.locator("#lag-tekst").click()
+    dialog = page.locator("dialog#erstatt")
+    expect(dialog).to_be_visible()
+    assert dialog.evaluate("dialog => dialog.matches(':modal')")
+    return dialog
+
+
+def test_dialogen_erstatt_teksten(side):
+    """Story 3.4: fokus, Escape, «Behold teksten», inert side og «Lag ny tekst»."""
+    page, server = side.page, side.server
+    logg_inn(page)
+    analyser_testpar_1(page)
+    lag_tekst(page)
+    page.locator("#brev").fill("Redigert av meg")
+    expect(page.locator("#brev-lagring")).to_have_text("Lagret i økten")
+    page.get_by_role("link", name="← Endre svar eller tekstvalg").click()
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+    page.get_by_role("radio", name="Forslag til formuleringer").check()
+
+    dialog = apne_erstatt_dialogen(page)
+    behold = dialog.get_by_role("button", name="Behold teksten")
+    lag_knapp = page.locator("#lag-tekst")
+    expect(behold).to_be_focused()
+    # Resten av siden, også «Logg ut», kan ikke brukes mens dialogen er åpen. Tab når begge
+    # knappene i dialogen og aldri et element i siden bak. Nettleserens eget grensesnitt
+    # (document.body) er tillatt.
+    fokusert = set()
+    for _ in range(6):
+        page.keyboard.press("Tab")
+        fokusert.add(
+            page.evaluate(
+                "() => document.activeElement === document.body ? 'body'"
+                " : document.activeElement.closest('dialog') ? document.activeElement.textContent"
+                " : 'utenfor'"
+            )
+        )
+    assert "utenfor" not in fokusert
+    assert {"Behold teksten", "Lag ny tekst"} <= fokusert
+    behold.focus()
+    logg_ut = page.locator("header button")
+    logg_ut.evaluate("knapp => knapp.focus()")
+    expect(behold).to_be_focused()
+    logg_ut.click(force=True)  # treffer den mørke bakgrunnen
+    expect(dialog).to_be_visible()
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(lag_knapp).to_be_focused()
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+
+    dialog = apne_erstatt_dialogen(page)
+    dialog.get_by_role("button", name="Behold teksten").click()
+    expect(dialog).to_be_hidden()
+    expect(lag_knapp).to_be_focused()
+    expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
+    assert server.kall == (1, 1)
+
+    # «Lag ny tekst» lukker dialogen, så «Lager tekst …» synes mens kallet pågår. Forespørselen
+    # holdes igjen. Lokatorer og evaluate venter på navigasjonen, så siden melder selv fra.
+    holdt, venting = [], []
+
+    def hold_lag_tekst(route) -> None:
+        if route.request.method == "POST":
+            holdt.append(route)
+        else:
+            route.fallback()
+
+    dialog = apne_erstatt_dialogen(page)
+    page.route("**/tekst", hold_lag_tekst)
+    page.expose_function("meldVenting", lambda *tilstand: venting.append(list(tilstand)))
+    page.evaluate(
+        """() => document.addEventListener("submit", () => setTimeout(() => meldVenting(
+            document.getElementById("erstatt").open,
+            document.getElementById("lag-tekst").textContent,
+            document.querySelector("#erstatt [name=erstatt]").textContent,
+        )))"""
+    )
+    dialog.get_by_role("button", name="Lag ny tekst").focus()
+    page.keyboard.press("Enter")  # click() ville ventet på navigasjonen
+    frist = time.monotonic() + 10
+    while not (holdt and venting) and time.monotonic() < frist:
+        page.wait_for_timeout(50)
+    assert len(holdt) == 1
+    assert venting == [[False, "Lager tekst …", "Lag ny tekst"]]
+    holdt[0].fallback()
+    expect(page.locator("h1")).to_contain_text("Steg 3 av 3")
+    tekst = page.locator("#brev").input_value()
+    assert "Redigert av meg" not in tekst
+    assert all(linje.startswith("- ") for linje in tekst.split("\n"))
+    assert server.kall == (1, 2)
 
 
 def test_ukvittert_svar_overlever_sideoppdatering(side):
