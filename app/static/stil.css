@@ -436,6 +436,12 @@ h1.sideoverskrift {
   cursor: default;
 }
 
+/* display i knappreglene vinner over hidden i nettleserens stilark */
+.knapp-primar[hidden],
+.knapp-sekundar[hidden] {
+  display: none;
+}
+
 .lenke {
   color: var(--aksent);
   font-weight: 600;
@@ -491,7 +497,7 @@ textarea.felt-inndata {
 .brev-ark textarea.felt-inndata {
   min-height: 420px;
   padding: 32px 40px;
-  border: 1px solid transparent;
+  border: 1.5px solid var(--feltkant);
   border-radius: var(--rounded-lg);
   background: var(--kort);
   box-shadow: var(--skygge-brev);
@@ -936,6 +942,18 @@ textarea.felt-inndata {
   margin: 6px 0 0;
   color: var(--dempet);
   font: var(--hjelpetekst);
+}
+
+/* Status til venstre og tegnteller til høyre, rett under brevarket */
+.brev-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Kopieringsmeldingen står ved teksten og tar ingen plass før den vises */
+.kopimelding > .melding {
+  margin: 16px 0 0;
 }
 
 /* ---------- Bredder ---------- */

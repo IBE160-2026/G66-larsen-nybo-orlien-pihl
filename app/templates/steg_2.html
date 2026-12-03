@@ -15,6 +15,15 @@
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}{{ eksempelmelding(eksempelmerknad) }}{% endif %}
+{% if erstatt %}
+{% call melding("info", tittel="Erstatt teksten", autofokus=true) %}
+<p>Du har redigert teksten. Lager du ny, erstattes endringene dine.</p>
+<p class="valgknapper">
+  <a class="knapp-sekundar" href="{{ steglenke(steg_3_url) }}">Behold teksten</a>
+  <button class="knapp-sekundar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="erstatt" value="{{ erstatt }}" data-lag-tekst>Lag ny tekst</button>
+</p>
+{% endcall %}
+{% endif %}
 <p class="opptelling">{{ analyse.melding }}</p>
 {% if analyse.mangler %}
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
@@ -22,11 +31,12 @@
 
 {% if svar_url %}
 <p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.</p>
-<p id="svar-lagringsfeil" class="feltfeil" role="alert" data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
+<p id="svar-lagringsfeil" class="feltfeil" role="alert" tabindex="-1"{% if lagringsfeil %} autofocus{% endif %} data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
 {% endif %}
 <form id="gap-svar" method="post" action="{{ svar_url or tekst_url }}">
   {# Skjemaets første knapp er deaktivert, så Enter på et valgkort ikke sender noe #}
   <button type="submit" disabled hidden></button>
+  {% if bekreftet_erstatning %}<input type="hidden" name="erstatt" value="{{ bekreftet_erstatning }}">{% endif %}
   {% if svar_visning %}
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <input type="hidden" name="visning" value="{{ svar_visning }}">
@@ -246,6 +256,7 @@
   })();
 </script>
 {% if svar_url %}
+<script src="/static/lagring.js"></script>
 <script src="/static/steg_2-lagring.js"></script>
 {% endif %}
 {% endblock %}
