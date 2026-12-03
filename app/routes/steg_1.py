@@ -143,7 +143,9 @@ def steg_1_side(request: Request) -> Response:
         # Spørsmålet om eksempelet får fokus så lenge det vises
         fokus = "eksempel" if okt.arbeid.eksempelstatus == "spor" else okt.arbeid.fokus
         okt.arbeid.fokus = ""
-        return _vis(request, okt, fokus=fokus)
+        # Dialogen får fokus, og å vise den endrer ingenting
+        endre = "endre" in request.query_params and application.er_laast(okt.arbeid)
+        return _vis(request, okt, bekreft_endring=endre, fokus="" if endre else fokus)
 
 
 @router.post("/steg-1", response_class=HTMLResponse)
@@ -198,18 +200,19 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
         if post_nr < okt.siste_gyldige_steg_1_post:
             return vis_utdatert(request, okt)
         arbeid = okt.arbeid
-        if handling == _ENDRE and application.er_laast(arbeid):
-            return _vis(request, okt, bekreft_endring=True)
         if handling == _FORKAST:
             lagring = arbeid.svarlagring
-            if _felt(skjema, "bekreft_visning") != lagring.visning or _felt(
-                skjema, "bekreft_sekvens"
-            ) != str(lagring.sist_lagret):
+            if (
+                not application.er_laast(arbeid)
+                or _felt(skjema, "bekreft_visning") != lagring.visning
+                or _felt(skjema, "bekreft_sekvens") != str(lagring.sist_lagret)
+            ):
                 return vis_utdatert(request, okt)
             okt.siste_gyldige_steg_1_post = post_nr
             application.forkast_analyse(arbeid)
             okter.bekreft_endring(okt)
             okter.registrer_aktivitet(okt)
+            arbeid.fokus = "cv"
             return RedirectResponse("/", status_code=303)
         if application.er_laast(arbeid):
             return _vis(request, okt, status=409, modellfeil=_BESKYTTET)
@@ -312,8 +315,22 @@ async def _utfor(request: Request, okt: Okt, post_nr: int, skjema: FormData) -> 
             )
             if not duplikat:
                 okter.registrer_aktivitet(okt)
-            if feil or filfeil:
-                return _vis(request, okt, status=422, feil=feil, filfeil=filfeil)
+            uendret = (
+                handling == _ANALYSER
+                and not feil
+                and not filfeil
+                and modellgrunnlag is None
+                and application.er_uendret_etter_forkasting(arbeid)
+            )
+            if feil or filfeil or uendret:
+                return _vis(
+                    request,
+                    okt,
+                    status=422,
+                    feil=feil,
+                    filfeil=filfeil,
+                    modellfeil=application.UENDRET_ANALYSE if uendret else "",
+                )
 
         if bekreftet_na and modellgrunnlag is not None:
             okt.leverandor_bekreftet = True

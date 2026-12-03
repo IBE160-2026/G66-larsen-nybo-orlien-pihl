@@ -190,7 +190,7 @@ def test_simulert_api_flyt_med_begge_operasjoner(flyt, tekstvalg):
     budsjett._tildel(100, 0, 0)
     felt = varsel(klient)
     assert send(klient, "send-og-analyser", **felt).status_code == 303
-    assert send(klient, "analyser", **felt).status_code == 303  # gjenbruker analysen
+    assert send(klient, "analyser", **felt).status_code == 409  # FR-21: analysen er låst
     assert len(transport.kall) == 1
     data = transport.kall[0]
     assert data["tools"] == []

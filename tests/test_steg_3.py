@@ -1,7 +1,8 @@
-"""Tester av «Lag tekst» og steg 3 gjennom HTTP (story 3.1–3.2, issue #34).
+"""Tester av «Lag tekst» og steg 3 gjennom HTTP (story 3.1–3.2 og 3.4, issue #34).
 
-«Lager tekst …», skrivebeskyttede felt og samspillet med autolagringen skjer i nettleseren og
-dekkes ikke her. Testene sender skjemaet slik serveren viser det.
+«Lager tekst …» og sperren mot dobbelttrykk skjer i nettleseren og dekkes ikke her. Redigering og
+lagring av teksten (story 3.3) testes i `test_tekstlagring.py`. Testene sender skjemaet slik
+serveren viser det.
 """
 
 import json
@@ -12,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from styrt_modell import TIMEOUT, StyrtModelloppgave, i_tradd
 
-from app import application, documents
+from app import application
 from app.config import Settings
 from app.main import create_app
 from app.models.contracts import Mockscenario, Modellkonfigurasjonsfeil, Modellresultat
@@ -23,13 +24,12 @@ from tests.test_documents import TESTPAR
 from tests.test_maler import Element, les
 from tests.test_okter import MINUTT, Klokke, logg_inn_som_testbruker
 from tests.test_steg_1 import (
-    ANNONSE,
     CV,
     SCENARIOER,
     analyser,
     arbeid,
-    csrf,
     fokusert,
+    forkast,
     knapper,
     okt,
     send,
@@ -209,17 +209,23 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     assert fokusert(steg_3(klient)) == []  # sideoppdatering
     assert len(modell.kall) == 1
     brev = side.med_id("brev")
-    assert brev.tag == "textarea" and "readonly" in brev.attributter
+    assert brev.tag == "textarea" and "readonly" not in brev.attributter
     assert brev.forelder.forelder.klasser == ["brev-ark"]
-    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == ["/", "/gap-analyse"]
+    assert [a.attributter["href"] for a in side.en("nav").finn("a")] == [
+        "/?via=steg",
+        "/gap-analyse?via=steg",
+    ]
     linje = side.en("div", "handlingslinje")
     assert [a.tekst for a in linje.finn("a")] == ["← Endre svar eller tekstvalg"]
-    assert linje.en("a").attributter["href"] == "/gap-analyse"
-    assert not linje.finn("button")
-    assert [s.attributter["src"] for s in side.finn("script")] == ["/static/handlingslinje.js"]
+    assert linje.en("a").attributter["href"] == "/gap-analyse?via=steg"
+    assert [s.attributter["src"] for s in side.finn("script")] == [
+        "/static/handlingslinje.js",
+        "/static/lagring.js",
+        "/static/steg_3.js",
+    ]
     # Etter første tekst lenker de andre stegene til steg 3
     for annen_side in (steg_2(klient), vis(klient)):
-        assert "/tekst" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
+        assert "/tekst?via=steg" in [a.attributter["href"] for a in annen_side.en("nav").finn("a")]
 
 
 @pytest.mark.parametrize("valg", TEKSTVALG)
@@ -252,7 +258,8 @@ def test_testparene_gir_tekst_og_kildegrunnlag_i_begge_typer(klient, scenario_id
         *[["Fra CV-en din", f"«{krav['kilde']}»"] for krav in dekket],
         *[[krav["krav"], "Ikke nevnt i teksten"] for krav in mangler],
     ]
-    assert side.en("aside").en("h2").tekst == "Teksten bygger på"
+    overskrifter = [h2.tekst for h2 in side.en("aside").finn("h2")]
+    assert overskrifter == ["Før du sender", "Teksten bygger på"]
     assert GRUNNLAGSMERKE in side.en("aside").tekst
     assert veiledning(side) == [
         f"{krav['krav']} er et krav i annonsen. CV-en dokumenterer det ikke. "
@@ -357,6 +364,94 @@ def test_endret_svar_eller_valg_gir_nytt_kall_forst_ved_lag_tekst(klient, modell
     assert_laget(lag(klient, valg=endring.get("valg", HELT)))
     assert len(modell.kall) == 2
     assert brevtekst(steg_3(klient)) != gammel
+
+
+def eldre_tekst(side: Element) -> Element | None:
+    """«Eldre tekst»-meldingen på steg 3, eller None."""
+    treff = [e for e in side.alle() if e.attributter.get("id") == "eldre-tekst"]
+    return treff[0] if treff else None
+
+
+@pytest.mark.parametrize("lenke", ["tilbakelenken", "stegindikatoren"])
+def test_tilbake_til_steg_2_beholder_svar_og_valg_uten_kall(klient, modell, lenke):
+    til_steg_2(klient)
+    assert_laget(lag(klient, svar="Jeg har ikke førerkort", valg=FORSLAG))
+    side = steg_3(klient)
+    omrade = side.en("div", "handlingslinje") if lenke == "tilbakelenken" else side.en("nav")
+    [_] = [a for a in omrade.finn("a") if a.attributter["href"] == "/gap-analyse?via=steg"]
+    respons = klient.get("/gap-analyse?via=steg")
+    assert (respons.status_code, respons.headers["location"]) == (303, "/gap-analyse")
+    side = steg_2(klient)
+    assert side.med_id("svar-1").raatekst.removeprefix("\n") == "Jeg har ikke førerkort"
+    valgt = [r for r in side.finn("input") if "checked" in r.attributter]
+    assert [r.attributter["value"] for r in valgt] == [FORSLAG]
+    assert not side.finn("dialog")
+    assert len(modell.kall) == 1
+
+
+@pytest.mark.parametrize("endring", [{"svar": "Jeg har førerkort klasse B"}, {"valg": FORSLAG}])
+def test_eldre_tekst_vises_til_grunnlaget_er_som_da_teksten_ble_laget(klient, modell, endring):
+    til_steg_2(klient)
+    assert_laget(lag(klient, svar="Jeg har ikke førerkort"))
+    assert eldre_tekst(steg_3(klient)) is None
+    data = skjema(klient, **{"svar": "Jeg har ikke førerkort", **endring})
+    assert klient.post("/gap-analyse/svar", data=data).status_code == 303  # «Lagre svar»
+
+    side = steg_3(klient)
+    melding = eldre_tekst(side)
+    assert melding is not None
+    assert melding.klasser == ["melding", "melding-info"]
+    assert melding.en(klasse="melding-tekst").tekst == (
+        "Teksten ble laget før du endret svar eller tekstvalg. Gå til steg 2 og trykk "
+        "«Lag tekst» for å oppdatere den."
+    )
+    # Over brevet, og ikke noe fokus eller opplesing ved vanlig visning
+    rekkefolge = list(side.en("main").alle()).index
+    assert rekkefolge(side.en("h1")) < rekkefolge(melding) < rekkefolge(side.med_id("brev"))
+    assert "autofocus" not in melding.attributter and "role" not in melding.attributter
+    assert eldre_tekst(steg_3(klient)) is not None  # sideoppdatering
+    assert len(modell.kall) == 1
+
+    # Endret tilbake: ingen melding
+    tilbake = skjema(klient, svar="Jeg har ikke førerkort")
+    assert klient.post("/gap-analyse/svar", data=tilbake).status_code == 303
+    assert eldre_tekst(steg_3(klient)) is None
+
+    # Etter ny «Lag tekst» bygger teksten på det nye grunnlaget
+    assert klient.post("/gap-analyse/svar", data=skjema(klient, **endring)).status_code == 303
+    assert eldre_tekst(steg_3(klient)) is not None
+    assert_laget(lag(klient, **endring))
+    assert eldre_tekst(steg_3(klient)) is None
+    assert len(modell.kall) == 2
+
+
+def test_tekstvalget_lagres_uten_svarfelt_og_gir_eldre_tekst(klient, modell):
+    cv, annonse, _ = les_par("04-alle-krav-dekket")  # ingen krav mangler, så ingen svarfelt
+    til_steg_2(klient, cv=cv, annonse=annonse)
+    assert_laget(lag(klient))
+    side = steg_2(klient)
+    assert not side.finn("textarea")
+    # Autolagringen er på for tekstvalget, men uten «Lagre svar» og teksten om svarene
+    assert side.med_id("gap-svar").attributter["action"] == "/gap-analyse/svar"
+    assert side.med_id("svar-lagringsfeil").attributter["role"] == "alert"
+    skript = [s.attributter.get("src") for s in side.finn("script")]
+    assert {"/static/lagring.js", "/static/steg_2-lagring.js"} <= set(skript)
+    assert "Lagre svar" not in knapper(side)
+    assert "Svarene lagres" not in side.tekst
+    assert [a.tekst for a in side.en("div", "handlingslinje").finn("a")] == [
+        "← Endre CV eller annonse"
+    ]
+
+    # Det `steg_2-lagring.js` sender når et valgkort velges
+    data = skjema(klient)
+    innsending = {felt: data[felt] for felt in ("csrf", "visning", "sekvens")}
+    valgt_forslag = {**innsending, "svar": {}, "tekstvalg": FORSLAG}
+    assert klient.post("/gap-analyse/svar", json=valgt_forslag).status_code == 204
+    assert arbeid(klient).tekstvalg == FORSLAG
+    assert eldre_tekst(steg_3(klient)) is not None
+    valgt = [r for r in steg_2(klient).finn("input") if "checked" in r.attributter]
+    assert [r.attributter["value"] for r in valgt] == [FORSLAG]
+    assert len(modell.kall) == 1
 
 
 def test_json_lagring_lagrer_tekstvalget_og_avviser_ukjent_valg(klient):
@@ -483,8 +578,8 @@ def test_sent_tekstsvar_publiseres_aldri(klient, klokke, monkeypatch, avbrudd):
                 assert klient.post("/gap-analyse/svar", data=nytt).status_code == 303
             elif avbrudd == "nytt_valg":
                 assert_laget(lag(klient, valg=FORSLAG))
-            else:  # uten svar og tekst er steg 1 ulåst
-                assert send(klient, "behold", cv="Ny CV").status_code == 303
+            else:  # bekreftet forkasting av analysen
+                assert forkast(klient).status_code == 303
         finally:
             styring.slipp()
             traad.join(TIMEOUT)
@@ -588,7 +683,7 @@ def test_for_stort_skjema_avvises_uten_kall(klient, modell):
 def test_skjema_uten_analyse_gir_409_pa_steg_1(klient, modell):
     til_steg_2(klient)
     data = skjema(klient)
-    assert send(klient, "behold", cv="Nytt grunnlag").status_code == 303
+    assert forkast(klient).status_code == 303
     respons = lag(klient, data)
     assert respons.status_code == 409
     assert "En nyere handling er allerede lagret." in respons.text
@@ -764,47 +859,6 @@ def test_tekst_uten_tekst_sender_brukeren_videre(klient, modell, tilstand, mal):
     assert modell.kall == []
 
 
-@pytest.mark.parametrize("under_lesingen", ["tekst-uten-svar", "lagret-svar"])
-def test_sen_filinnlesing_sletter_ikke_tekst_eller_svar_fra_mens_filen_ble_lest(
-    klient, monkeypatch, under_lesingen
-):
-    til_steg_2(klient)
-    token = csrf(klient)
-    # Samme grunnlag som analysen, så den første lagringen i «les-fil» beholder den
-    felter = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
-    uttrekk = StyrtModelloppgave(documents.LestFil("CV fra filen"))
-    monkeypatch.setattr(documents, "les_cv_fil", lambda *_: uttrekk())
-
-    def last_opp():
-        return send(egen, "les-fil", token=token, fil=("ny.txt", b"ny"), **felter)
-
-    with _samtidig(klient) as egen:
-        traad, svar = i_tradd(last_opp)
-        try:
-            uttrekk.vent_til_startet()
-            if under_lesingen == "tekst-uten-svar":
-                assert_laget(lag(klient))
-            else:
-                data = skjema(klient, svar="Jeg har ikke førerkort")
-                assert klient.post("/gap-analyse/svar", data=data).status_code == 303
-            cv, analysert = arbeid(klient).cv, arbeid(klient).analysert
-            tekst, lagret_svar = arbeid(klient).tekst, dict(arbeid(klient).svar)
-        finally:
-            uttrekk.slipp()
-            traad.join(TIMEOUT)
-    assert not traad.is_alive()
-    assert (tekst is not None, bool(lagret_svar)) == (
-        under_lesingen == "tekst-uten-svar",
-        under_lesingen == "lagret-svar",
-    )
-    assert svar[0].status_code == 409
-    assert "Bekreft at analyse, svar og tekst skal forkastes" in svar[0].text
-    assert analysert is not None
-    assert (arbeid(klient).cv, arbeid(klient).svar) == (cv, lagret_svar)
-    assert arbeid(klient).analysert is analysert
-    assert arbeid(klient).tekst is tekst
-
-
 def test_utlogging_fra_steg_3_sletter_teksten(klient):
     til_steg_2(klient)
     assert_laget(lag(klient))
@@ -822,7 +876,7 @@ def test_en_tekst_uten_svar_laser_steg_1_til_grunnlaget_forkastes(klient, modell
     assert arbeid(klient).svar == {}
     side = vis(klient)
     assert "readonly" in side.med_id("cv").attributter
-    assert "Du har lagrede svar eller en tekst til denne analysen." in side.tekst
+    assert "CV-en og annonsen er analysert." in side.tekst
     avvist = analyser(klient, cv=CV, annonse=annonse, **stilling(klient))
     assert avvist.status_code == 409
     assert "Bekreft at analyse, svar og tekst skal forkastes" in avvist.text
@@ -830,8 +884,8 @@ def test_en_tekst_uten_svar_laser_steg_1_til_grunnlaget_forkastes(klient, modell
         assert send(klient, handling, fil=fil, cv=cv, annonse=annonse).status_code == 409
     assert arbeid(klient).tekst is not None
 
-    bekreft = send(klient, "endre-grunnlag")
-    assert "Analysen, svarene og teksten slettes" in bekreft.text
+    bekreft = klient.get("/?endre")
+    assert "Svarene, gap-analysen og teksten, også det du har redigert, forkastes." in bekreft.text
     felter = {
         felt.attributter["name"]: felt.attributter["value"]
         for felt in les(bekreft.text).finn("input")

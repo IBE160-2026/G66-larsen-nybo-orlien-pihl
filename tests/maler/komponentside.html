@@ -2,6 +2,7 @@
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
 {% from "makroer/tekstfelt.html" import tekstfelt %}
 {% from "makroer/melding.html" import melding %}
+{% from "makroer/dialog.html" import dialog %}
 
 {% set langt_krav = "Erfaring med dokumentasjonsarbeid, avvikshåndtering og elektronisk pasientjournal i kommunehelsetjenesten, inkludert kvalitetssikringsrutinedokumentasjon" %}
 {% set langt_filnavn = "CV_Ida_Testesen_sommervikar_hjemmetjenesten_Testvik_kommune_endelig_versjon_med_rettelser_2026.docx" %}
@@ -134,7 +135,13 @@
 <div class="brev-ark">
   {{ tekstfelt("brev", "Søknadsbrev", "brev", flerlinje=true, verdi=brevtekst) }}
 </div>
-<p class="lagringsstatus">Lagret i økten</p>
+<div class="kopimelding" role="status">
+  {% call melding("bekreftelse", rolle="ingen") %}Kopiert. Lim inn teksten der du skriver søknaden.{% endcall %}
+</div>
+<div class="brev-status">
+  <p class="lagringsstatus">Lagret i økten</p>
+  <p class="tegnteller">1 200 / 10 000 tegn</p>
+</div>
 <div class="brev-ark">
   {{ tekstfelt("brev-laast", "Skrivebeskyttet søknadsbrev", "brev-laast", flerlinje=true,
                verdi=brevtekst, readonly=true) }}
@@ -170,6 +177,12 @@ Inndataene dine er beholdt. Du kan prøve igjen.
 </p>
 {% endcall %}
 {% call melding("bekreftelse") %}Kopiert. Lim inn teksten der du skriver søknaden.{% endcall %}
+
+<h2 class="seksjonstittel">Dialog</h2>
+<p class="hjelpetekst">Siden laster ikke dialog.js, så dialogen står i siden slik den gjør uten JavaScript.</p>
+{% call dialog("erstatt", "Erstatt teksten", "Du har redigert teksten. Lager du ny, erstattes endringene dine.", "Behold teksten", "lag-tekst") %}
+<button class="knapp-primar" type="submit" form="komponentskjema">Lag ny tekst</button>
+{% endcall %}
 
 <h2 class="seksjonstittel">Knapper og lenker</h2>
 <p>
@@ -250,5 +263,5 @@ Inndataene dine er beholdt. Du kan prøve igjen.
 
 {% block handlingslinje %}
 <a class="knapp-sekundar" href="#innhold">← Endre CV eller annonse</a>
-<button class="knapp-primar" type="submit" form="komponentskjema">Lag tekst →</button>
+<button class="knapp-primar" id="lag-tekst" type="submit" form="komponentskjema">Lag tekst →</button>
 {% endblock %}

@@ -4,7 +4,7 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan ikke redigeres i appen eller kopieres med en knapp ennå, og det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan redigeres og kopieres. Det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
 
 ## Forutsetninger
 
@@ -55,7 +55,7 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 og av den redigerte teksten i steg 3 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
 
@@ -73,14 +73,15 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 
 Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
 
-- «← Til CV og annonse» (eller «← Endre CV eller annonse» når ingen krav mangler) går tilbake til steg 1. Så lenge du verken har svar eller en tekst, kan feltene endres, og analysen forkastes hvis CV, annonse, stillingstittel eller arbeidsgiver faktisk endres. Finnes det svar eller en tekst, er feltene skrivebeskyttet til du trykker «Endre CV eller annonse» og bekrefter at analyse, svar og tekst skal forkastes. Den fulle låsen med dialog hører til story 3.5.
+- «← Endre CV eller annonse» åpner dialogen «Endre CV eller annonse» (samme knapp i steg 1). Etter en analyse er CV, annonse, stillingstittel og arbeidsgiver skrivebeskyttet i steg 1, til du bekrefter med «Forkast og endre». Da forkastes analyse, svar og tekst (også det du har redigert), og feltene kan endres. «Avbryt» og Escape endrer ingenting. Trykker du «Analyser kravene» med uendret grunnlag etter forkastingen, får du meldingen «Endre CV-en eller annonsen før du analyserer på nytt.», og modellen kalles ikke.
 - Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres.
-- Velg «Helt søknadsutkast» (forhåndsvalgt) eller «Forslag til formuleringer», og trykk «Lag tekst». Teksten lages bare når du trykker. Er svar og teksttype uendret siden sist, går knappen til teksten du har, uten nytt modellkall.
+- Velg «Helt søknadsutkast» (forhåndsvalgt) eller «Forslag til formuleringer», og trykk «Lag tekst». Teksten lages bare når du trykker. Er svar og teksttype uendret siden sist, går knappen til teksten du har, uten nytt modellkall. Valget av teksttype lagres i økten med en gang, også når ingen krav mangler.
+- Har du redigert teksten i steg 3 og endret svar eller teksttype, åpner «Lag tekst» dialogen «Erstatt teksten». «Behold teksten» eller Escape lukker den, og du blir på steg 2 uten endringer. «Lag ny tekst» erstatter teksten og endringene dine. Mislykkes det, beholdes den gamle teksten med endringene.
 - Feiler tekstkallet, beholdes svarene og eventuell tidligere tekst. «Prøv igjen» vises ved tidsavbrudd, midlertidig feil og ugyldig svar fra modellen, og gir høyst ett nytt kall.
 
 ## Steg 3: Teksten
 
-Steg 3 viser søknadsbrevet eller formuleringsforslagene, foreløpig skrivebeskyttet. Ved siden av står «Teksten bygger på» med stilling, arbeidsgiver, CV-sitatene, svarene dine og om hvert manglende krav er besvart eller ikke nevnt i teksten. Serveren setter sammen listen fra analysen og svarene, ikke fra modellens svar. Under brevet kan det stå veiledning som ikke er del av søknaden. «← Endre svar eller tekstvalg» går tilbake til steg 2. Teksten på steg 3 er uendret til du trykker «Lag tekst» igjen og det lykkes.
+Steg 3 viser søknadsbrevet eller formuleringsforslagene i et redigerbart felt. Endringene lagres fortløpende i økten («Lagrer …», så «Lagret i økten»), står igjen etter omlasting og er begrenset til 10 000 tegn (for lang tekst lagres ikke, og kuttes aldri). «Kopier tekst» kopierer bare feltets innhold, ikke veiledningen. Tillater ikke nettleseren kopiering, markeres teksten, og du bes trykke Ctrl+C. «Før du sender» har to råd og punktet «Kopier teksten», som hakes av etter kopiering og åpnes igjen når teksten endres. Uten JavaScript finnes ikke «Kopier tekst», og «Lagre teksten» lagrer teksten. Haken «Kopier teksten» huskes ikke etter sidebytte eller sideoppdatering. Ved siden av står «Teksten bygger på» med stilling, arbeidsgiver, CV-sitatene, svarene dine og om hvert manglende krav er besvart eller ikke nevnt i teksten. Serveren setter sammen listen fra analysen og svarene, ikke fra modellens svar. Under brevet kan det stå veiledning som ikke er del av søknaden. «← Endre svar eller tekstvalg» går tilbake til steg 2. Teksten på steg 3 er uendret til du trykker «Lag tekst» igjen og det lykkes. Har du endret svar eller teksttype siden teksten ble laget, står «Teksten ble laget før du endret svar eller tekstvalg. …» over brevet.
 
 I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for eksempel «Jeg har ikke førerkort» eller «Jeg øvelseskjører til klasse B» i testpar 1. Skriver du noe annet, står svaret i «Teksten bygger på», og veiledningen sier «Mock brukte ikke svaret ditt om <krav>.»
 
@@ -92,16 +93,16 @@ Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-d
 2. Lim inn `annonse.txt` fra den samme mappen.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
 
-Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Disse testene går gjennom appen med alle fire testpar, som innlimt tekst og som PDF:
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Denne testen går gjennom hele kjerneflyten, fra innlogging til teksten i steg 3, med alle fire testpar som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner). Den teller også modellkallene:
 
 ```sh
-uv run pytest tests/test_steg_1.py -k "testparenes or innlimte_testpar"
+uv run pytest tests/test_kjerneflyt.py
 ```
 
 ## Kjente begrensninger i steg 1–3
 
-- Teksten kan ikke redigeres, og «Kopier tekst» og «Før du sender» mangler (story 3.3). Du kan markere teksten og kopiere den selv.
-- Endrer du et svar etter at teksten er laget, varsler ikke steg 3 om at teksten er eldre enn svaret (story 3.4). Når ingen krav mangler, finnes det ingen autolagring, og da huskes et nytt valg av teksttype først når du trykker «Lag tekst».
+- Omlasting før kvittering og fokus ved feil har ingen automatisk test, bare manuelle steg i `deferred-work.md`. «Kopier tekst» når utklippstavlen avviser, testes mot en falsk DOM i Node (se «Tester og kodestil»), men selve kopieringen i nettleseren er manuell.
+- Uten JavaScript står dialogen «Erstatt teksten» i siden i stedet for over den. «Behold teksten» lukker den også da. Når dialogen vises, er adressen `/tekst` (svaret på skjemaet), så en sideoppdatering ber om å sende skjemaet på nytt og viser dialogen igjen, uten modellkall.
 - I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
@@ -139,14 +140,58 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/` og `tests/`.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
+
+### Nettlesertester
+
+`tests_nettleser/` kjører kjerneflyten med testpar 1 i en ekte nettleser (headless Chromium): innlogging, analyse, svar i steg 2 og teksten i steg 3, fokus ved stegbytte og ved feil, at et svar som ikke er lagret ennå, overlever en sideoppdatering, og dialogene «Erstatt teksten» og «Endre CV eller annonse» (fokus, Escape og at resten av siden er sperret). Appen startes automatisk i mock-modus på `127.0.0.1` med en midlertidig database, så du skal ikke starte den selv. Testene krever ingen nøkkel, og forespørsler utenfor testserveren stoppes.
+
+Nettlesertestene ligger i en egen avhengighetsgruppe, `nettleser`, så `uv sync` og `uv run pytest` virker uten nettleser. Derfor må **alle** kommandoene under ha med `--group nettleser`. Første gang lastes Playwright-pakkene og Chromium ned (ca. 200 MB til sammen).
+
+Installer Chromium én gang:
+
+```sh
+uv run --group nettleser playwright install chromium              # Windows og macOS
+uv run --group nettleser playwright install --with-deps chromium  # Linux (installerer også systempakker, kan be om sudo-passord)
+```
+
+`--with-deps` installerer systempakkene med `apt` og virker derfor på Debian, Ubuntu og lignende distribusjoner. På andre Linux-distribusjoner må Chromiums systempakker installeres på annen måte.
+
+Kjør testene:
+
+```sh
+uv run --group nettleser pytest tests_nettleser
+```
+
+Kopiering av teksten og redigering i steg 3 er ikke dekket ennå av nettlesertestene. De legges til i en oppfølgings-PR nå som story 3.3 (PR #77) er merget. Til da kjøres JavaScript-delen av steg 3 i Node (over).
+
+Regel for gruppa: PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene før PR, så fokus og autolagring ikke brytes uten at noen merker det.
+
+## Planlegging og prosess
+
+Prosjektet er styrt med BMAD, og dokumentene brukes og oppdateres underveis. Rekkefølgen under er fra idé til kode:
+
+| Hva | Hvor |
+|---|---|
+| Product brief, med tilbakemelding fra faglærer | [`briefs/brief-supersoker-2026-09-16/`](_bmad-output/planning-artifacts/briefs/brief-supersoker-2026-09-16/brief.md) |
+| PRD med krav (FR og NFR), testkrav (T) og vedtak (§9) | [`prd.md`](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md) og [tilbakemelding fra faglærer](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/tilbakemelding-prd.md) |
+| Arkitektur og teststrategi | [`ARCHITECTURE-SPINE.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md) og [`teststrategi.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/teststrategi.md) |
+| UX: utseende og oppførsel | [`DESIGN.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/DESIGN.md), [`EXPERIENCE.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md) og [samlet designforslag](_bmad-output/planning-artifacts/ux/samlet-forslag/README.md) |
+| Epics og stories, koblet til krav og GitHub-issues | [`epics.md`](_bmad-output/planning-artifacts/epics.md) |
+| Spesifikasjon per PR og utsatt arbeid | [`implementation-artifacts/`](_bmad-output/implementation-artifacts/) og [`deferred-work.md`](_bmad-output/implementation-artifacts/deferred-work.md) |
+| Modellkontrakt (JSON-eksempler) | [`tests/fixtures/modellkontrakt/`](tests/fixtures/modellkontrakt/) |
+| Oppgaver, pull requests og gjennomganger | [issues](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues) og [pull requests](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pulls) |
+| Hva KI-en ble bedt om, hva som ble avvist eller rettet, og hva som gjenstår | [`.logs/`](.logs/), én mappe per gruppemedlem med `issues.md` for åpne punkter |
+
+Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn i KI-generert kode og hvordan de ble rettet står i spesifikasjonene (avsnittet «Implementation Notes» og «Review Triage Log») og i loggene.
 
 ## Mappestruktur
 
 | Mappe eller fil | Innhold |
 |---|---|
-| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js` og `steg_2-lagring.js`) |
-| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. |
+| `app/` | Selve appen: `main.py` (oppstart), `config.py` (innstillinger), `accounts.py` (kontoer i SQLite), `sessions.py` (økter og CSRF-vern), `application.py` (reglene for arbeidsflyten), `documents.py` (grenser, lesing av TXT/PDF og stillingsfelt), `gap_analyse.py` (validering av gap-analyse, CV-sitater og svar), `soknadstekst.py` (validering av generert tekst, kildegrunnlag og veiledning), `operasjoner.py` (vern mot dupliserte modellkall og sene svar), `models/` (modellgrensesnittet og mock-adapteren), `routes/` (sider, innlogging og steg, og `lagring.py` med det steg 2 og 3 har felles for lagring underveis), `templates/` (HTML-maler, med Jinja-makroer i `templates/makroer/`) og `static/` (stilarket `stil.css`, `handlingslinje.js`, `lagring.js` (felles lagring underveis), `steg_2-lagring.js`, `steg_3.js` og `dialog.js` (åpner dialoger modalt)) |
+| `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. `tests/js/` har selen som kjører JavaScript i Node. |
+| `tests_nettleser/` | Nettlesertester av kjerneflyten med Playwright. Kjøres med egen kommando, se «Nettlesertester». |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
 | `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |
@@ -200,6 +245,7 @@ Utseende og oppførsel står i [DESIGN.md](_bmad-output/planning-artifacts/ux-de
 | `sideoverskrift` | Sidens ene `h1`. Valg: `aksent`, `overtittel`, `ingress` og `autofokus`. |
 | `tekstfelt` | `id`, `etikett` og `navn`, og ved behov `type` eller `flerlinje`, `verdi`, `hjelpetekst`, `feil`, `teller` (tegngrensen), `readonly`, `autofokus` og `attributter` (f.eks. `autocomplete`, `rows`, `data-*`). Passord skrives aldri tilbake, og feltet får aldri `maxlength`. Attributter som makroen selv styrer (bl.a. `type`, `value`, `id` og `class`), hoppes over i `attributter`. |
 | `melding` | `"feil"`, `"info"` eller `"bekreftelse"`, med innhold via `call`. Valg: `tittel` (uthevet første setning), `id`, `rolle` og `autofokus`. |
+| `dialog` | Fra `makroer/dialog.html`: `id`, `tittel`, `forklaring`, `trygt_valg` (knappeteksten som lukker uten å sende noe) og `fokus_etter` (id-en som får fokus når dialogen lukkes). Handlingen, f.eks. en `knapp-primar`, gis via `call`. Last `/static/dialog.js` på siden, så åpnes dialogen modalt. Uten JavaScript står den i siden. |
 | Handlingslinje | Ligger utenfor skjemaet. Koble primærknappen til med `form="<skjema-id>"`. |
 | Fokus | Slå på `autofokus` for `h1` ved stegbytte. Ved feil slås den på for det første ugyldige feltet, og for feilmeldingen bare når ingen felt har feilen. Aldri for `h1` ved vanlig lasting, for da kommer ikke «Hopp til innhold» først. |
 | Lenker | Alle lenker på en side må ha klassen `lenke`, eller en knappeklasse (`knapp-primar`, `knapp-sekundar`). En lenke uten klasse får nettleserens blå og lilla farger. |

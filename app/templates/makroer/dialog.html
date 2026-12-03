@@ -1,0 +1,31 @@
+{#- Dialog (DESIGN.md og EXPERIENCE.md, «dialog»). Handlingen gis med call:
+      {% call dialog("erstatt", "Erstatt teksten", "Forklaringen.", "Behold teksten", "lag-tekst") %}
+      <button class="knapp-primar" type="submit" form="skjema">Lag ny tekst</button>
+      {% endcall %}
+    Dialogen står åpen i siden, så den virker uten JavaScript. dialog.js åpner den modalt.
+    Det trygge valget har fokus og lukker dialogen uten å sende noe (form method="dialog"), også
+    uten JavaScript. Når dialogen lukkes, går fokus til elementet med id fokus_etter. -#}
+{% macro dialog(id, tittel, forklaring, trygt_valg, fokus_etter) -%}
+<dialog class="dialog" id="{{ id }}" open data-modal data-fokus-etter="{{ fokus_etter }}" aria-labelledby="{{ id }}-tittel" aria-describedby="{{ id }}-forklaring">
+  <h2 class="dialog-tittel" id="{{ id }}-tittel">{{ tittel }}</h2>
+  <p id="{{ id }}-forklaring">{{ forklaring }}</p>
+  <div class="valgknapper">
+    <form method="dialog"><button class="knapp-sekundar" type="submit" autofocus>{{ trygt_valg }}</button></form>
+    {{ caller() }}
+  </div>
+</dialog>
+{%- endmacro %}
+
+{#- Dialogen «Endre CV eller annonse» i steg 1 og steg 2. «Forkast og endre» sendes i et eget skjema,
+    aldri med form="steg-1": Enter i et skrivebeskyttet felt skal ikke kunne forkaste. Bekreftelsen
+    er bundet til svarvisningen og sekvensen siden ble vist med. -#}
+{% macro endre_dialog(csrf_token, bekreft_visning, bekreft_sekvens) -%}
+{% call dialog("endre", "Endre CV eller annonse", "Svarene, gap-analysen og teksten, også det du har redigert, forkastes.", "Avbryt", "endre-grunnlag") %}
+<form method="post" action="/steg-1">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="bekreft_visning" value="{{ bekreft_visning }}">
+  <input type="hidden" name="bekreft_sekvens" value="{{ bekreft_sekvens }}">
+  <button class="knapp-primar" type="submit" name="handling" value="forkast-og-endre">Forkast og endre</button>
+</form>
+{% endcall %}
+{%- endmacro %}

@@ -375,7 +375,7 @@ def test_steg_2_spesialtilstander(bruk_krav, vilkar, melding):
     assert "<textarea" not in html
     assert "Helt søknadsutkast" in html
     assert "Forslag til formuleringer" in html
-    assert 'href="/endre"' in html
+    assert 'href="/endre?via=steg"' in html
     assert 'formaction="/tekst"' in html
 
 
