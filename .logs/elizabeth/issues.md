@@ -74,3 +74,5 @@
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — etter møtet 3.12: legg Elisabeths 7.4 (kortet til avtalt ordgrense) og hullene i 2.2, fase 3, 3.1/3.3 og 3.2 kort oppå Mirandas #86; ikke PR med dagens fellesdeler
 - [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — dokumenter vedtaket om ekte modell i issue #38 og i kuttlinjen i epics.md (løst 2026-12-03: kommentar i #38, PR #92)
 - [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — før Helles fire småpunkter fra reviewen av #75 inn i deferred-work.md og planen for story 5.3 (løst 2026-12-03: PR #92 og arbeidsfordelingen)
+- [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — kopiering og T-10 i steg 3 i nettlesertestene (oppfølgings-PR etter #77)
+- [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — lukk #35 (#75 og #77 er merget)
