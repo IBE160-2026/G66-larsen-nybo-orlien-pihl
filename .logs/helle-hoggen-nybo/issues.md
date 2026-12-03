@@ -99,3 +99,8 @@
 - [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — #82: «[navn fjernet]» kan havne i brødteksten i brevet (`app/models/api.py:189`). Må rettes før merge, med en test
 - [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — #82: tre småpunkter: død kode i `Budsjett.avstem_dokumentert`, ulik regex for «Navn :» i `_grunnlag` og `_cv_navn`, og README-linje 128 om to ulike sperremeldinger i simuleringen
 - [ ] 2026-12-03 [review-pr82](983-2026-12-03-08-26-24-review-pr82.md) — opprette issues for to eldre funn: «Med vennlig hilsen» godtas ikke av `_HILSEN`, og låsfila `/tmp/supersoker-leverandor.lock` kan skrives av alle brukere
+- [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: `_NAVN` avviser bindestrek og apostrof («Anne-Marie Hansen»), så navnet ikke fjernes fra grunnlaget. Rettes med test
+- [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: transportgrensen på 16 000 byte (`INNDATABYTES`) stemmer ikke med appgrensen på 10 000 tegn per felt (`TEKSTGRENSE`)
+- [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: `SUPERSOKER_OPENAI_MODELL` mangler i README-tabellen (`.env.example` er ikke sjekket)
+- [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78/#82: `avvis_csrf` brukes for feil som ikke er CSRF. Timeout-melding i API-modus og `_tildel`/`_steng` er ikke kontrollert mot koden
+- [ ] 2026-12-03 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #82: gjennomgå på nytt mot punktene i kommentaren på #78 før den merges
