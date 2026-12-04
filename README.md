@@ -71,7 +71,7 @@ I mock-modus fyller «Last inn eksempel (testpar 1)» begge feltene med fiktiv t
 
 ## Steg 2: Gap-analyse
 
-Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Siden kan også vise vilkår fra annonsen, men mock-modus gir aldri vilkår, så den delen vises ikke ennå.
+Steg 2 viser kravene CV-en ikke dokumenterer, og kravene den dokumenterer med et ordrett sitat fra CV-en. Serveren kontrollerer hvert sitat, og ett ugyldig sitat avviser hele analysen. Ansettelsesvilkår vises separat og inngår ikke i opptellingen eller svarfeltene.
 
 - «← Endre CV eller annonse» åpner dialogen «Endre CV eller annonse» (samme knapp i steg 1). Etter en analyse er CV, annonse, stillingstittel og arbeidsgiver skrivebeskyttet i steg 1, til du bekrefter med «Forkast og endre». Da forkastes analyse, svar og tekst (også det du har redigert), og feltene kan endres. «Avbryt» og Escape endrer ingenting. Trykker du «Analyser kravene» med uendret grunnlag etter forkastingen, får du meldingen «Endre CV-en eller annonsen før du analyserer på nytt.», og modellen kalles ikke.
 - Svar på manglende krav lagres bare i den aktive serverøkten og er tilgjengelige ved sideoppdatering og stegbytte. Svarene forkastes ved utlogging, øktutløp eller hvis du bekrefter at grunnlaget skal endres.
@@ -87,16 +87,19 @@ I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for e
 
 ## Testdata i mock-modus
 
-Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). Slik bruker du ett av dem:
+Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). [Testgrunnlaget](tests/testgrunnlag/README.md) har også to T-8-scenarioer med ansettelsesvilkår og T-9 med tom kravliste. T-9 bruker samme CV for grunnannonsen og alle variantene i `varianter/`.
 
-1. Legg inn CV-en: lim inn `cv.txt` fra mappen til testparet, eller last opp PDF-en med samme navn i `tests/testgrunnlag/pdf/`.
-2. Lim inn `annonse.txt` fra den samme mappen.
-3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og trykk én gang til.
+Slik bruker du ett av scenarioene:
 
-Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Denne testen går gjennom hele kjerneflyten, fra innlogging til teksten i steg 3, med alle fire testpar som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner). Den teller også modellkallene:
+1. Lim inn `cv.txt` fra scenariomappen. For de fire originalparene kan du også laste opp den tilsvarende PDF-en i `tests/testgrunnlag/pdf/`.
+2. Lim inn `annonse.txt` fra samme mappe. For T-9 kan du velge en annonse fra `varianter/` for å prøve manglende eller tvetydig tittel og arbeidsgiver.
+3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
+
+Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Test hele kjerneflyten med de fire originalparene som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner); denne testen teller også modellkallene. Den andre kommandoen kjører T-8/T-9-scenarioene med begge teksttypene:
 
 ```sh
 uv run pytest tests/test_kjerneflyt.py
+uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 ```
 
 ## Kjente begrensninger i steg 1–3
@@ -121,9 +124,16 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` er ment for en ekte språkmodell, men den er ikke koblet til ennå: analysen svarer da at språkmodellen ikke er satt opp, og bruker aldri mock i stedet. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+
+### Simulert budsjettsperre
+
+Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Oppgi fiktivt tildelt beløp, avstemt forbruk og uavklart eksponering i hele øre. Øvelsen reserverer 11 fiktive øre for ett simulert kall og avslutter. Den lokale tildelingen utløper med prosessen.
+
+I vanlig API-modus vises «API-modus er ikke åpnet for betalte kall ennå». Webrutene skiller mellom manglende verifisert kostnadsdekning og et bekreftet restbudsjett som er for lite. Den separate terminaløvelsen oppgir bare at simulert tildeling eller reservasjon ble avvist. Se [AD-6 og planen for #38](_bmad-output/implementation-artifacts/spec-gh-36-api.md#oppfølging-av-pr-78).
 
 ## Tester og kodestil
 
@@ -193,6 +203,7 @@ Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn
 | `.docs/` | [Sensorveiledningen](.docs/sensorveiledning.md) |
 | `.logs/` | Sesjonslogger per gruppemedlem: hva som ble gjort, og hva som gjenstår |
 | `_bmad/`, `.claude/` | BMAD-rammeverket og oppsett for KI-assistenten |
+| `.impeccable/config.json` | Unntak for designsjekken i Impeccable-pluginet, hvert med begrunnelse (f.eks. papirbakgrunnen #F6F1E8 som gruppa valgte, og falske alarmer kontrollert på skjermbilde) |
 
 Nye sider legges i `app/routes/` (én fil per funksjon) og maler i `app/templates/`.
 

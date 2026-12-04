@@ -6,7 +6,12 @@ from starlette.requests import ClientDisconnect
 
 from app import application
 from app.gap_analyse import UgyldigSvar
-from app.models.contracts import Modellkonfigurasjonsfeil
+from app.models.budget import Kostnadssperre, UtilstrekkeligBudsjett
+from app.models.contracts import (
+    Modellinndatafeil,
+    Modellkonfigurasjonsfeil,
+    ModelltransportDeaktivert,
+)
 from app.operasjoner import UgyldigForsok, UgyldigOkt
 from app.routes import lagring, steg_1, steg_2
 from app.routes.auth import avvis_csrf
@@ -206,6 +211,8 @@ async def lag_tekst(request: Request) -> Response:
             return til_innlogging()
         if not csrf_gyldig(request, data.get("csrf")):
             return avvis_csrf(request)
+        if request.app.state.settings.mode == "api" and not okt.leverandor_bekreftet:
+            return avvis_csrf(request)
         if "tekstvalg" not in data:
             return _utdatert(request, okt)
         try:
@@ -279,7 +286,22 @@ async def lag_tekst(request: Request) -> Response:
         if operasjon.status == "feil":
             match operasjon.feil:
                 case TimeoutError():
-                    status, melding = 503, application.INGEN_SVAR
+                    status, melding = (
+                        503,
+                        (
+                            application.INGEN_SVAR
+                            if request.app.state.settings.mode == "mock"
+                            else application.API_TIDSFRISTFEIL
+                        ),
+                    )
+                case ModelltransportDeaktivert():
+                    status, melding = 503, application.API_DEAKTIVERT
+                case UtilstrekkeligBudsjett():
+                    status, melding = 503, application.BUDSJETT_OPPBRUKT
+                case Kostnadssperre():
+                    status, melding = 503, application.KOSTNADSFEIL
+                case Modellinndatafeil():
+                    status, melding = 422, application.MODELLINNDATAFEIL
                 case Modellkonfigurasjonsfeil():
                     status, melding = 502, application.MODELL_IKKE_SATT_OPP
                 case application.UgyldigModellresultat():
