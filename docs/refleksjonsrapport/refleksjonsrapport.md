@@ -3,10 +3,10 @@
 **Prosjekt:** Supersøker – KI-assistent for CV og jobbsøknader  
 **Emne:** IBE160 – Programmering med KI, Høgskolen i Molde  
 **Gruppe:** G66  
-**Status:** Arbeidsutkast per 15.11.2026 – ikke godkjent av gruppa  
-**Innleveringsdato:** [FYLL INN SENERE]
+**Status:** Oppdatert arbeidsutkast per 04.12.2026 – til felles gjennomgang, ikke godkjent av gruppa  
+**Innleveringsdato:** 15.12.2026 (gruppas mål 14.12; intern frist for komplett mock-versjon på `main` er 07.12)
 
-> **Om dette utkastet:** Rapporten følger den utdelte malen. Dokumenterte hendelser er hentet fra prosjektets GitHub-historikk og sesjonslogger samt arbeidsprosessen som er gjennomgått. Vurderingene er foreløpige refleksjoner, ikke formuleringer som Helle eller Elisabeth har godkjent. `[FYLL INN SENERE]` markerer opplysninger som må bekreftes eller skrives etter videre utvikling. Planlagte tester må ikke beskrives som gjennomførte.
+> **Om dette utkastet:** Rapporten følger den utdelte malen og er oppdatert med verifiserte GitHub-hendelser til og med 4. desember 2026. Opplysninger fra `main`, åpne PR-er, review og sesjonslogger er holdt atskilt. Testtall som står i PR-beskrivelser, er *rapporterte resultater fra de aktuelle grenene*, ikke nye testkjøringer for denne rapporten. Dette er ikke en felles godkjent sluttrapport. Helle og Elisabeth må kontrollere felles «vi»-formuleringer og skrive sine personlige refleksjoner. `[FYLL INN SENERE]` betyr at opplysninger fortsatt mangler eller skal bekreftes.
 
 ## 1. Gruppeinformasjon
 
@@ -28,7 +28,7 @@ Brukeren skal kunne velge mellom et sammenhengende søknadsutkast og forslag til
 
 Prosjektet er avgrenset som et studentprosjekt med en førsteversjon (V1). Funksjoner som CV-forbedring, en tredje gap-status og avanserte eksport- og profilfunksjoner er utsatt. Avgrensningen ble viktig etter tilbakemelding fra faglærer om at omfattende spesialtilfeller kunne stjele utviklingstid fra kjerneflyten.
 
-**Status ved dette utkastet:** Product Brief og PRD er utarbeidet, revidert og godkjent. Gruppevalg av felles UI/UX-konsept, arkitektur og implementering må dokumenteres når dette arbeidet er fullført. Tre visuelle konsepter og et supplerende testgrunnlag er levert som separate forslag fra Miranda. Disse skal ikke omtales som ferdig gruppeintegrerte løsninger før de er gjennomgått og eventuelt merget.
+**Status ved dette utkastet (04.12):** Arkitektur og teststrategi (PR #46), modellkontrakten (#47), kontoer og innlogging, de tre appstegene og en deterministisk mock-modus er integrert på `main`. Brukeren kan nå redigere og kopiere tekst i steg 3 (#77), og mock-kjerneflyten og T-8/T-9 har automatiserte tester (#80, #84 og #100). API-adapteren, leverandørvarselet og den **simulerte** budsjettsperren ble merget i #78, mens de isolerte HTTPS-testene fortsatt ligger som utkast i #99. Ingen ekte OpenAI-kall eller betalte modelltester er gjennomført. Manuelle tilgjengelighetstester, installasjon på en annen PC og felles sluttdokumentasjon gjenstår.
 
 ### 2.2 Arbeidsmetodikk
 
@@ -40,20 +40,22 @@ I den videre designfasen laget Miranda tre ulike visuelle konsepter: Stegvis vei
 
 Vi lærte at separate branches ikke alene hindrer konflikter. Da Helles og Mirandas PRD-versjoner inneholdt de samme filbanene, oppsto risiko for *add/add*-konflikter. I stedet for å overskrive en av versjonene valgte gruppa en kontrollert sammenslåing som beholdt begge bidrag og Git-historikken. Det ga en konkret forståelse av hvordan samarbeid, teknisk versjonskontroll og kommunikasjon henger sammen.
 
+
+I implementeringen ble arbeidsflyten enda mer konkret: små PR-er ble koblet til issues, kontrakter, regresjonstester og reviewkommentarer. Miranda la rettelser til andres arbeid i separate grener og PR-er (#58 og #67–71) i stedet for å skrive på deres arbeidsgrener direkte. Flere rettelser ble først flettet inn i en annen PR-gren og deretter videreført til `main`; «merget» betyr derfor ikke alltid «merget direkte til main». Isolerte worktrees og frakoblede integrasjonskopier ble brukt for å prøve konflikter mot ny `main` uten å endre andres pågående arbeid. Vi erfarte også at en grønn testpakke på én gren ikke automatisk beskriver statusen på en annen.
 ### 2.3 Teknologi og verktøy
 
-| Verktøy/teknologi | Bruk dokumentert så langt |
+| Verktøy/teknologi | Dokumentert bruk |
 |---|---|
-| Git og GitHub | Branches, commits, Pull Requests, endringshistorikk og samarbeid |
-| Visual Studio Code | Lokal utvikling og håndtering av prosjektfiler |
-| Teams | Gruppas kommunikasjon og avklaringer |
-| ChatGPT og Codex | Trinnvis Git-veiledning, oppgaveavgrensning, prototyper og kontroll |
-| Claude Code | KI-assistert dokumentproduksjon, UX-arbeid og revisjoner i gruppa |
-| BMAD | Arbeidsflyt for krav, beslutninger, design og kvalitetssikring |
-| HTML, CSS, JavaScript | Visuelle konsepter og klikkbar prototype |
-| Python, ReportLab og pypdf | Kontrollskript og tekstbaserte PDF-testfiler |
+| Git, GitHub og isolerte worktrees | Issues, branches, commits, PR-er, review og kontrollert integrasjon |
+| Visual Studio Code og Teams | Lokal utvikling, samarbeid og avklaringer |
+| ChatGPT, Codex og Claude Code | Trinnvis veiledning, spesifikasjoner, kodeforslag, testing og uavhengige gjennomganger |
+| BMAD | Krav, arkitektur, epics, beslutninger og sporbare arbeidsøkter |
+| Python 3.12, FastAPI og Jinja2 | Applikasjonsruter, validering, servergenererte visninger og modellgrensesnitt |
+| HTML, CSS og JavaScript | Felles brukergrensesnitt, skjemahåndtering og prototyper |
+| SQLite og RAM | Kontoer/passordhasher i SQLite; CV, annonse, svar og tekst i serverens aktive økt i minnet |
+| uv, pytest, Ruff og pypdf | Reproduserbare avhengigheter, tester, lint, formatkontroll og tekstbaserte PDF-er |
 
-**Endelig teknologistakk for appen:** Frontend [FYLL INN SENERE]; backend [FYLL INN SENERE]; database [FYLL INN SENERE]; språkmodell/API [FYLL INN SENERE]. Vi må skille verktøy brukt i *prototyping* fra teknologi som faktisk blir valgt til produksjonskoden. Faglærers teknologidokument er et forslag til referanse, ikke et automatisk gruppevedtak.
+Mock-adapteren er lokal og deterministisk og gjør ikke betalte kall. Responses-adapteren med leverandørvarsel og simulert budsjettsperre er merget i #78, men den ordinære appstarten har fortsatt ingen autorisert betalt transport. HTTPS-prosessen i #99 er separat og ikke aktivert i serveren. ReportLab ble brukt tidligere til produksjon av fiktivt PDF-testmateriale, ikke som en nødvendig komponent i appens kjøring.
 
 ### 2.4 Utviklingsfaser
 
@@ -65,7 +67,11 @@ Vi lærte at separate branches ikke alene hindrer konflikter. Da Helles og Miran
 
 **Fase 4 – Testforberedelser.** Miranda laget en separat leveranse med fire tekstbaserte PDF-er, to T-8-scenarioer, T-9 med seks varianter, fasiter, kildehasher, sporbarhetsmatrise og kontrollskript. Kontrollene bekreftet blant annet gyldig JSON, ordrette CV-sitater og riktig uttrekk av norsk PDF-tekst. Dette er validering av *testmateriale*; appens egen PDF-leser, modellkvalitet, installasjon og ende-til-ende-flyt er ikke verifisert av disse kontrollene.
 
-**Fase 5 – Arkitektur og implementering.** [FYLL INN SENERE: Arkitektur, teknologibegrunnelser, epics/stories, sprintplan, utviklingsiterasjoner, gjennomførte app-tester og resultat.]
+**Fase 5 – Arkitektur, kontrakt og implementering (24. november–4. desember).** I PR #46 ble FastAPI/Jinja2, SQLite for kontoer og RAM for øktdata dokumentert sammen med teststrategien. Miranda laget eksempler på analyse og begge tekstvalg i modellkontrakten (#47). Etter review ble blant annet et negativt svar, entydige krav-ID-er, kravtekst og kontraktversjon 1 tatt inn. PR #48 implementerte et felles modellgrensesnitt og en deterministisk mock-adapter for fire fiktive testpar. I #51 utviklet Miranda servervalidering av gap-analysen, ordrette CV-sitater, ansettelsesvilkår og valgfrie svar. #59 fulgte opp UX og hjelpetekst. Helles og Elisabeths leveranser ble integrert gjennom blant annet #53, #62–64, #66, #72 og #74. Stegbytte, redigering og kopiering (#75 og #77) samt støtte for T-8/T-9 (#84) er nå merget i `main`.
+
+**Fase 6 – Kodegjennomgang og regresjon.** Mirandas review av testkontoen førte til PR #58; gjennomgang av økter, CSRF, samtidige operasjoner og steg 1 førte til separate rettelser (#67–71). Disse PR-ene dokumenterer målrettede tester, mutasjonsprøver og nettleserkontroller. PR #72 implementerte automatisk svarlagring i steg 2. Elisabeths #80 testet 24 kombinasjoner av mock-kjerneflyten og ble senere merget. T-8/T-9 i #84 er også merget. Ved den lokale integrasjonen av #84 med den godkjente API-grenen #78 besto **875 pytest-tester**, med åtte forventede Unix-spesifikke hopp på Windows; Ruff-kontroll og formatering besto. Disse resultatene gjelder den oppgitte integrasjonskjøringen, ikke en ny test av siste `main` etter samtlige etterfølgende merges. Nettlesertestene i #100 ble merget 04.12.
+
+**Fase 7 – API-forberedelser og gjenstående kvalitetssikring.** API-adapteren, leverandørvarselet og den simulerte budsjettsperren ble først gjennomgått i #78/#82 og deretter merget til `main` 04.12 etter Helles godkjenning. Ekte modelltransport er fortsatt deaktivert. Isolert HTTPS-transport med tidsbegrenset underprosess ligger som utkast i #99 og er testet med falske arbeidere. Prosessbundet oppstart, sikkerhet rundt personopplysninger, reelle priser, budsjettavstemming og T-2/#38 må gjennomgås før ekte modelltest. Manuell tilgjengelighetskontroll (#37), ren installasjon etter README (#40), sluttsjekk (#42) og endelig felles refleksjon (#41) gjenstår.
 
 ## 3. Utfordringer og løsninger
 
@@ -77,14 +83,21 @@ Vi lærte at separate branches ikke alene hindrer konflikter. Da Helles og Miran
 
 **Utfordring 3 – Feil i KI-generert prototypekode.** Under utvikling av visuelle konsepter oppdaget kontrollarbeidet at en CSS-selektor også kunne skjule selve siden ved navigasjon. Selektoren ble avgrenset til aktuelle seksjoner, og kontrollverktøyet ble utvidet for å oppdage blanke skjermbilder. Etter retting rapporterte Codex 93 beståtte nettleserkontroller. Det viser hvorfor faktisk testing er viktig selv når KI rapporterer at en løsning er ferdig.
 
-### 3.2 Samarbeidsutfordringer
 
-Parallelt KI-assistert arbeid gjør det mulig å produsere mye raskt, men gjør også kommunikasjon og versjonsstyring viktigere. Vi måtte avklare hvem som eide hvilke utkast, hva som var godkjente beslutninger, og når andre kunne merge. Vi brukte separate branches, PR-beskrivelser, Teams-godkjenninger og sesjonslogger for å gjøre prosessen synlig. Samtidig opplevde vi at uregistrerte lokale filer og endringer på forskjellige branches gjorde Git vanskelig å orientere seg i. [FYLL INN SENERE: Gruppas samlede vurdering av koordinering og eventuelle forbedringer i arbeidsfordeling.]
+**Utfordring 4 – Testkonto og bevaring av data.** I gjennomgangen av konto-PR #53 ble det oppdaget at den opprinnelige KI-assisterte løsningen kunne la en mock-testkonto kollidere med en vanlig konto og risikere å slette denne. Det fantes også risiko for demoidentitet i API-modus. Tre regresjonstester viste svakheten før rettingen. PR #58 flyttet demoidentiteten til RAM, ga ordinær konto forrang og lot ukjente eldre databaser være urørt. Dette var en viktig påminnelse om at et praktisk testoppsett også kan være en sikkerhets- og datarisiko.
+
+**Utfordring 5 – Økter og samtidige modelloperasjoner.** Review av #62–64 og steg 1 i #66 viste at automatisk opprydding, CSRF og samtidige forespørsler måtte fungere sammen. PR #67–69 sikret låsing av øktregister, opprydding, aktiv økt og riktig engangs-ID ved «Prøv igjen». I #70–71 ble det blant annet hindret at et tregt PDF-uttrekk eller sent modellsvar erstattet nyere data, og feil ved tidsavbrudd fikk kontrollert retry. Her måtte kode fra forskjellige grener integreres uten å miste hverandres sikkerhetstiltak. Testene var en del av rettelsene, ikke et etterfølgende pyntetrinn.
+
+**Utfordring 6 – Et API-forslag er ikke en godkjent betalt integrasjon.** I #78 ble API-oppsettet prøvd med falsk transport. Elisabeth påpekte blant annet en misvisende feiltekst som kunne gi inntrykk av at ekte modellkall var tilgjengelige. #82 rettet meldingene, fjernet ubrukt transportkode og beholdt konservativ budsjetthåndtering. Etter integrasjonstester og Helles review ble #78 merget i `main` 04.12. Dette gjør ikke løsningen betalingsklar: gjennomgangen avdekket også personverntilfeller som må håndteres før #38, og HTTPS-prosessen i #99 er fortsatt ikke koblet til serveren.
+
+Parallelt KI-assistert arbeid gjorde versjonsstyring og tydelige ansvarsgrenser viktigere. Helle, Elisabeth og Miranda leverte funksjoner i ulike rekkefølger, noen ganger med PR-er som bygget på hverandres grener. Reviewene av #53, #62–64 og #66 førte til separate rettelses-PR-er fremfor direkte endring av en annens historikk. Vi brukte worktrees for å kontrollere konflikter og simulere sammenslåinger mot oppdatert `main` uten å forstyrre pågående utvikling. Det var spesielt nyttig der innlogging, øktregister, CSRF og steg-ruter møttes. Samtidig måtte vi beskrive tydelig hvilke testresultater som tilhørte hvilken commit, og om en rettelse var på en undergren eller faktisk på `main`. [FYLL INN SENERE: Helles og Elisabeths vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering.]
 
 ### 3.3 KI-spesifikke utfordringer
 
 KI foreslo tidvis mer omfattende løsninger enn vi trengte. Første UX-konsept ble en nesten full brukerflytsimulering, selv om oppgaven i forelesningen var å utforske visuelle konsepter. Ved å endre instruksjonene fikk vi et mer relevant sammenligningsgrunnlag. På samme måte viste PRD-gjennomgangen at mange presise krav også kan gjøre prosjektet mindre realistisk å bygge. Dette er eksempler på at riktig teknisk svar ikke nødvendigvis er riktig *prosjektvalg*.
 
+
+I kodegjennomgangene oppsto en annen type KI-utfordring: et forslag kunne se gjennomarbeidet ut, men bygge på en feil antakelse. I PR #80 forventet den første KI-genererte testen at appen skulle godta ny analyse etter at søknadstekst var laget. Kravet FR-21 sa det motsatte, så testen ble rettet, ikke appen. I PR #77 ble risiko for tap av redigert tekst påpekt i en foreløpig review; det ble ikke gitt godkjenning på grunnlag av en statisk kontroll alene. Slike eksempler viser at krav, scenarioer og tester må kontrollere KI-utdata – og at selve testene også kan ta feil.
 ## 4. Kritisk vurdering av KI sin påvirkning
 
 ### 4.1 Fordeler med KI-assistanse
@@ -95,6 +108,8 @@ KI foreslo tidvis mer omfattende løsninger enn vi trengte. Første UX-konsept b
 
 **Kvalitet på kode og dokumentasjon.** KI bidro med strukturerte krav, testkoblinger og automatiske kontroller. Når en test fant en feil, kunne KI foreslå en rettelse og kjøre kontrollene på nytt. Samtidig er verktøyets egen oppsummering ikke nok som bevis: Vi må kunne vise til de faktiske kontrollene og deres avgrensninger.
 
+
+**Raskere tilbakemeldingssløyfer.** KI bidro til forslag til regresjonstester, mutasjonstester og analyse av Git-differ. I gjennomgangen av økter og modelloperasjoner ble konkrete feilbeskrivelser fulgt av avgrensede endringer og etterfølgende tester (#67–71). Nytten var størst når forslagene kunne sammenlignes med dokumenterte krav og demonstreres i faktisk kode.
 ### 4.2 Begrensninger og ulemper
 
 **Kvalitet og pålitelighet.** KI kan produsere overbevisende, men feil eller overdimensjonerte forslag. CSS-feilen i prototypen er et konkret eksempel på en teknisk feil. Et annet er den opprinnelige omfattende håndteringen av spesialtilfeller i PRD-en, der faglærer anbefalte prioritering og forenkling.
@@ -103,13 +118,15 @@ KI foreslo tidvis mer omfattende løsninger enn vi trengte. Første UX-konsept b
 
 **Kreativitet og problemløsning.** KI gjorde det enkelt å utforske tre ulike visuelle retninger, men den kan også trekke mot vanlige designmønstre. Den menneskelige delen av oppgaven var å velge hva som faktisk passet Supersøkers målgruppe, sammenligne alternativene og endre bestillingen når den første løsningen ble for omfattende.
 
+
+**Tester er også påstander som må etterprøves.** Et stort antall grønne pytest-tester sier noe om den konkrete versjonen og kontrollene som er kjørt; det beviser ikke at ekte API-kall, skjermleser eller ren installasjon fungerer. Det gjelder også KI-genererte testtilfeller. Eksemplet i PR #80 og den misvisende transportmeldingen i #78 viste hvorfor vi måtte undersøke om testen eller brukerbeskjeden representerte riktig krav.
 ### 4.3 Sammenligning: Med og uten KI
 
 Uten KI ville planlegging, prototyper og testdata sannsynligvis krevd mer manuelt arbeid. Det kunne gitt mer direkte erfaring med hvert tekniske valg, men også redusert hvor mange alternativer vi hadde tid til å undersøke. Med KI kunne vi produsere mer materiale, men måtte bruke tid på kvalitetssikring, avgrensning, forståelse og dokumentasjon. Verdien lå derfor ikke bare i raskere produksjon, men i at vi fikk flere forslag å vurdere kritisk.
 
 ### 4.4 Samlet vurdering
 
-Foreløpig vurderer vi KI som et nyttig verktøy, forutsatt at vi ikke overlater produktansvaret til modellen. Målet må være å styre KI mot et bestemt problem, undersøke resultatet og kunne forklare hvorfor en løsning er valgt eller forkastet. [FYLL INN SENERE: Vurdering av den faktiske ferdige applikasjonen og hva KI betydde for sluttresultatet.]
+Erfaringene så langt peker på KI som et nyttig verktøy når vi avgrenser oppgaven, kontrollerer resultatet og kan forklare hvorfor en løsning velges eller forkastes. Review og tester avdekket feil som ikke kom fram av KI-verktøyenes egne oppsummeringer. Samtidig må vurderingen av hele sluttproduktet vente til de åpne integrasjonene og sluttestene er avklart. [FYLL INN SENERE: Gruppas felles vurdering av endelig app og KI sin betydning for resultatet.]
 
 ## 5. Etiske implikasjoner
 
@@ -121,6 +138,8 @@ Det er gruppa som har ansvar for innlevert kode og dokumentasjon, uansett hvor s
 
 Vi har brukt Git-historikk, PR-beskrivelser, BMAD-dokumenter og sesjonslogger til å synliggjøre hvordan løsningen utviklet seg. En verdi med dette er at sensor kan se forskjellen mellom opprinnelige KI-forslag, menneskelige beslutninger og rettelser. Vi bør likevel være bevisste på at en loggoppsummering ikke nødvendigvis inneholder den fullstendige KI-instruksjonen. Presise prompts og utvalgte dialogutdrag bør derfor bevares som etterprøvbar dokumentasjon.
 
+
+Sesjonsloggene viser også hvorfor dokumentasjon må være presis: PR #83 etterfører eldre reviewarbeid med kildene oppgitt og dato for etterføringen, i stedet for å framstille teksten som samtidige originale logger. Testtallene der er hentet fra de opprinnelige PR-ene. Etterskriving kan gi bedre oversikt, men erstatter ikke den opprinnelige historikken.
 ### 5.3 Påvirkning på læring og kompetanse
 
 KI senker terskelen for å prøve utviklingsoppgaver, men gir ikke automatisk forståelse. Vi risikerer å lære mindre dersom vi bare aksepterer resultatene. Trinnvis veiledning, kildekontroll og diskusjon av alternative løsninger gjorde det enklere å utvikle egen kompetanse. Samtidig må vi etter hvert kunne bruke verktøyene mer selvstendig og forklare tekniske valg uten å støtte oss fullt og helt på KI.
@@ -131,21 +150,25 @@ KI kan redusere tidsbruken på rutinepreget koding og dokumentasjon. Det kan gj�
 
 ### 5.5 Datasikkerhet og personvern
 
-Supersøker håndterer potensielt sensitive opplysninger i CV-er. Derfor har vi valgt å bruke fiktive personer, stillingsannonser og CV-er i prosjektdataene. PRD-en krever midlertidig behandling av dokumentopplysninger, kontroll av brukertilgang og tydelig varsel før opplysninger sendes til ekstern modell. API-nøkler skal ikke lagres i versjonskontroll. Dette er planlagte krav, ikke bevis på at sikkerheten allerede er implementert og testet. [FYLL INN SENERE: Faktiske tester av tilgangskontroll, dataflyt og sletting.]
+Supersøker behandler CV-er og søknadsopplysninger som må beskyttes. Vi har brukt fiktive personer og annonser til utvikling og tester. På `main` er kontoopplysninger lagret i SQLite med passordhash, mens CV, annonse, svar og tekst ligger midlertidig i den aktive serverøkten i RAM. Økten utløper etter 30 minutter uten registrert aktivitet, og det finnes kontroller for CSRF, gamle svar, utdatert revisjon og sletting ved utlogging. Review av #53 og #62–64 viste at også testkontoer og samspill mellom låser kan skape reelle sikkerhetsproblemer.
+
+API-modusen krever leverandørvarsel, serveroppbevart nøkkel og konservativ kostnadskontroll. API-adapteren og den simulerte budsjettsperren er merget på `main` i #78, men betalt modelltransport er fortsatt deaktivert. Dette er ikke dokumentasjon på en fullstendig sikkerhetsrevisjon: ekte nettverkstransport, personvernhåndtering, budsjett i godkjent driftsoppsett og full tilgjengelighetskontroll er ikke ferdig verifisert.
 
 ## 6. Teknologiske implikasjoner
 
 ### 6.1 Kodekvalitet og vedlikehold
 
-KI-generert kode må vurderes med tanke på lesbarhet og vedlikehold. Vi har forsøkt å holde selvstendige leveranser adskilt, for eksempel UX-konsepter i Mirandas mappe og nye testdata under `tests/testgrunnlag/`. Det reduserer risikoen for at eksperimenter påvirker felles filer. Oppdagelsen og rettingen av CSS-feilen viste også at små tekniske detaljer kan få store konsekvenser for brukeropplevelsen. [FYLL INN SENERE: Eksempler fra appens faktiske arkitektur og kodevedlikehold.]
+KI-generert kode må vurderes med tanke på lesbarhet og vedlikehold. Vi har forsøkt å holde selvstendige leveranser adskilt, blant annet UX-konsepter, testdata og separate modelladaptere. Implementeringen skiller rutene, modellkontrakten, mock-adapteren, gap-valideringen og økt-/operasjonstjenestene. Dette gjorde det mulig å prøve enkeltmoduler uten ekte modellkall. Samtidig viste samspillet mellom #62–64 og #66 at god modulstruktur ikke fjerner integrasjonsfeil: låser, revisjoner, utløp og sen respons måtte testes sammen. PR #58 viste dessuten hvorfor demonstrasjonsdata ikke bør blandes med ordinære kontodata.
 
 ### 6.2 Standarder og beste praksis
 
 Viktige erfaringer har vært bruk av branches og Pull Requests, sporbarhet mellom krav og test, tydelig skille mellom testdata og testresultater, bevaring av fiktive data og Git-konfigurasjon som utelukker hemmeligheter. Feilen med `communication_language` viste samtidig at et etablert arbeidsrammeverk som BMAD fortsatt avhenger av riktig oppsett og praktisk feilsøking.
 
+
+En konkret praksis var å knytte feilrettinger til uavhengige reviews, separate PR-er og regresjonstester som kunne feile på den gamle løsningen. Dette ga et sterkere grunnlag enn en beskrivelse av at KI-koden «så riktig ut». Versjonsnumre, låste avhengigheter og testsammendrag ble dokumentert per arbeidsgren.
 ### 6.3 Fremtidig utvikling
 
-Vi forventer mer KI-støtte i planlegging, programmering, testing og dokumentasjon. En sannsynlig konsekvens er at utviklere må bli bedre til å formulere små, tydelige arbeidsoppgaver, evaluere resultater og opprettholde en sammenheng mellom krav, arkitektur, design og kode. [FYLL INN SENERE: Refleksjoner etter implementeringen.]
+Neste steg er å avslutte og gjennomgå åpne PR-er, teste den samlede kjerneflyten manuelt med tastatur og skjermleser (#37), verifisere ren installasjon på en annen PC (#40) og gjennomføre eventuell ekte modellserie først etter godkjent transport- og budsjettprosedyre (#38). Først da kan rapporten beskrive resultatene som gjennomførte. Videre KI-assistert utvikling vil kreve samme sammenheng mellom krav, modellkontrakt, kode, tester og dokumenterte begrensninger.
 
 ## 7. Konklusjon og læring
 
@@ -156,30 +179,34 @@ Vi forventer mer KI-støtte i planlegging, programmering, testing og dokumentasj
 3. Git og branches er avgjørende når flere arbeider parallelt på samme prosjekt.
 4. Detaljert planlegging er nyttig, men må balanseres mot tidsramme og realistisk V1-omfang.
 5. Menneskene må ta ansvar for beslutninger og dokumentere hvilke KI-forslag som ble valgt, endret eller forkastet.
+6. Uavhengig review og regresjonstester kan avdekke feil i både KI-generert kode og KI-genererte tester.
+7. Et resultat på en PR-gren, en simulering og en faktisk test av hele appen er tre forskjellige ting.
 
 ### 7.2 Hva ville dere gjort annerledes?
 
-Vi ville avklart felles Git-praksis tidligere og skilt tydeligere mellom godkjente vedtak, forslag og arbeidsutkast. Vi ville også tidligere definert hva som var en *visuell konseptskisse* og hva som var en *funksjonell prototype*. Det kunne spart tid og gitt mer målrettet KI-bruk. [FYLL INN SENERE: Erfaringer fra apputviklingen og gruppas samlede vurdering.]
+Vi ville avklart felles Git-praksis tidligere og skilt tydeligere mellom godkjente vedtak, forslag og arbeidsutkast. Vi ville også tidligere definert hva som var en *visuell konseptskisse* og hva som var en *funksjonell prototype*. I apputviklingen ble det tydelig at tester for samspill mellom grener, økter og samtidige operasjoner bør planlegges tidlig, ikke først når funksjonene skal integreres. [FYLL INN SENERE: Gruppas felles vurdering av hva som burde vært gjort annerledes.]
 
 ### 7.3 Anbefalinger
 
-Vi anbefaler andre studenter å bruke KI til å undersøke alternativer, men å stille tydelige krav til hva som skal leveres. Be om en plan før store endringer, behold avgrensede commits og dokumenter konkrete eksempler på når KI ble korrigert. Skill mellom «planlagt», «kontrollert testmateriale» og «faktisk testet applikasjon». Den sistnevnte forskjellen er viktig for å kunne gjøre redelige påstander om kvalitet.
+Vi anbefaler andre studenter å bruke KI til å undersøke alternativer, men å stille tydelige krav til hva som skal leveres. Be om en plan før store endringer, behold avgrensede commits og dokumenter konkrete eksempler på når KI ble korrigert. Test også antakelsene som testene bygger på, og les reviewkritikk før noe godkjennes. Skill mellom «planlagt», «implementert på en åpen PR», «testet på en bestemt commit» og «faktisk verifisert i samlet applikasjon».
 
 ### 7.4 Personlig refleksjon (individuelt)
 
 **Miranda Eriksen Larsen**
 
-For meg har Supersøker vært en praktisk innføring i hvordan KI kan brukes som støtte i systemutvikling, men også hvor viktig det er å forstå prosessen selv. Jeg begynte med begrenset trygghet rundt Git og var bekymret for at endringene mine skulle kunne ødelegge noe Helle eller Elisabeth hadde gjort. Da vi møtte problemer med å sammenligne og merge PRD-versjonene, ønsket jeg derfor å ta ett steg om gangen og forstå hver kommando før jeg kjørte den.
+Supersøker har lært meg hvor mye systemutvikling handler om å forstå valg, ikke bare produsere kode med KI. Da vi startet, var jeg usikker på Git og redd for å påvirke Helles eller Elisabeths arbeid. Derfor har jeg ønsket å ta én kommando av gangen og kontrollere hva som skjer før vi går videre. Etter hvert har jeg blitt tryggere på branches, commits, Pull Requests og forskjellen mellom en endring på min gren og kode som faktisk er merget til `main`.
 
-Etter hvert lærte jeg hva `fetch`, commits, branches og Pull Requests faktisk betyr, og hvorfor en endring på min egen branch ikke automatisk påvirker `main`. Dette var en konkret mestringsopplevelse. Jeg fikk også større forståelse for at godt samarbeid ikke bare betyr å fordele oppgaver, men å gjøre arbeidet synlig og etterprøvbart for de andre.
+Et av mine viktigste bidrag var å videreutvikle PRD-en. Jeg jobbet med testbare krav, hvordan negative svar og manglende dokumentasjon skulle håndteres, og hvordan KI-svar kunne etterprøves. Jeg foreslo løsninger på ni åpne spørsmål, men lærte at forslag ikke må omtales som vedtak før gruppa har godkjent dem. KI gjorde det lettere å formulere alternativer, mens ansvaret for prioriteringene lå hos oss.
 
-PRD-revisjonen ble et viktig selvstendig bidrag. Jeg jobbet med tydeligere krav, kontroll av KI-sitater, behandling av negative svar og testopplegg. Jeg foreslo også løsninger på ni åpne spørsmål. Det var viktig for meg at forslagene først ble omtalt som nettopp forslag og ikke som gruppebeslutninger. Først etter at vi hadde fått tilslutning, ble de dokumentert som vedtak. Jeg lærte at en KI-assistent kan formulere mange gode detaljer, men ikke kan ta beslutninger på vegne av gruppa.
+I designfasen bestilte jeg først en omfattende, klikkbar prototype. Da jeg sammenlignet den med undervisningens mål, forsto jeg at vi egentlig trengte visuelle konsepter. Jeg justerte instruksjonen og fikk laget to tydelige alternativer i tillegg. Dette lærte meg å korrigere KI når resultatet er teknisk imponerende, men ikke treffer oppgaven.
 
-I UX-arbeidet opplevde jeg hvor lett det er å bestille mer enn man egentlig trenger. Jeg fikk først laget en omfattende klikkbar prototype. Da jeg sammenlignet arbeidet med faglærers demonstrasjon, oppdaget jeg at vi på det stadiet først og fremst skulle sammenligne hvordan løsningen kunne se ut. Jeg justerte bestillingen og fikk laget to tydelig forskjellige visuelle konsepter i tillegg. Jeg foretrekker selv Premium/Editorial, men mener gruppa må velge sammen. Denne erfaringen viste meg at en viktig del av KI-kompetansen er å vite *når man skal endre kurs*.
+Jeg laget også fiktive testdata med CV-er, stillingsannonser, fasiter og PDF-varianter. Her ble forskjellen mellom å kontrollere testmaterialet og å bevise at selve appen fungerer, tydelig. Senere jobbet jeg med modellkontrakten, mock-adapteren og gap-analysen. Særlig viktig var kravet om at dokumenterte kvalifikasjoner skal ha ordrette CV-sitater, og at manglende dokumentasjon ikke automatisk betyr manglende kompetanse.
 
-Arbeidet med testgrunnlaget lærte meg å skille mellom å ha en testplan og å ha gjennomført en test. Vi kunne kontrollere at fiktive CV-er, PDF-er og fasiter var konsistente, men det beviser ikke at appen eller språkmodellen vil fungere riktig. Denne forskjellen vil jeg ta med meg videre. Det samme gjelder BMAD-feilen: Selv når KI forklarte hvordan den kunne løses, måtte jeg se at løsningen faktisk ble testet og kom inn på riktig branch.
+Kodegjennomgangene ga meg mye læring. I arbeidet med testkontoen oppdaget jeg at en rettelse kunne slette en ordinær konto med samme e-postadresse. I PR #58 bidro jeg til at testidentiteten ble lagt i RAM og vanlige kontoer ble bevart. Jeg bidro også med rettelser knyttet til økter, samtidige forespørsler og sene svar. Egne grener og regresjonstester gjorde det mulig å undersøke feil uten å overskrive andres arbeid. Jeg lærte at grønne tester ikke nødvendigvis betyr at alle scenarier er dekket.
 
-Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får stille spørsmål og gjøre kontroller underveis. Samtidig ser jeg risikoen for å bli passiv dersom KI gjør alt automatisk. Mitt mål videre er å bli tryggere på å vurdere kode, tester og tekniske valg selv, slik at jeg ikke bare kan vise frem et resultat, men også forklare hvordan og hvorfor det ble til.
+API-arbeidet gjorde meg mer bevisst på ansvar og personvern. Vi laget leverandørvarsel, en adapter og en simulert budsjettsperre, men dette må ikke framstilles som en ferdig godkjent løsning for ekte modellbruk. Før betalte kall må blant annet transport, kostnader og personopplysninger kontrolleres videre.
+
+Jeg opplever KI som en nyttig læringspartner når jeg kan stille spørsmål, få forklaringer og etterprøve svarene. Samtidig ser jeg risikoen ved å stole for mye på den. Målet mitt er å bli mer selvstendig i å forstå, vurdere og forklare koden vi leverer.
 
 **Helle Hoggen Nybø**
 
@@ -203,6 +230,11 @@ Jeg opplever foreløpig KI som et nyttig læringsverktøy, særlig når jeg får
 - [PR #12 – PRD-revisjon etter faglærers tilbakemelding](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/12)
 - [PR #13 – Mirandas UX-konsepter](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/13)
 - [PR #14 – Mirandas testgrunnlag](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/14)
+- [PR #16 – Førsteutkast til refleksjonsrapporten](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/16)
+- [PR #46 – Arkitektur og teststrategi](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/46), [#47 – Modellkontrakt](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/47), [#48 – Mock-adapter](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/48)
+- [PR #51 – Gap-analyse](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/51), [#59 – UX-oppfølging](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/59), [#72 – Svarlagring](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/72)
+- [PR #53 – Kontoer](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53), [#58 – Sikker testkonto](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/58), [#62–64 – Økter og operasjoner](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/62), [#67–71 – Mirandas rettelser](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/67)
+- **Status oppdatert 04.12:** [#75](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/75), [#77](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/77), [#78/#82](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/78), [#80](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/80), [#83](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/83), [#84](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/84) og [#100](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/100) er merget. [#99](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/99) og denne #86 er utkast. Dokumenterte testresultater fra tidligere grener er ikke automatisk sluttresultater på `main`.
 - Sesjonslogger under `.logs/`; PRD og beslutningslogg under `_bmad-output/planning-artifacts/prds/`.
 - [Sensorveiledning](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/blob/main/.docs/sensorveiledning.md)
 
