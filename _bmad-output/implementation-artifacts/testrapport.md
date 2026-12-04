@@ -103,10 +103,10 @@ Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under 
 
 | Nr | Kontroll | Forventet | Resultat |
 |---|---|---|---|
-| M-1 | Hele flyten bare med tastatur: innlogging, «Last inn eksempel», «Analyser kravene» to ganger, svar i steg 2, tekstvalg, «Lag tekst», redigering og «Kopier tekst» | Alt kan nås og brukes, og fokus er alltid synlig || OK |
-| M-2 | «Hopp til innhold» med Tab rett etter at siden er lastet | Lenken vises og flytter fokus til innholdet || OK |
-| M-3 | Stegindikatoren og «← Endre …»-lenkene med tastatur | Lenkene virker, og fokus står på `h1` etter stegbytte || OK |
-| M-4 | Dialogene «Erstatt teksten» og «Endre CV eller annonse» | Fokus går inn i dialogen, Tab blir i dialogen, Escape lukker, og fokus går tilbake til knappen || Påbegynt, ikke fullført. Fortsetter i neste økt |
+| M-1 | Hele flyten bare med tastatur: innlogging, «Last inn eksempel», «Analyser kravene» to ganger, svar i steg 2, tekstvalg, «Lag tekst», redigering og «Kopier tekst» | Alt kan nås og brukes, og fokus er alltid synlig | OK |
+| M-2 | «Hopp til innhold» med Tab rett etter at siden er lastet | Lenken vises og flytter fokus til innholdet | OK |
+| M-3 | Stegindikatoren og «← Endre …»-lenkene med tastatur | Lenkene virker, og fokus står på `h1` etter stegbytte | OK |
+| M-4 | Dialogene «Erstatt teksten» og «Endre CV eller annonse» | Fokus går inn i dialogen, Tab blir i dialogen, Escape lukker, og fokus går tilbake til knappen | Påbegynt, ikke fullført. Fortsetter i neste økt |
 | M-5 | Valgkortene for teksttype med piltaster og mellomrom | Valget kan endres, og valgt kort er synlig uten farge («Valgt») | |
 | M-6 | Skjermleser: feil innlogging og tomme felt i steg 1 | Feilen leses opp, og feltet med fokus leser etikett, hjelpetekst og feil | |
 | M-7 | Skjermleser: «Analyserer …» og «Lager tekst …» | Statusen leses opp én gang | |
