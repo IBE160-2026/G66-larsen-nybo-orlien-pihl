@@ -2,13 +2,13 @@
 # Åpne punkter
 
 - [x] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Vis hvilke demosvar mock støtter i brukergrensesnittet, eller gi beskjed når et svar utelates. (Løst i PR #59, merget 01.12.2026: støttede svar og forklaring av utelatte svar vises i steg 2.)
-- [ ] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Koble T-8 og T-9 til mock-adapteren etter PR #48.
+- [x] 2026-11-27 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Koble T-8 og T-9 til mock-adapteren etter PR #48. (Løst og verifisert 2026-12-02 i [oppfølgingen av #33](993-2026-11-26-08-01-20-gap-analyse.md).)
 - [ ] 2026-11-25 [Modellgrensesnitt og mock-adapter](994-2026-11-25-20-16-31-modellgrensesnitt-og-mock-adapter.md) — Koble adapteren til brukstilfellene og vis eksempelmerknaden med riktig kildegrunnlag. Følg opp API-adapter og modusvalg i modellflyten ved senere integrasjon. Full nettleserdekning for T-1 og T-3 gjenstår.
 - [x] 2026-11-27 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Etter merge av PR #52, flytt steg 2 til fellesmalen, fjern den lokale stegindikatoren og kontroller at handlingslinjen ikke dekker fokuserte svarfelt. Verifiser fokus, varsler og svarstatus i nettleser og med skjermleser i den integrerte flyten. (Fellesmal og nettleserkontroll løst 2026-11-27. Skjermleser følges opp nedenfor.)
 
 - [ ] 2026-11-27 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — [#37](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/37): Verifiser at skjermleseren annonserer «Svar lagt til» første gang og etter tømming og nytt svar, uten gjentakelser under skriving. Kontroller forhåndsutfylt status, serverfeilfokus, feltfeil og grensevarsler i den integrerte søknadsflyten.
 
-- [ ] 2026-11-26 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Koble steg 2 til bekreftet grunnlag fra #31, råanalyse og eksempelgrunnlag fra #32 og aktiv økt med revisjoner fra #35. Verifiser integrert navigasjon, feilflyt og visning ved 1024 og 1440 px. (Delvis løst i #59, #66 og #72; helhetlig QA etter #34/#35 og skjermleser i #37 gjenstår.)
+- [x] 2026-11-26 [Supersøker – gap-analyse](993-2026-11-26-08-01-20-gap-analyse.md) — Koble steg 2 til bekreftet grunnlag fra #31, råanalyse og eksempelgrunnlag fra #32 og aktiv økt med revisjoner fra #35. Verifiser integrert navigasjon, feilflyt og visning ved 1024 og 1440 px. (Løst i main og verifisert 2026-12-02.)
 
 - [x] 2026-11-24 [Modellkontrakt for Supersøker V1](994-2026-11-24-19-00-27-modellkontrakt-supersoker-v1.md) — Miranda og gruppa gjennomgår kontraktforslaget i issue #22 før det låses for implementasjon. (Løst: PR #47 er merget, og issue #22 er lukket med alle tre kriterier avkrysset.)
 
@@ -38,6 +38,9 @@
 - [ ] 2026-11-25 [Supersøker V1 – arkitektur](994-2026-11-24-17-43-07-supersoker-v1-arkitektur.md) — Bekreft Miranda som ansvarlig for Teams-oversikten og testing i #36 og #38. Legg oppsummering av avstemte kostnader og testresultater i repoet i #38 etter betalt testing.
 
 - [x] 2026-12-01 [Feilretting i PR #62](992-2026-12-01-07-30-53-feilretting-pr62-okter.md) — Rett og regresjonstest øktopprydding, utløpsmelding, lifespan, README og repr. (Løst 2026-12-01 i PR #67.)
-- [ ] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. T-2 og skjermleser følges i planlagt kvalitetssikring.
+- [x] 2026-11-30 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — Verifiser integrert steg 2 etter #31, #34 og #35, med fokus, mock-svar, feil/retry, revisjoner og T-8/T-9. (Løst 2026-12-02 med pytest og Edge.)
+- [ ] 2026-12-02 [Gap-analyse – oppfølging av #33](993-2026-11-26-08-01-20-gap-analyse.md) — T-2 mot ekte modell gjenstår før #33 kan avsluttes. Kontroller krav, statuser, relevans og ordrette sitater mot fasit for de fire originalparene. Skjermleser følges i det eksisterende punktet for #37.
 
 - [x] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side. (Løst i PR #70 og #71, merget til Helles #66 og videre til main 01.12.2026. Betalt leverandørtransport/DNS-frist er et separat åpent punkt i #36/#38.)
+
+- [ ] 2026-12-02 [API-adapter, leverandørvarsel og simulert budsjettsperre](990-2026-12-02-08-06-08-api-budsjettsperre.md) — Få ny godkjenning fra Helle eller Elisabeth for rettelsene til PR #78. Ved #38, verifiser sikker oppstart av én låst serverprosess, nøkkeltilbakekalling og håndhevet frist også for DNS med falsk transport før gruppa kan autorisere ekte KI-testing.

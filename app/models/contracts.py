@@ -53,6 +53,18 @@ class Modellkonfigurasjonsfeil(Exception):
     """Adapteren krever endret konfigurasjon før et nytt kall kan lykkes."""
 
 
+class Modellinndatafeil(Modellkonfigurasjonsfeil):
+    """Inndata overskrider adapterens grenser."""
+
+
+class ModelltransportDeaktivert(Modellkonfigurasjonsfeil):
+    """Betalt transport er ennå ikke aktivert."""
+
+
+class Modellresponsfeil(Exception):
+    """Leverandøren returnerte et ubrukelig svar."""
+
+
 class Modelladapter(Protocol):
     def analyser(self, grunnlag: Modellgrunnlag) -> Modellresultat[Analyse]: ...
 

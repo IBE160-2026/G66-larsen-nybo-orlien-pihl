@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% from "makroer/sideoverskrift.html" import sideoverskrift %}
 {% from "makroer/melding.html" import melding, eksempelmelding %}
+{% from "makroer/dialog.html" import dialog, endre_dialog %}
 
 {% set aktivt_steg = 2 %}
 {% set steg_lenker = {1: endre_url, 3: steg_3_url} %}
+{# Autolagringen gjelder også tekstvalget. Svarfelt å lagre finnes bare når krav mangler. #}
+{% set svarfelt_lagres = svar_url and analyse.mangler %}
 
 {% block title %}Gap-analyse – Supersøker{% endblock %}
 
@@ -15,18 +18,25 @@
      ingress="At noe ikke står i CV-en, betyr ikke at du mangler det.",
      autofokus=fokuser_overskrift) }}
 {% if eksempelmerknad %}{{ eksempelmelding(eksempelmerknad) }}{% endif %}
+{% if endre %}{{ endre_dialog(csrf_token, bekreft_visning, bekreft_sekvens) }}{% endif %}
+{% if erstatt %}
+{% call dialog("erstatt", "Erstatt teksten", "Du har redigert teksten. Lager du ny, erstattes endringene dine.", "Behold teksten", "lag-tekst") %}
+<button class="knapp-primar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="erstatt" value="{{ erstatt }}" data-lag-tekst>Lag ny tekst</button>
+{% endcall %}
+{% endif %}
 <p class="opptelling">{{ analyse.melding }}</p>
 {% if analyse.mangler %}
 <p class="hjelpetekst">Dette er en oversikt over dokumentasjon, ikke en vurdering av deg.</p>
 {% endif %}
 
 {% if svar_url %}
-<p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.</p>
-<p id="svar-lagringsfeil" class="feltfeil" role="alert" data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
+{% if svarfelt_lagres %}<p class="hjelpetekst">Svarene lagres bare i denne økten og slettes ved utlogging eller utløp.</p>{% endif %}
+<p id="svar-lagringsfeil" class="feltfeil" role="alert" tabindex="-1"{% if lagringsfeil %} autofocus{% endif %} data-feilmelding="{{ lagringsmelding }}">{{ lagringsfeil }}</p>
 {% endif %}
 <form id="gap-svar" method="post" action="{{ svar_url or tekst_url }}">
   {# Skjemaets første knapp er deaktivert, så Enter på et valgkort ikke sender noe #}
   <button type="submit" disabled hidden></button>
+  {% if bekreftet_erstatning %}<input type="hidden" name="erstatt" value="{{ bekreftet_erstatning }}">{% endif %}
   {% if svar_visning %}
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   <input type="hidden" name="visning" value="{{ svar_visning }}">
@@ -164,14 +174,14 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" href="{{ endre_url }}" data-vent-pa-svar>← {{ "Til CV og annonse" if svar_url else "Endre CV eller annonse" }}</a>{% endif %}
-{% if svar_url %}
+{% if endre_url %}<a class="knapp-sekundar" id="endre-grunnlag" href="/gap-analyse?endre" data-vent-pa-svar>← Endre CV eller annonse</a>{% endif %}
+{% if svarfelt_lagres %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
 {% if forsok_id %}
 <button class="knapp-sekundar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="forsok_id" value="{{ forsok_id }}" data-lag-tekst>Prøv igjen</button>
 {% endif %}
-<button class="knapp-primar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" data-lag-tekst>Lag tekst →</button>
+<button class="knapp-primar" id="lag-tekst" type="submit" form="gap-svar" formaction="{{ tekst_url }}" data-lag-tekst>Lag tekst →</button>
 <span class="skjult" id="tekststatus" role="status"></span>
 {% endblock %}
 
@@ -220,7 +230,7 @@
   (() => {
     const skjema = document.getElementById("gap-svar");
     const knapper = document.querySelectorAll('button[form="gap-svar"]');
-    const lagKnapp = document.querySelector('button.knapp-primar[form="gap-svar"]');
+    const lagKnapp = document.getElementById("lag-tekst");
     const status = document.getElementById("tekststatus");
     const knappetekst = lagKnapp.textContent;
     let lager = false;
@@ -246,6 +256,8 @@
   })();
 </script>
 {% if svar_url %}
+<script src="/static/lagring.js"></script>
 <script src="/static/steg_2-lagring.js"></script>
 {% endif %}
+{% if erstatt or endre %}<script src="/static/dialog.js"></script>{% endif %}
 {% endblock %}
