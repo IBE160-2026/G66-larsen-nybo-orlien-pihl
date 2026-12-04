@@ -110,7 +110,9 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Svar mock ikke brukte (bare mock) | Mock brukte ikke svaret ditt om <krav>. | ny (valgt 2026-12-01) |
 | Utdatert skjema i steg 2 («Lag tekst», eller lagring uten JavaScript) | Siden er utdatert. Her ser du det som er lagret. Kontroller svarene og valget før du fortsetter. | ny |
 | Manglende nøkkel eller ugyldig oppsett | Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen eller konfigurasjonen. Inndataene dine er beholdt. | ny |
-| Kostnadsgrense nådd | Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt. | ny |
+| API-modus ikke åpnet for betalte kall | API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt. | oppdatert etter #78/#82, 04.12.2026 |
+| Restbudsjett er for lite | Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt. | oppdatert etter #78/#82, 04.12.2026 |
+| Kostnad kan ikke dekkes av verifisert tildeling | Kostnaden kunne ikke dekkes av en verifisert tildeling. Inndataene dine er beholdt. | oppdatert etter #78/#82, 04.12.2026 |
 | Ingen krav | Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt. | PRD |
 | Bare vilkår | Vi fant ingen tydelige kompetansekrav i annonsen. | PRD |
 | Alt dokumentert | Alle kompetansekrav i annonsen er dokumentert i CV-en. | PRD |
