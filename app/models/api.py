@@ -33,15 +33,27 @@ _RESPONSGRENSE = 100_000
 type Transport = Callable[[bytes, str, float], tuple[int, bytes]]
 _STRENG = {"type": "string"}
 _NAVNELEDD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
-_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+{_NAVNELEDD}){{1,5}}")
+_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+(?:{_NAVNELEDD}|[^\W\d_]\.)){{0,4}}[ \t]+{_NAVNELEDD}")
 _NAVNEFELT = re.compile(r"(?im)^[ \t]*navn[ \t]*:[ \t]*([^\n]*)$")
+_CV_TITLER = {"cv", "curriculum vitae"}
+_CV_INNHOLD = re.compile(
+    r"(?im)^[ \t]*(?:arbeidserfaring|yrkeserfaring|erfaring|utdanning|kompetanse)[ \t]*(?::|\r?$)"
+)
+_CV_AVSNITTSKILLE = re.compile(r"(?<=\S)[ \t]*\r?\n[ \t]*\r?\n")
 _INTERNE_PLASSHOLDERE = re.compile(r"\[(?:navn|e-post)[ \t]+fjernet\]", re.IGNORECASE)
 _HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
+_TELEFONETIKETT = r"(?:telefon|tlf\.?|mobil)"
 _KONTAKTLINJE = re.compile(
-    r"(?im)^\s*(?:adresse|e-post|epost|telefon|tlf\.?|mobil|fødselsnummer)\s*:[^\n]*"
+    rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[ \t]*:"
+    rf"|{_TELEFONETIKETT}[ \t]+(?=\+?\d))[^\r\n]*"
 )
-_POSTADRESSE = re.compile(r"(?im)^[^\n]+\d+\w?,\s*\d{4}\s+[^\n]+$")
+_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[ \t]*(?P<postnummer>\d{4})[ \t]+[^\r\n]+"
+_POSTADRESSE = re.compile(rf"(?m)^[^\r\n]+{_HUSNUMMER_OG_POSTSTED}")
+_GATEADRESSE = re.compile(
+    r"(?im)^[^\r\n]*(?:gata|gaten?|veien?|vegen?|veg|allé|alleen|plassen|torget|stien|bakken)"
+    rf"[ \t]+{_HUSNUMMER_OG_POSTSTED}"
+)
 _VALG = ["helt_soknadsutkast", "forslag_til_formuleringer"]
 
 
@@ -110,18 +122,42 @@ def _les_resultat(data: bytes) -> dict:
 
 
 def _cv_navn(cv: str) -> str | None:
-    linjer = [linje.strip() for linje in cv.splitlines() if linje.strip()]
-    for linje in linjer:
-        if treff := _NAVNEFELT.fullmatch(linje):
-            navn = treff.group(1).strip()
-            return navn if _NAVN.fullmatch(navn) else None
+    if treff := _NAVNEFELT.search(cv):
+        navn = treff.group(1).strip()
+        return navn if _NAVN.fullmatch(navn) else None
+    hode = _CV_INNHOLD.split(cv, maxsplit=1)[0]
+    linjer = [linje.strip() for linje in hode.splitlines() if linje.strip()]
+    har_cv_tittel = bool(linjer and linjer[0].casefold() in _CV_TITLER)
+    if har_cv_tittel:
+        linjer = linjer[1:]
+    if len(linjer) < 2 or not _NAVN.fullmatch(linjer[0]):
+        return None
+    kandidat = linjer[0]
+    if any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in linjer[1:4]):
+        return kandidat
     if (
-        len(linjer) >= 2
-        and _NAVN.fullmatch(linjer[0])
-        and any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in linjer[1:4])
+        har_cv_tittel
+        and _KONTAKTLINJE.fullmatch(linjer[1])
+        and all(ledd[0].isupper() for ledd in kandidat.split())
     ):
-        return linjer[0]
+        return kandidat
     return None
+
+
+def _fjern_postadresser(cv: str) -> str:
+    if seksjon := _CV_INNHOLD.search(cv):
+        skille = seksjon.start()
+        return _POSTADRESSE.sub("", cv[:skille]) + _GATEADRESSE.sub("", cv[skille:])
+
+    avsnitt = _CV_AVSNITTSKILLE.search(cv)
+    skille = avsnitt.start() if avsnitt else len(cv)
+    hode = _POSTADRESSE.sub("", cv[:skille])
+    innhold = _GATEADRESSE.sub("", cv[skille:])
+    # Uten overskrift kan et mulig årstall etter kontaktavsnittet være datert erfaring.
+    innhold = _POSTADRESSE.sub(
+        lambda treff: treff[0] if 1900 <= int(treff["postnummer"]) <= 2099 else "", innhold
+    )
+    return hode + innhold
 
 
 def _signer(tekst: str, cv: str) -> str:
@@ -198,7 +234,7 @@ class ApiAdapter:
         if len(grunnlag.cv) > TEKSTGRENSE or len(grunnlag.annonse) > TEKSTGRENSE:
             raise Modellinndatafeil
         data = asdict(grunnlag)
-        cv = _POSTADRESSE.sub("", _KONTAKTLINJE.sub("", grunnlag.cv))
+        cv = _KONTAKTLINJE.sub("", _fjern_postadresser(grunnlag.cv))
         cv = _NAVNEFELT.sub("", cv)
         navn = _cv_navn(grunnlag.cv)
         if navn:

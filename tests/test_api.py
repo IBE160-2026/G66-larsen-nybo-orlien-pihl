@@ -44,6 +44,10 @@ ANALYSE = {
     ],
     "ansettelsesvilkar": [],
 }
+CV_MED_KONTAKTFELT = (
+    "Curriculum Vitae\nOla B. Nordmann\nTlf 91234567\n\n"
+    "Arbeidserfaring\nPython 3, 2020 Oslo kommune\n\nPrøveveien 12, 0123 Testby"
+)
 
 
 def pakk(data):
@@ -579,6 +583,95 @@ def test_api_omstart_og_manglende_tall_gir_ingen_reservasjon(flyt):
     with pytest.raises(Kostnadssperre):
         med_ukjent_valuta.ore(1_000, 2_000)
     assert not transport.kall
+
+
+@pytest.mark.parametrize("operasjon", ["analyse", "tekst"])
+@pytest.mark.parametrize(
+    "cv",
+    [
+        pytest.param(CV_MED_KONTAKTFELT, id="med-overskrift"),
+        pytest.param(CV_MED_KONTAKTFELT.replace("Arbeidserfaring\n", ""), id="uten-overskrift"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("linje", "beholdes"),
+    [
+        pytest.param("Ola B. Nordmann", False, id="navn-fjernes"),
+        pytest.param("91234567", False, id="telefon-fjernes"),
+        pytest.param("Python 3, 2020 Oslo kommune", True, id="erfaring-beholdes"),
+        pytest.param("Prøveveien 12, 0123 Testby", False, id="gateadresse-fjernes"),
+    ],
+)
+def test_cv_personvern_i_transport(operasjon, cv, linje, beholdes):
+    budsjett = Budsjett()
+    budsjett._tildel(11, 0, 0)
+    transport = FalskTransport()
+    adapter = api.ApiAdapter(
+        "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=transport
+    )
+    grunnlag = Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    if operasjon == "analyse":
+        adapter.analyser(grunnlag)
+    else:
+        adapter.lag_tekst(grunnlag, ANALYSE, {}, "helt_soknadsutkast")
+
+    assert len(transport.kall) == 1
+    kall = transport.kall[0]
+    assert kall["text"]["format"]["name"] == operasjon
+    sendt_cv = json.loads(kall["input"])["cv"]
+    if beholdes:
+        assert linje in sendt_cv.splitlines()
+    else:
+        assert linje not in kall["input"]
+
+
+@pytest.mark.parametrize(
+    "overskrift", ["Arbeidserfaring\n", ""], ids=["med-overskrift", "uten-overskrift"]
+)
+def test_umerket_postadresse_etter_blanklinje_fjernes(overskrift):
+    cv = CV_MED_KONTAKTFELT.replace(
+        "Arbeidserfaring\n", f"Solsiden 12, 0123 Testby\n\n{overskrift}"
+    )
+    adaptergrunnlag = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))
+    assert "Solsiden 12, 0123 Testby" not in adaptergrunnlag["cv"]
+
+
+@pytest.mark.parametrize(
+    ("cv", "signatur"),
+    [
+        pytest.param(CV_MED_KONTAKTFELT, "Ola B. Nordmann", id="lokalt-cv-navn"),
+        pytest.param(
+            CV_MED_KONTAKTFELT.replace("Ola B. Nordmann\n", ""),
+            "[ditt navn]",
+            id="usikkert-navn",
+        ),
+        pytest.param(
+            CV_MED_KONTAKTFELT.replace("Ola B. Nordmann", "Senior utvikler"),
+            "[ditt navn]",
+            id="stillingstittel-med-telefon",
+        ),
+    ],
+)
+def test_cv_personvern_i_vist_brev(flyt, cv, signatur):
+    klient, _, _, budsjett = flyt
+    budsjett._tildel(100, 0, 0)
+    felt = {"cv": cv, "annonse": ANNONSE, **stilling(klient)}
+    assert send(klient, "analyser", **felt).status_code == 200
+    assert send(klient, "send-og-analyser", **felt).status_code == 303
+    oktverdi = okt(klient)
+    respons = klient.post(
+        "/tekst",
+        data={
+            "csrf": oktverdi.csrf,
+            "visning": oktverdi.arbeid.svarlagring.visning,
+            "sekvens": "1",
+            "tekstvalg": "helt_soknadsutkast",
+        },
+    )
+    assert respons.status_code == 303
+    side = klient.get(respons.headers["location"])
+    assert side.status_code == 200
+    assert les(side.text).med_id("brev").raatekst.endswith(f"Vennlig hilsen\n{signatur}")
 
 
 def test_signatur_uten_navn_ignorerer_stillingstittel_fra_cv():
