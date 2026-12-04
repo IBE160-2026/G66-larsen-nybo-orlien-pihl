@@ -91,7 +91,7 @@ Story 5.3 (#37) kontrollerer NFR-1–3, UX-DR18, UX-DR20 og UX-DR21 (T-7). Elisa
 | Etiketter og ARIA | Alle felt har etikett. Ingen `aria-describedby` peker på ID-er som mangler. Ugyldige felt har `aria-invalid` og peker på feilmeldingen. Feil står i `role="alert"` og status i `role="status"`. `lang="nb"`. |
 | Synlig fokus | Hver tabulatorstopp på innlogging, steg 1, 2 og 3 har synlig fokusmarkering. |
 | Fokus ved feil og stegbytte | Fokus står på feilmeldingen ved feil innlogging og filfeil, på første ugyldige felt ved tomme felt, og på `h1` i steg 2 og 3. |
-| Meldinger mot meldingstabellen | Alle meldinger i tabellen i EXPERIENCE.md finnes ordrett i koden. Mange er satt sammen av tittel og tekst eller av to strenger. Unntaket er «Kostnadsgrensen er nådd», som kommer med #78. |
+| Meldinger mot meldingstabellen | Alle meldinger i tabellen i EXPERIENCE.md finnes ordrett i koden. Mange er satt sammen av tittel og tekst eller av to strenger. Unntaket er budsjettmeldingene fra #78, se F-1. Kontrollert på nytt 2026-12-04 etter #78, #82 og #84. Leverandørvarselet stemmer ordrett. |
 
 Forhåndssjekken kan ikke vise hva en skjermleser faktisk leser opp, om rekkefølgen er logisk, eller om meldingene er forståelige. Det kontrolleres manuelt nedenfor.
 
@@ -125,7 +125,9 @@ Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under 
 
 ### Funn og rettinger
 
-Ingen ennå.
+| Nr | Funn | Kilde | Status |
+|---|---|---|---|
+| F-1 | Budsjettmeldingene i API-modus avviker fra meldingstabellen (UX-DR18). Tabellen har «Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt.». Koden (`app/application.py`, fra #78) viser i stedet «Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt.» og «API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt.». Den siste står ikke i tabellen. Bare komponentsiden i `tests/maler/` bruker tabellteksten. Meldingene vises bare i API-modus. | Forhåndssjekken, sammenligning av tabell og kode | Åpent. Gruppa avgjør om tabellen skal oppdateres til de to meldingene, eller koden til tabellteksten. Miranda eier koden (#36) |
 
 ## Installasjonstest
 
