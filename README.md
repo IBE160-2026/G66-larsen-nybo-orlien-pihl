@@ -124,9 +124,16 @@ Copy-Item .env.example .env       # Windows PowerShell
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` er ment for en ekte språkmodell, men den er ikke koblet til ennå: analysen svarer da at språkmodellen ikke er satt opp, og bruker aldri mock i stedet. |
+| `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+
+### Simulert budsjettsperre
+
+Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Oppgi fiktivt tildelt beløp, avstemt forbruk og uavklart eksponering i hele øre. Øvelsen reserverer 11 fiktive øre for ett simulert kall og avslutter. Den lokale tildelingen utløper med prosessen.
+
+I vanlig API-modus vises «API-modus er ikke åpnet for betalte kall ennå». Webrutene skiller mellom manglende verifisert kostnadsdekning og et bekreftet restbudsjett som er for lite. Den separate terminaløvelsen oppgir bare at simulert tildeling eller reservasjon ble avvist. Se [AD-6 og planen for #38](_bmad-output/implementation-artifacts/spec-gh-36-api.md#oppfølging-av-pr-78).
 
 ## Tester og kodestil
 
