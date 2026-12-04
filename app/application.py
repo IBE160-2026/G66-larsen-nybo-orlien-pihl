@@ -17,12 +17,16 @@ from app.documents import (
 from app.gap_analyse import ANALYSEFEIL, GapAnalyse, UgyldigAnalyse, valider_analyse
 from app.gap_analyse import normaliser_svarlinjer as normaliser_linjeskift
 from app.models import mock
+from app.models.budget import Kostnadssperre
 from app.models.contracts import (
     Analyse,
     Modelladapter,
     Modellgrunnlag,
+    Modellinndatafeil,
     Modellkonfigurasjonsfeil,
+    Modellresponsfeil,
     Modellresultat,
+    ModelltransportDeaktivert,
 )
 from app.sessions import Analysert, Arbeidsomrade, LagetTekst, Sekvenslagring, Tekstgrunnlag
 from app.soknadstekst import STANDARDVALG, TEKSTFEIL, UgyldigTekst, bygg_soknadstekst
@@ -44,6 +48,9 @@ MODELL_IKKE_SATT_OPP = (
 )
 UENDRET_ANALYSE = "Endre CV-en eller annonsen før du analyserer på nytt."
 INGEN_SVAR = "Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen."
+API_TIDSFRISTFEIL = (
+    "Språkmodellen svarte ikke innen tidsfristen. Inndataene dine er beholdt. Du kan prøve igjen."
+)
 STEGBYTTE = "overskrift"  # fokusverdien når neste visning er et nytt steg
 BREVGRENSE = 10_000  # tegn i den redigerte teksten, der et linjeskift teller som ett
 BREVGRENSE_VISNING = f"{BREVGRENSE:,}".replace(",", " ")
@@ -164,6 +171,10 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
     """Kaller adapteren uten å slippe adapterens egne feiltekster videre."""
     try:
         return kall()
+    except (Kostnadssperre, Modellinndatafeil, ModelltransportDeaktivert) as feil:
+        raise type(feil)() from None
+    except Modellresponsfeil:
+        raise UgyldigModellresultat() from None
     except Modellkonfigurasjonsfeil:
         raise Modellkonfigurasjonsfeil() from None
     except TimeoutError:
@@ -171,6 +182,16 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
     except Exception:
         # Adaptertekst kan inneholde dokumentdata. Bare serverens validering gir detaljert melding.
         raise RuntimeError("Modelladapteren feilet.") from None
+
+
+API_DEAKTIVERT = "API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt."
+BUDSJETT_OPPBRUKT = (
+    "Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt."
+)
+KOSTNADSFEIL = "Kostnaden kunne ikke dekkes av en verifisert tildeling. Inndataene dine er beholdt."
+MODELLINNDATAFEIL = (
+    "Grunnlaget er for stort for språkmodellen. Kort ned CV-en, annonsen eller svarene."
+)
 
 
 def _kildegrunnlag(resultat: Modellresultat, grunnlag: Modellgrunnlag) -> Modellgrunnlag:

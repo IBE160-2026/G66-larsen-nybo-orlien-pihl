@@ -34,7 +34,7 @@ En person som ikke kjenner prosjektet, skal kunne installere appen bare etter RE
 - Nettlesertesten går mot lokal app i mock-modus med testpar 1, fra innlogging til kopiert tekst. Kopiering har en fallback (teksten markeres og brukeren bes trykke Ctrl+C), som testen må ta høyde for.
 - Arbeidsdata ligger bare i serverens RAM. Redigeringer lagres fortløpende med revisjon og kvittering, og stegbytte venter på kvittering. Det er dette T-10-testen kontrollerer.
 - Før PR: `uv run pytest`, `uv run ruff check .` og `uv run ruff format --check .`. PR-er som endrer `app/templates/` eller `app/static/`, kjører også `uv run --group nettleser pytest tests_nettleser`, så fokus og autolagring ikke brytes uten at noen merker det. Nye tester skal feile mot gammel kode.
-- Review-regel (3.12): en PR kan merges når forfatterens KI og én uavhengig KI-gjennomgang er enige og funnene er løst. Gjennomgangen legges ut i PR-en. Feil i KI-generert kode dokumenteres i PR-teksten og i testrapporten.
+- Review-regel (3.12): ett annet gruppemedlem (med sin KI) går gjennom og godkjenner PR-en før merge; det trengs ikke review fra begge. KI-gjennomgang i egen økt erstatter ikke dette. Gjennomgangen legges ut i PR-en. Feil i KI-generert kode dokumenteres i PR-teksten og i testrapporten.
 
 ## UX & Interaction Patterns
 

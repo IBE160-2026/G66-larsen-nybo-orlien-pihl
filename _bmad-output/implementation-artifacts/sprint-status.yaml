@@ -66,11 +66,11 @@
 #   4-4-budsjettsperre-før-hvert-betalt-kall: PR #78 + #82 (til review), verifisert med simulert leverandør
 #   4-5-ekte-modell-mot-fasit-med-testrapport: #38, planlagt 8.–11.12
 #   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
-#   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering i steg 3 i oppfølgings-PR
-#   5-4-komplett-readme: del 1 i PR #76; del 2 gjenstår (#39)
+#   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
+#   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103
 
 generated: 12-03-2026 11:49
-last_updated: 12-03-2026 15:21
+last_updated: 12-03-2026 15:54
 project: Supersøker
 project_key: NOKEY
 tracking_system: file-system
@@ -99,7 +99,7 @@ development_status:
   2-8-svare-på-krav-som-mangler-dokumentasjon: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
+  epic-3: done
   3-1-velge-teksttype-og-lage-tekst: done
   3-2-teksten-bygger-på-og-veiledning: done
   3-3-redigere-og-kopiere-teksten: done
