@@ -1183,17 +1183,20 @@ def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, res
     assert_ingen_analyse(klient)
 
 
-def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatch):
+def test_api_modus_uten_tildeling_sperrer_og_bruker_aldri_mock(klokke, monkeypatch):
     monkeypatch.setattr(MockAdapter, "analyser", lambda *a: pytest.fail("Brukte mock"))
     app = create_app(Settings(mode="api", openai_api_key="test", _env_file=None), klokke)
     app.state.kontoer.opprett(TESTBRUKER["epost"], TESTBRUKER["passord"])
     klient = TestClient(app, follow_redirects=False)
     logg_inn_som_testbruker(klient)
     analyser(klient)
-    svar = analyser(klient, **stilling(klient))
-    assert svar.status_code == 502
+    felt = {"cv": CV, "annonse": ANNONSE, **stilling(klient)}
+    assert "Send og analyser" in analyser(klient, **stilling(klient)).text
+    svar = send(klient, "send-og-analyser", **felt)
+    assert svar.status_code == 503
     boks = les(svar.text).en("div", "modellfeil")
-    assert boks.en(klasse="melding-tekst").tekst == application.MODELL_IKKE_SATT_OPP
+    assert boks.en(klasse="melding-tekst").tekst == application.API_DEAKTIVERT
+    assert "Prøv igjen" not in svar.text
     assert application.MODELL_IKKE_SATT_OPP == (
         "Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen "
         "eller konfigurasjonen. Inndataene dine er beholdt."
@@ -1201,7 +1204,7 @@ def test_api_modus_uten_adapter_sier_fra_og_bruker_aldri_mock(klokke, monkeypatc
     assert arbeid(klient).cv == CV
     assert_ingen_analyse(klient)
     assert "Prøv igjen" not in knapper(les(svar.text))
-    assert not okt(klient).operasjoner
+    assert okt(klient).operasjoner["analyse"].forsok_id is None
 
 
 def test_uendret_grunnlag_i_laast_steg_1_gir_409_uten_nytt_kall(klient, modell):

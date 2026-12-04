@@ -1,8 +1,9 @@
 """Kjerneflyten i en ekte nettleser med testpar 1 (story 5.2, #37, T-7 og T-10).
 
 Dekker det HTTP-testene i `tests/test_kjerneflyt.py` ikke ser: fokus etter stegbytte og ved feil,
-autolagringen i steg 2, sideoppdatering mens en redigering ennå ikke er kvittert, og den modale
-dialogene «Erstatt teksten» (story 3.4) og «Endre CV eller annonse» (story 3.5).
+autolagringen i steg 2 og 3, kopiering av teksten, sideoppdatering mens en redigering ennå ikke
+er kvittert, og de modale dialogene «Erstatt teksten» (story 3.4) og «Endre CV eller annonse»
+(story 3.5).
 """
 
 import json
@@ -296,3 +297,101 @@ def test_ukvittert_svar_overlever_sideoppdatering(side):
     expect(felt).to_have_value(SVAR)
     assert server.sist_aktiv(side.okt_id()) == sist_aktiv
     assert server.kall == (1, 0)
+
+
+# --- Steg 3: kopiering og sideoppdatering (story 3.3, PR #77) ---
+
+KOPIERT = "Kopiert. Lim inn teksten der du skriver søknaden."
+SPERRET = "Nettleseren tillot ikke kopiering. Teksten er markert – trykk Ctrl+C."
+VEILEDNING = "Veiledning – ikke del av søknaden"
+
+
+def til_steg_3_uten_svar(page: Page) -> None:
+    """Testpar 1 uten svar på førerkortkravet, så steg 3 også viser veiledningen."""
+    logg_inn(page)
+    analyser_testpar_1(page)
+    lag_tekst(page)
+    expect(page.get_by_text(VEILEDNING)).to_be_visible()
+
+
+def test_kopier_tekst_kopierer_bare_brevet_og_hakker_av(side):
+    page = side.page
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=side.server.url)
+    til_steg_3_uten_svar(page)
+    punkt = page.locator("#kopier-punkt")
+    expect(punkt).to_contain_text("Gjenstår")
+
+    page.get_by_role("button", name="Kopier tekst").click()
+
+    expect(page.locator("#kopimelding")).to_contain_text(KOPIERT)
+    expect(punkt).to_contain_text("Gjort")
+    # Windows kan legge til CR i utklippstavlen. Innholdet er det samme.
+    utklipp = page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n")
+    assert utklipp == page.locator("#brev").input_value()
+    # Veiledningen står på siden, men er ikke en del av det som kopieres
+    expect(page.get_by_text("Kravet er utelatt fra teksten.")).to_be_visible()
+    assert "Kravet er utelatt" not in utklipp
+    assert side.server.kall == (1, 1)
+
+    # En endring etter kopiering gjør at teksten må kopieres på nytt
+    page.locator("#brev").press("End")
+    page.locator("#brev").press_sequentially(" Endret.")
+    expect(punkt).to_contain_text("Gjenstår")
+    expect(page.locator("#kopimelding")).to_be_empty()
+
+
+def test_sperret_utklippstavle_markerer_teksten_og_ber_om_ctrl_c(side):
+    page = side.page
+    # Slik avviser nettleseren skriving til utklippstavlen
+    page.add_init_script(
+        "Object.defineProperty(navigator.clipboard, 'writeText', {value: () =>"
+        " Promise.reject(new DOMException('Nektet', 'NotAllowedError'))});"
+    )
+    til_steg_3_uten_svar(page)
+
+    page.get_by_role("button", name="Kopier tekst").click()
+
+    expect(page.locator("#kopimelding")).to_contain_text(SPERRET)
+    brev = page.locator("#brev")
+    expect(brev).to_be_focused()
+    start, slutt, lengde = brev.evaluate("f => [f.selectionStart, f.selectionEnd, f.value.length]")
+    assert (start, slutt) == (0, lengde) and lengde > 0  # hele teksten er markert
+    expect(page.locator("#kopimelding")).not_to_contain_text("Kopiert.")
+    punkt = page.locator("#kopier-punkt")
+    expect(punkt).to_contain_text("Gjenstår")
+
+    # Ctrl+C på den markerte teksten regnes som kopiering
+    brev.press("Control+C")
+    expect(punkt).to_contain_text("Gjort")
+    assert side.server.kall == (1, 1)
+
+
+def test_ukvittert_redigering_i_steg_3_overlever_sideoppdatering(side):
+    """T-10 i steg 3: lagringen holdes igjen på serveren til omlastingen har startet."""
+    page, server = side.page, side.server
+    til_steg_3_uten_svar(page)
+    brev = page.locator("#brev")
+    redigert = brev.input_value() + "\nEn setning jeg har skrevet selv."
+
+    server.klokke.gaa(60)
+    lagret_kl = server.klokke()
+    server.lagring.hold()
+    try:
+        brev.fill(redigert)
+        page.reload()
+    finally:
+        server.lagring.slipp()
+
+    assert server.lagring.holdt == 1  # lagringen måtte vente til omlastingen av steg 3 startet
+    expect(brev).to_have_value(redigert)
+    expect(page.locator("#brev-lagring")).to_have_text("Lagret i økten")
+    expect(page.locator("#brev-lagringsfeil")).to_be_empty()
+    sist_aktiv = server.sist_aktiv(side.okt_id())
+    assert sist_aktiv == lagret_kl  # lagringen ble registrert som aktivitet
+
+    # En ny sideoppdatering forlenger ikke økten og starter ingen kall
+    server.klokke.gaa(60)
+    page.reload()
+    expect(brev).to_have_value(redigert)
+    assert server.sist_aktiv(side.okt_id()) == sist_aktiv
+    assert server.kall == (1, 1)
