@@ -66,7 +66,7 @@
 #   4-4-budsjettsperre-før-hvert-betalt-kall: PR #78 + #82 (til review), verifisert med simulert leverandør
 #   4-5-ekte-modell-mot-fasit-med-testrapport: #38, planlagt 8.–11.12
 #   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
-#   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering i steg 3 i oppfølgings-PR
+#   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i oppfølgings-PR (spec-5-2b)
 #   5-4-komplett-readme: del 1 i PR #76; del 2 gjenstår (#39)
 
 generated: 12-03-2026 11:49

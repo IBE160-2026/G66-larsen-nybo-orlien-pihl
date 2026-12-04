@@ -147,7 +147,7 @@ Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i
 
 ### Nettlesertester
 
-`tests_nettleser/` kjører kjerneflyten med testpar 1 i en ekte nettleser (headless Chromium): innlogging, analyse, svar i steg 2 og teksten i steg 3, fokus ved stegbytte og ved feil, at et svar som ikke er lagret ennå, overlever en sideoppdatering, og dialogene «Erstatt teksten» og «Endre CV eller annonse» (fokus, Escape og at resten av siden er sperret). Appen startes automatisk i mock-modus på `127.0.0.1` med en midlertidig database, så du skal ikke starte den selv. Testene krever ingen nøkkel, og forespørsler utenfor testserveren stoppes.
+`tests_nettleser/` kjører kjerneflyten med testpar 1 i en ekte nettleser (headless Chromium): innlogging, analyse, svar i steg 2 og teksten i steg 3, kopiering av teksten (også når nettleseren nekter), fokus ved stegbytte og ved feil, at et svar eller en redigering av teksten som ikke er lagret ennå, overlever en sideoppdatering, og dialogene «Erstatt teksten» og «Endre CV eller annonse» (fokus, Escape og at resten av siden er sperret). Appen startes automatisk i mock-modus på `127.0.0.1` med en midlertidig database, så du skal ikke starte den selv. Testene krever ingen nøkkel, og forespørsler utenfor testserveren stoppes.
 
 Nettlesertestene ligger i en egen avhengighetsgruppe, `nettleser`, så `uv sync` og `uv run pytest` virker uten nettleser. Derfor må **alle** kommandoene under ha med `--group nettleser`. Første gang lastes Playwright-pakkene og Chromium ned (ca. 200 MB til sammen).
 
@@ -160,13 +160,13 @@ uv run --group nettleser playwright install --with-deps chromium  # Linux (insta
 
 `--with-deps` installerer systempakkene med `apt` og virker derfor på Debian, Ubuntu og lignende distribusjoner. På andre Linux-distribusjoner må Chromiums systempakker installeres på annen måte.
 
+Kopieringstesten gir nettleseren lov til å bruke utklippstavlen og skriver dit, så innholdet i utklippstavlen din kan bli erstattet mens testene kjører.
+
 Kjør testene:
 
 ```sh
 uv run --group nettleser pytest tests_nettleser
 ```
-
-Kopiering av teksten og redigering i steg 3 er ikke dekket ennå av nettlesertestene. De legges til i en oppfølgings-PR nå som story 3.3 (PR #77) er merget. Til da kjøres JavaScript-delen av steg 3 i Node (over).
 
 Regel for gruppa: PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene før PR, så fokus og autolagring ikke brytes uten at noen merker det.
 
