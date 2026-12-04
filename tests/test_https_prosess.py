@@ -1,6 +1,7 @@
 """Transportgrunnlag for #38 uten ekte nøkkel eller nettverk."""
 
 import multiprocessing
+import ssl
 import time
 from http.client import HTTPException
 
@@ -60,6 +61,12 @@ def test_feil_saniteres_og_store_svar_stoppes(funksjon, unntak):
         https_prosess._kjor_i_prosess(funksjon, b"fiktiv", "fiktiv-nokkel", 5.0)
 
 
+@pytest.mark.parametrize("frist", [0, 31, float("nan")])
+def test_ugyldig_frist_avvises(frist):
+    with pytest.raises(ValueError):
+        https_prosess._kjor_i_prosess(_falsk_respons, b"fiktiv-foresporsel", "fiktiv-nokkel", frist)
+
+
 def test_fiks_vert_og_https_uten_omdirigering(monkeypatch):
     sett = []
 
@@ -72,7 +79,10 @@ def test_fiks_vert_og_https_uten_omdirigering(monkeypatch):
 
     class FakeConnection:
         def __init__(self, host, *, timeout, context):
-            sett.append(("init", host, timeout, context.verify_mode))
+            assert host == "api.openai.com"
+            assert context.verify_mode == ssl.CERT_REQUIRED
+            assert context.check_hostname is True
+            sett.append(("init",))
 
         def request(self, method, path, *, body, headers):
             assert method == "POST"

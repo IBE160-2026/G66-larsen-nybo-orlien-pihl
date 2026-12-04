@@ -26,3 +26,27 @@ Kontrollere reell status for Supersøker og gå videre med oppgavene Miranda har
 - Før komponenten kan tas i bruk: full `uv run pytest` og Ruff, uavhengig review og Windows-/Linux-test av `spawn` og prosessopprydding. Simulert heng er ikke en faktisk DNS-test.
 - #38 trenger fremdeles sikker terminaloppstart med AD-6-prosesslås i hele serverens levetid, godkjent modell, pris-/tokenvalidering, kostnadsavstemming og eksplisitt kontrollert tilkobling av HTTPS-transport.
 - Gjennomfør PRD §8 med fire testpar, begge tekstvalg og tre påfølgende beståtte runder, dokumentert innenfor 100 kr. Mock-tester erstatter ikke ekte modelltest.
+
+## 2026-12-04 kl. 22:30 — Miranda Larsen
+
+### Oppgave
+
+Følg opp Elisabeths to påkrevde testendringer i PR #99 og kjør de tre avtalte kontrollene lokalt. Første del av økten stoppet før commit og push. I oppfølgingen ba brukeren om å committe testfilen sammen med denne loggen, pushe grenen og bekrefte at PR #99 viser committen og fortsatt er åpen.
+
+### Plan
+
+- Leste den siste PR-gjennomgangen og opprettet et eget worktree i `.venv/pr99-https`. Bekreftet grenen `miranda-38-isolert-https-prosess` på `6c39878eb8a98fda622a65a2846baf1138ad5902` før redigering.
+- Brukte den eksisterende falske HTTPS-tilkoblingen og den falske arbeidsfunksjonen, slik at kontrollene kan kjøres uten en ekte API-nøkkel eller nettverkskall.
+- Kontrollerte diffen med `git diff --check`. Avgrenset committen til testfilen og sesjonsloggen etter brukerens instruks.
+
+### Resultat
+
+- `tests/test_https_prosess.py` sjekker nå `api.openai.com`, `ssl.CERT_REQUIRED` og `check_hostname is True` i den falske tilkoblingen. En parametrisert test krever `ValueError` for `0`, `31` og `float("nan")`.
+- `uv run --locked pytest tests/test_https_prosess.py -q` ga 9 bestått på 5,50 sekunder uten advarsler. Den første testkjøringen stoppet ved oppsett på grunn av tilgang til Windows’ midlertidige mappe. De vellykkede kontrollene brukte offline-modus og lokale cache- og tempmapper.
+- `uv run --locked ruff check tests/test_https_prosess.py` besto.
+- `uv run --locked ruff format --check tests/test_https_prosess.py` besto. Én fil var allerede formatert.
+- Full testpakke og mutasjonstester ble ikke kjørt i denne økten.
+
+### Åpne punkter
+
+- De bredere kontrollene for #38 står allerede i `issues.md`.
