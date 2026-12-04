@@ -20,6 +20,7 @@ def sperret_serverlevetid() -> Iterator[Budsjett]:
         finally:
             budsjett._steng()
 
+
 def main() -> int:
     """Start Supersøker i mock-modus med prosesslåsen aktiv."""
     import uvicorn
