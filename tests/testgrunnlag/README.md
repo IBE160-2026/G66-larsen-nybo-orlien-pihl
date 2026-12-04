@@ -2,7 +2,7 @@
 
 Grunnlaget bygger på [PRD-en](../../_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md), særlig FR-4–FR-18 og §8. Se baselinecommit og SHA-256 for originalfilene i [kildegrunnlag.json](kildegrunnlag.json). Brukerens plan er samlet i [BMAD-specen](spec-testgrunnlag.md).
 
-Materialet er klart for Mirandas gjennomgang. Det er ikke appkode, mock-svar eller dokumentasjon på beståtte app-/KI-tester. **Alle app-, mock-, KI- og installasjonstester: Ikke kjørt.** Bare kontroll av testmaterialet er utført; se [kontrollrapporten](kontrollrapport.md).
+Den opprinnelige datakontrollen er dokumentert i [kontrollrapporten](kontrollrapport.md). Appen bruker nå disse fiktive T-8- og T-9-scenarioene i mock-modus. Kjør HTTP-testene for begge tekstvalg med `uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"`.
 
 Alle nye personer, læresteder og arbeidsgivere er fiktive. E-postadresser bruker `example.com`. Ingen attest skal lastes opp eller kontrolleres. De fire [opprinnelige testparene](../fixtures/job-applications/README.md), inkludert deres fasiter, er uendret. Nye scenarioer utvider ikke automatisk PRD-ens serie med fire testpar for ekte modell.
 
@@ -40,7 +40,7 @@ Ved oppstart sammenligner skriptet SHA-256 for de 13 originale testfilene i arbe
 
 ## Fasitenes kontrakt
 
-De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens interne JSON-/API-format. `schema_versjon: 1` gjelder disse testfilene. Alle har `teststatus: "Ikke kjørt"`.
+De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens interne JSON-/API-format. `schema_versjon: 1` gjelder disse testfilene. Alle har fortsatt `teststatus: "Ikke kjørt"` fra da testdataene ble laget. Dette er **historisk metadata i fasitfilene**, ikke gjeldende teststatus for appen. Daterte, commitfestede testresultater står i [testrapporten](../../_bmad-output/implementation-artifacts/testrapport.md), og nettleserkontrollene er beskrevet i [Mirandas øktlogg](../../.logs/miranda-larsen/993-2026-11-26-08-01-20-gap-analyse.md). T-2 med ekte modell og faktisk skjermleseropplesing i #37 gjenstår. Fasitfilene er beholdt uendret.
 
 - `krav` inneholder bare kompetansekrav. `dekket` betyr «Dokumentert», og `mangler` betyr «Mangler dokumentasjon». `annonsekilde` er ordrett fra annonsen; `kilde` er ordrett fra CV-en og finnes bare for dokumenterte krav.
 - `ansettelsesvilkar` er en egen liste uten status eller dokumenterende CV-sitat. Vilkår gir aldri kompetansegap, svarfelt eller bidrag til kompetanseopptellingen. T-8-fasitene bruker objekter med `id`, `vilkar` og `annonsekilde` for å kunne spore forventede vilkår til annonsen. Modellkontrakten i `main` bruker en liste med ikke-tomme tekststrenger. Når adapteren bygger mock-svar fra fasitene, skal den bruke `vilkar`-teksten fra hvert objekt som streng i listen.
@@ -49,11 +49,11 @@ De tre nye `fasit.json`-filene er testforventninger, ikke et krav til appens int
 
 Skriptet kontrollerer struktur, kildeutdrag og intern konsistens. Semantisk relevans og fravær av uuttalte krav er vurdert ved gjennomlesing av de fiktive dokumentene, se rapporten. Verken dette eller faste mock-svar dokumenterer kvaliteten på en ekte språkmodell.
 
-## Planlagt gjennomføring av T-1, T-8 og T-9
+## Gjennomføring av T-1, T-8 og T-9
 
-Status for alle trinnene under: **Ikke kjørt**. Når en app/testadapter finnes, bruk eksplisitt valgte scenarioer. Dagens nye data er ikke koblet til mock-oppsettet. FR-28 sier at vilkårlig egen tekst i ordinær mock-modus bare gir et merket, fast eksempel; det er ikke gyldig bevis for T-8/T-9.
+Bruk CV og annonse fra samme scenario. Mock gjenkjenner også de seks annonsevariantene til T-9. Vilkårlig egen tekst gir et merket, fast eksempel etter FR-28.
 
-**T-1:** Kjør hvert originalpar med innlimt originaltekst, original TXT og tilsvarende PDF her. Velg både helt søknadsutkast og forslag til formuleringer: 4 × 3 × 2 = 24 kombinasjoner. Kontroller scenario/fasit, innlest tekst, PDF-påminnelse om leserekkefølge, retting før analyse, navigasjon, redigering og kopiering. PDF-uttrekk med pypdf her erstatter ikke appens egen opplasting og tekstuttrekk.
+**T-1:** HTTP-delen av kjerneflyten er automatisert i `tests/test_kjerneflyt.py`. De fire originale parene kjøres med innlimt tekst, TXT og tekstbasert PDF, med begge tekstvalg: 4 × 3 × 2 = 24 kombinasjoner. Testene kontrollerer innlesing, scenario, gap-analyse, tekstgenerering og modellkall. Faktisk nettleserkopiering, fokus og umiddelbar sideoppdatering hører til nettlesertestene i story 5.2 (#37) og må ikke regnes som bestått på grunnlag av HTTP-testene. PDF-datakontrollen med pypdf erstatter heller ikke appens egen opplasting og tekstuttrekk.
 
 **T-8:** Last inn CV og annonse for hvert av de to scenarioene i en ny flyt. Sammenlign analysen med fasiten: vilkår separat uten status og svarfelt. Blandet scenario skal gi 2 av 3 dokumenterte kompetansekrav og ett valgfritt svarfelt for førerkort. Uten svar skal teksten ikke påstå førerkort eller godkjent politiattest. Førerkortkravet skal utelates helt fra forslagene; heller ikke «Jeg mangler førerkort» skal legges inn. Veiledning om utelatte krav skal stå utenfor teksten, merket «Veiledning – ikke del av søknaden», og skal ikke følge med «Kopier tekst». Bare-vilkår-scenarioet skal ha den egne tomtilstanden, null kompetansekrav og ingen «alle dokumentert»-melding. Kontroller mulighet til å rette annonsen og til å lage begge resultattyper; ingen av dem skal påstå at politiattestvilkåret er oppfylt.
 
