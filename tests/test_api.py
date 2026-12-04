@@ -587,6 +587,13 @@ def test_api_omstart_og_manglende_tall_gir_ingen_reservasjon(flyt):
 
 @pytest.mark.parametrize("operasjon", ["analyse", "tekst"])
 @pytest.mark.parametrize(
+    "cv",
+    [
+        pytest.param(CV_MED_KONTAKTFELT, id="med-overskrift"),
+        pytest.param(CV_MED_KONTAKTFELT.replace("Arbeidserfaring\n", ""), id="uten-overskrift"),
+    ],
+)
+@pytest.mark.parametrize(
     ("linje", "beholdes"),
     [
         pytest.param("Ola B. Nordmann", False, id="navn-fjernes"),
@@ -595,14 +602,14 @@ def test_api_omstart_og_manglende_tall_gir_ingen_reservasjon(flyt):
         pytest.param("Prøveveien 12, 0123 Testby", False, id="gateadresse-fjernes"),
     ],
 )
-def test_cv_personvern_i_transport(operasjon, linje, beholdes):
+def test_cv_personvern_i_transport(operasjon, cv, linje, beholdes):
     budsjett = Budsjett()
     budsjett._tildel(11, 0, 0)
     transport = FalskTransport()
     adapter = api.ApiAdapter(
         "fiktiv-nokkel", "fiktiv-modell", budsjett, kostnadstak=TAK, transport=transport
     )
-    grunnlag = Modellgrunnlag(CV_MED_KONTAKTFELT, "Annonse", "Stilling", "Firma")
+    grunnlag = Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
     if operasjon == "analyse":
         adapter.analyser(grunnlag)
     else:
@@ -616,6 +623,17 @@ def test_cv_personvern_i_transport(operasjon, linje, beholdes):
         assert linje in sendt_cv.splitlines()
     else:
         assert linje not in kall["input"]
+
+
+@pytest.mark.parametrize(
+    "overskrift", ["Arbeidserfaring\n", ""], ids=["med-overskrift", "uten-overskrift"]
+)
+def test_umerket_postadresse_etter_blanklinje_fjernes(overskrift):
+    cv = CV_MED_KONTAKTFELT.replace(
+        "Arbeidserfaring\n", f"Solsiden 12, 0123 Testby\n\n{overskrift}"
+    )
+    adaptergrunnlag = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))
+    assert "Solsiden 12, 0123 Testby" not in adaptergrunnlag["cv"]
 
 
 @pytest.mark.parametrize(

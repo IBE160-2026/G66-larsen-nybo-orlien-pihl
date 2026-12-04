@@ -39,6 +39,7 @@ _CV_TITLER = {"cv", "curriculum vitae"}
 _CV_INNHOLD = re.compile(
     r"(?im)^[ \t]*(?:arbeidserfaring|yrkeserfaring|erfaring|utdanning|kompetanse)[ \t]*(?::|\r?$)"
 )
+_CV_AVSNITTSKILLE = re.compile(r"(?<=\S)[ \t]*\r?\n[ \t]*\r?\n")
 _INTERNE_PLASSHOLDERE = re.compile(r"\[(?:navn|e-post)[ \t]+fjernet\]", re.IGNORECASE)
 _HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
@@ -47,7 +48,7 @@ _KONTAKTLINJE = re.compile(
     rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[ \t]*:"
     rf"|{_TELEFONETIKETT}[ \t]+(?=\+?\d))[^\r\n]*"
 )
-_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[ \t]*\d{4}[ \t]+[^\r\n]+"
+_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[ \t]*(?P<postnummer>\d{4})[ \t]+[^\r\n]+"
 _POSTADRESSE = re.compile(rf"(?m)^[^\r\n]+{_HUSNUMMER_OG_POSTSTED}")
 _GATEADRESSE = re.compile(
     r"(?im)^[^\r\n]*(?:gata|gaten?|veien?|vegen?|veg|allé|alleen|plassen|torget|stien|bakken)"
@@ -143,6 +144,22 @@ def _cv_navn(cv: str) -> str | None:
     return None
 
 
+def _fjern_postadresser(cv: str) -> str:
+    if seksjon := _CV_INNHOLD.search(cv):
+        skille = seksjon.start()
+        return _POSTADRESSE.sub("", cv[:skille]) + _GATEADRESSE.sub("", cv[skille:])
+
+    avsnitt = _CV_AVSNITTSKILLE.search(cv)
+    skille = avsnitt.start() if avsnitt else len(cv)
+    hode = _POSTADRESSE.sub("", cv[:skille])
+    innhold = _GATEADRESSE.sub("", cv[skille:])
+    # Uten overskrift kan et mulig årstall etter kontaktavsnittet være datert erfaring.
+    innhold = _POSTADRESSE.sub(
+        lambda treff: treff[0] if 1900 <= int(treff["postnummer"]) <= 2099 else "", innhold
+    )
+    return hode + innhold
+
+
 def _signer(tekst: str, cv: str) -> str:
     linjer = tekst.splitlines()
     hilsener = [
@@ -217,11 +234,7 @@ class ApiAdapter:
         if len(grunnlag.cv) > TEKSTGRENSE or len(grunnlag.annonse) > TEKSTGRENSE:
             raise Modellinndatafeil
         data = asdict(grunnlag)
-        # Adresser uten gjenkjennelig gatenavn kan ligne datert erfaring.
-        seksjon = _CV_INNHOLD.search(grunnlag.cv)
-        skille = seksjon.start() if seksjon else len(grunnlag.cv)
-        cv = _POSTADRESSE.sub("", grunnlag.cv[:skille]) + _GATEADRESSE.sub("", grunnlag.cv[skille:])
-        cv = _KONTAKTLINJE.sub("", cv)
+        cv = _KONTAKTLINJE.sub("", _fjern_postadresser(grunnlag.cv))
         cv = _NAVNEFELT.sub("", cv)
         navn = _cv_navn(grunnlag.cv)
         if navn:
