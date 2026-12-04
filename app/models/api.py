@@ -33,15 +33,26 @@ _RESPONSGRENSE = 100_000
 type Transport = Callable[[bytes, str, float], tuple[int, bytes]]
 _STRENG = {"type": "string"}
 _NAVNELEDD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
-_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+{_NAVNELEDD}){{1,5}}")
+_NAVN = re.compile(rf"{_NAVNELEDD}(?:[ \t]+(?:{_NAVNELEDD}|[^\W\d_]\.)){{0,4}}[ \t]+{_NAVNELEDD}")
 _NAVNEFELT = re.compile(r"(?im)^[ \t]*navn[ \t]*:[ \t]*([^\n]*)$")
+_CV_TITLER = {"cv", "curriculum vitae"}
+_CV_INNHOLD = re.compile(
+    r"(?im)^[ \t]*(?:arbeidserfaring|yrkeserfaring|erfaring|utdanning|kompetanse)[ \t]*(?::|\r?$)"
+)
 _INTERNE_PLASSHOLDERE = re.compile(r"\[(?:navn|e-post)[ \t]+fjernet\]", re.IGNORECASE)
 _HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORECASE)
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
+_TELEFONETIKETT = r"(?:telefon|tlf\.?|mobil)"
 _KONTAKTLINJE = re.compile(
-    r"(?im)^\s*(?:adresse|e-post|epost|telefon|tlf\.?|mobil|fødselsnummer)\s*:[^\n]*"
+    rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[ \t]*:"
+    rf"|{_TELEFONETIKETT}[ \t]+(?=\+?\d))[^\r\n]*"
 )
-_POSTADRESSE = re.compile(r"(?im)^[^\n]+\d+\w?,\s*\d{4}\s+[^\n]+$")
+_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[ \t]*\d{4}[ \t]+[^\r\n]+"
+_POSTADRESSE = re.compile(rf"(?m)^[^\r\n]+{_HUSNUMMER_OG_POSTSTED}")
+_GATEADRESSE = re.compile(
+    r"(?im)^[^\r\n]*(?:gata|gaten?|veien?|vegen?|veg|allé|alleen|plassen|torget|stien|bakken)"
+    rf"[ \t]+{_HUSNUMMER_OG_POSTSTED}"
+)
 _VALG = ["helt_soknadsutkast", "forslag_til_formuleringer"]
 
 
@@ -110,17 +121,25 @@ def _les_resultat(data: bytes) -> dict:
 
 
 def _cv_navn(cv: str) -> str | None:
-    linjer = [linje.strip() for linje in cv.splitlines() if linje.strip()]
-    for linje in linjer:
-        if treff := _NAVNEFELT.fullmatch(linje):
-            navn = treff.group(1).strip()
-            return navn if _NAVN.fullmatch(navn) else None
+    if treff := _NAVNEFELT.search(cv):
+        navn = treff.group(1).strip()
+        return navn if _NAVN.fullmatch(navn) else None
+    hode = _CV_INNHOLD.split(cv, maxsplit=1)[0]
+    linjer = [linje.strip() for linje in hode.splitlines() if linje.strip()]
+    har_cv_tittel = bool(linjer and linjer[0].casefold() in _CV_TITLER)
+    if har_cv_tittel:
+        linjer = linjer[1:]
+    if len(linjer) < 2 or not _NAVN.fullmatch(linjer[0]):
+        return None
+    kandidat = linjer[0]
+    if any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in linjer[1:4]):
+        return kandidat
     if (
-        len(linjer) >= 2
-        and _NAVN.fullmatch(linjer[0])
-        and any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in linjer[1:4])
+        har_cv_tittel
+        and _KONTAKTLINJE.fullmatch(linjer[1])
+        and all(ledd[0].isupper() for ledd in kandidat.split())
     ):
-        return linjer[0]
+        return kandidat
     return None
 
 
@@ -198,7 +217,11 @@ class ApiAdapter:
         if len(grunnlag.cv) > TEKSTGRENSE or len(grunnlag.annonse) > TEKSTGRENSE:
             raise Modellinndatafeil
         data = asdict(grunnlag)
-        cv = _POSTADRESSE.sub("", _KONTAKTLINJE.sub("", grunnlag.cv))
+        # Adresser uten gjenkjennelig gatenavn kan ligne datert erfaring.
+        seksjon = _CV_INNHOLD.search(grunnlag.cv)
+        skille = seksjon.start() if seksjon else len(grunnlag.cv)
+        cv = _POSTADRESSE.sub("", grunnlag.cv[:skille]) + _GATEADRESSE.sub("", grunnlag.cv[skille:])
+        cv = _KONTAKTLINJE.sub("", cv)
         cv = _NAVNEFELT.sub("", cv)
         navn = _cv_navn(grunnlag.cv)
         if navn:
