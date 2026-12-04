@@ -83,6 +83,6 @@
 - [x] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig (gjort 2026-12-03: Elisabethkorlien er slettet, og stikkprøver fra 18.10 til 3.12 er koblet til Eli1409)
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
 - [ ] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast
-- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — avklar hva som skjedde i M-4 (dialogene), og fullfør M-4–M-19 i #114
+- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114
 - [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge
 - [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — ny review av #99 når testene sjekker vert, TLS og frist
