@@ -154,4 +154,4 @@
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — avgjør om nettlesertestene skal være med i installasjonstesten (#40) (løst 2026-12-05: valgfritt siste punkt, registreres alltid)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — vurder å legge sjekklisten for installasjonstesten inn i repoet som testplan for T-7 (løst 2026-12-05: PR #127)
 - [ ] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127 (testplanen for #40) trenger én review før merge
-- [ ] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — når #128 er merget: slett den gamle grenen `logg-helle-ny-review-pr78` på GitHub
+- [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — når #128 er merget: slett den gamle grenen `logg-helle-ny-review-pr78` på GitHub (løst 2026-12-05)

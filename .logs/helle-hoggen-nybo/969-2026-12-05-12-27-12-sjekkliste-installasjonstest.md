@@ -52,3 +52,19 @@ Gi samlegrenen for logger nytt navn, pushe den og lage PR. Det gamle navnet vist
 
 ### Åpne punkter
 - Når #128 er merget: slett den gamle grenen `logg-helle-ny-review-pr78` på GitHub
+
+## 2026-12-05 kl. 12:40 — Helle Hoggen Nybø
+
+### Oppgave
+Merge PR #128 (logg-PR) og slette den gamle grenen `logg-helle-ny-review-pr78`.
+
+### Plan
+- Logg-PR-er er unntatt fra review-kravet (vedtak 3.12), så Helle ba om merge direkte.
+
+### Resultat
+- PR #128 er merget til `main` (merge-commit e78537c).
+- Grenen `logg-helle-ny-review-pr78` er slettet på GitHub.
+- Den lokale grenen `logg-helle-05-12` er spolt fram til `main` og fortsetter som samlegren for nye logger.
+
+### Åpne punkter
+Ingen.
