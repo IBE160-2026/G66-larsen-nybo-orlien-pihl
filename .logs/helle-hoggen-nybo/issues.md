@@ -136,6 +136,6 @@
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — Før #38: avklare reservasjonen på 94 øre per kall, og om «Prøv igjen» kan starte et nytt kall mens et hengende kall pågår.
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: teste at kontaktopplysninger fjernes, at nøkkelen skjules, og grensene i kostnadsberegningen.
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: oppdatere `epics.md` (4.3 og 4.4) og `EXPERIENCE.md` med de nye feilmeldingene og 20 s transportfrist.
-- [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: poste kommentaren til Miranda med 8 rettinger og vedtakene B1–B3
+- [x] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: poste kommentaren til Miranda med 8 rettinger og vedtakene B1–B3 (løst 2026-12-05: postet, https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124#issuecomment-7435572727)
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: ny gjennomgang når Miranda har rettet. Sjekk lekkasjetilfellene mot `main` igjen
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — `spec-gh-36-api.md`: oppdatere utsagnene om at testene «ikke er kjørt», og legge inn en oppføring for #124
