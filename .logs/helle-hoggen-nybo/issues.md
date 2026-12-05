@@ -132,7 +132,10 @@
 - [ ] 2026-12-03 [review-pr110](975-2026-12-03-16-19-49-review-pr110.md) — #110: «(til review)» bak #100 (story 5.2) og #103 (story 5.4) i `sprint-status.yaml`, eller 5.2 tilbake til `review` til #100 er merget (Eli1409)
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78: slette `_ENDRE`, teste at samtykket huskes og at varselet kommer igjen, og føre `SUPERSOKER_OPENAI_MODELL` i `.env.example` (Miranda).
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #78: avklare om redigert CV/annonse skal lagres ved feltfeil og «Avbryt» før samtykke i API-modus (Miranda).
-- [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — Før #38: rette navnegjenkjenning («Curriculum Vitae», «Ola B. Nordmann»), telefon uten kolon og `_POSTADRESSE` som sletter vanlige CV-linjer.
+- [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — Før #38: rette navnegjenkjenning («Curriculum Vitae», «Ola B. Nordmann»), telefon uten kolon og `_POSTADRESSE` som sletter vanlige CV-linjer. (delvis 2026-12-05: PR #124 retter test-CV-en, men gir nye lekkasjer, se [review-pr124](973-2026-12-05-10-18-09-review-pr124.md))
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — Før #38: avklare reservasjonen på 94 øre per kall, og om «Prøv igjen» kan starte et nytt kall mens et hengende kall pågår.
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: teste at kontaktopplysninger fjernes, at nøkkelen skjules, og grensene i kostnadsberegningen.
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: oppdatere `epics.md` (4.3 og 4.4) og `EXPERIENCE.md` med de nye feilmeldingene og 20 s transportfrist.
+- [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: poste kommentaren til Miranda med 8 rettinger og vedtakene B1–B3
+- [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: ny gjennomgang når Miranda har rettet. Sjekk lekkasjetilfellene mot `main` igjen
+- [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — `spec-gh-36-api.md`: oppdatere utsagnene om at testene «ikke er kjørt», og legge inn en oppføring for #124
