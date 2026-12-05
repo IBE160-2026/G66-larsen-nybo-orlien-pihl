@@ -36,3 +36,19 @@ Helle avgjorde: nettlesertestene er et valgfritt siste punkt etter kravene i sto
 
 ### Åpne punkter
 - PR #127 (testplanen for #40) trenger én review før merge
+
+## 2026-12-05 kl. 12:38 — Helle Hoggen Nybø
+
+### Oppgave
+Gi samlegrenen for logger nytt navn, pushe den og lage PR. Det gamle navnet viste til én PR (#78).
+
+### Plan
+- Sjekket at grenen ikke hadde PR, bare endret `.logs/`, og ikke ville gi konflikt mot `main`.
+- Ga den navn etter samme mønster som Elisabeths logg-grener.
+
+### Resultat
+- `logg-helle-ny-review-pr78` heter nå `logg-helle-05-12`, er pushet og har PR #128: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/128. Den har loggene 969–973 og 982 og `issues.md`.
+- Den gamle grenen `logg-helle-ny-review-pr78` ligger fortsatt på GitHub.
+
+### Åpne punkter
+- Når #128 er merget: slett den gamle grenen `logg-helle-ny-review-pr78` på GitHub
