@@ -150,4 +150,4 @@
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
-- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — push `epics-signatur-3-1` og lag PR for `epics.md`-oppfølgingen (én review før merge)
+- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge
