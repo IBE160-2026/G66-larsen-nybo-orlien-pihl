@@ -144,9 +144,10 @@
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: fylle inn Helles designbidrag (linje 39) og egen 7.4
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: 5.5 skal si at API-nøkler holdes utenfor git og vise til tester av tilgangskontroll og sletting (eller beholde plassholderen)
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: tomme linjer rundt overskriftene, og kalle #99 «åpen PR»
-- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — `epics.md` story 3.1: oppdater merknaden om «Vennlig hilsen [ditt navn]» til løst (#78/#82)
+- [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — `epics.md` story 3.1: oppdater merknaden om «Vennlig hilsen [ditt navn]» til løst (#78/#82) (løst 2026-12-05: commit 5231c67 på `epics-signatur-3-1`)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — #35: be Elisabeth krysse av punktet om story 1.8 (ferdig med #77)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — story 5.3 (#37): avtal med Elisabeth om Helle tar M-6–M-11 (skjermleser) og/eller M-16–M-19
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
+- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — push `epics-signatur-3-1` og lag PR for `epics.md`-oppfølgingen (én review før merge)
