@@ -140,3 +140,7 @@
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: ny gjennomgang når Miranda har rettet. Sjekk lekkasjetilfellene mot `main` igjen
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — `spec-gh-36-api.md`: oppdatere utsagnene om at testene «ikke er kjørt», og legge inn en oppføring for #124
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: gruppa tar stilling til forslagene B1–B3 (B1: personvern mot bevaring av erfaringslinjer)
+- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — PR #86: sjekk at 3.2 er satt inn igjen og at krediteringen av #72 er rettet før fletting
+- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: fylle inn Helles designbidrag (linje 39) og egen 7.4
+- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: 5.5 skal si at API-nøkler holdes utenfor git og vise til tester av tilgangskontroll og sletting (eller beholde plassholderen)
+- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: tomme linjer rundt overskriftene, og kalle #99 «åpen PR»
