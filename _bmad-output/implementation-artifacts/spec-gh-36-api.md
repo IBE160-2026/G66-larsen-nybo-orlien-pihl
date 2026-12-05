@@ -2,7 +2,7 @@
 title: 'API-modus med leverandørvarsel og kostnadssperre'
 type: 'feature'
 created: '2026-12-02'
-status: 'done'
+status: 'in-progress'
 baseline_commit: '588893d8a3e219c79937244de8c94e578f64fb87'
 route: 'dispatch'
 ---
@@ -83,3 +83,33 @@ Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og uthevi
 3. Implementer en eksplisitt terminaloppstart som holder OS-låsen i hele serverens levetid, tildeler midler én gang og injiserer samme budsjett og prisgrunnlag i modellen. Håndhev én godkjent serverprosess uten flere workers eller reload. Koble HTTPS-transport først i denne inngangen. Krev fast TLS-vert, ingen omdirigeringer eller automatiske nye forsøk, avgrenset svar og en håndhevet frist også for DNS og ressursopprydding.
 4. Kjør hele oppstarts- og faktureringsforløpet med fiktiv transport, inkludert to prosesser, omstart, nøkkeltilbakekalling, tidsavbrudd, uavklart faktura og manuell retry. Verifiser samtykke og personvern for godkjent testdata. Dokumenter resultatet og få uttrykkelig godkjenning før en ekte nøkkel gis til den ene prosessen.
 5. Bruk bare fiktive testpar i godkjent serie. Avstem etter kjøring og publiser dato, modell-/testversjon, antall kall, resultat og avstemt kostnad i #38. Trekk tilbake nøkkel ved avslutning. Hold reell tildeling og kostnadsmetadata i Teams.
+
+### Review Findings
+
+Kodegjennomgang av PR #124 (`miranda-38-cv-personvern`, e26ff4d), 2026-12-05. Fire uavhengige reviewere. Alle regresjoner er reprodusert ved å kjøre samme fiktive CV mot `origin/main` og PR-grenen.
+
+- [ ] [Review][Patch] Adresselinje mot erfaringslinje (vedtak B1:1 2026-12-05: samme regel med og uten overskrift, årstallsunntak 1900–2099 dokumentert og testet) [app/models/api.py:147] — Etter en kjent overskrift fjernes bare adresser med gateord (`_GATEADRESSE`). `Solsiden 12, 0123 Testby` etter «Erfaring» sendes nå til modellen, men ble fjernet på main. Uten overskrift beholdes alle adresselinjer med postnummer 1900–2099, som er ekte postnumre (`Solsiden 12, 2000 Lillestrøm` sendes, main fjernet den). Mønsteret kan ikke skille «Python 3, 2020 Oslo kommune» fra en adresse i det postnummerintervallet, så valget mellom personvern og bevaring av erfaringslinjer må tas av gruppa.
+- [ ] [Review][Patch] Navnet går tapt når en overskrift står rett etter navnet (vedtak B2:1 2026-12-05: kontaktbekreftelse fra første avsnitt, overskriftslinjer hoppes over) [app/models/api.py:124] — `_cv_navn` deler CV-en ved første overskrift før kontaktbekreftelse. `Ola Nordmann\nUtdanning\nola@x.no` og `Ola Nordmann\nKompetanse: Python\nGateveien 3, 0123 Oslo` gir `None`. Navnet sendes da til modellen, mens main fjernet det.
+- [ ] [Review][Patch] Stillingstittel med stor forbokstav blir signatur (vedtak B3:1 2026-12-05: kandidat bekreftet bare av telefonlinje fjernes, men brevet signeres med `[ditt navn]`) [app/models/api.py:124] — Under CV-tittel og over en telefonlinje godtas `Senior Utvikler` eller `Project Manager` som navn. Brevet signeres da med tittelen, og tittelen erstattes med `[navn fjernet]` i hele CV-en. Testen `stillingstittel-med-telefon` bruker bare `Senior utvikler` med liten forbokstav.
+- [ ] [Review][Patch] `veien?` fanger ikke «vei», og «alle» uten aksent mangler [app/models/api.py:53]
+- [ ] [Review][Patch] `[ \t]` erstattet `\s` slik at NBSP-adresser og `Tlf\u00a0:` ikke lenger fjernes [app/models/api.py:47]
+- [ ] [Review][Patch] Telefonetikett uten kolon sletter innholdslinjer som «Mobil 2019 apputvikling» og «Telefon 2 år support» [app/models/api.py:47]
+- [ ] [Review][Patch] Mangler regresjonstester for årstallsvinduets grenser, `_GATEADRESSE` uten overskrift og `Tlf/Mobil +47` uten kolon [tests/test_api.py:588]
+- [ ] [Review][Patch] Loggen sier ikke hvem som gjennomgikk første utkast («Gjennomgangen av første utkast avdekket …») [.logs/miranda-larsen/990-2026-12-02-08-06-08-api-budsjettsperre.md:139]
+- [x] [Review][Defer] CV uten blanklinje og uten overskrift mister erfaringslinjer med årstall [app/models/api.py:147] — deferred: finnes også på main. PR-teksten om at erfaringslinjen «bevares» gjelder bare når den står etter en blanklinje eller en overskrift.
+- [x] [Review][Defer] Navn med bare telefonlinje og uten CV-tittel blir ikke gjenkjent, og navnet sendes [app/models/api.py:124] — deferred: finnes også på main
+- [x] [Review][Defer] Kontaktformater som ikke fanges: telefonnummer uten etikett, adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn skrevet med annen kasus i brødteksten [app/models/api.py:47] — deferred: finnes også på main
+- [x] [Review][Defer] Kvadratisk backtracking i `_POSTADRESSE`: omtrent 3,4 s for 10 000 sifre [app/models/api.py:52] — deferred: finnes også på main (målt 3,45 s mot 3,44 s)
+- [x] [Review][Defer] Personvernheuristikken (overskriftsliste, årstallsvindu, tittel+telefon og lokal signatur) er ikke dokumentert som beslutning med begrunnelse [_bmad-output/planning-artifacts] — deferred: retting endrer andre planleggingsdokumenter
+
+**Rejected**
+
+- `low`: Utsagnene i denne spec-en om at testene ikke er kjørt er utdaterte, og en oppføring for PR #124 mangler. Forkastet fordi rettingen ville endre selve spec-en under gjennomgang. Kriterium 1 i CLAUDE.md taler likevel for å oppdatere den.
+- `false`: CRLF er ikke testet. Det har ingen betydning, fordi `app/application.py:124` normaliserer linjeskift før CV-en når adapteren.
+- `low`: U+2028 og form feed som linjeskille. Lite sannsynlig i limt CV-tekst.
+- `low`: Magiske tall og manglende docstring i `_fjern_postadresser`. Ingen konkret skade er påvist.
+- `low`: Testen kaller den private metoden `ApiAdapter._grunnlag`. Det følger eksisterende mønster i testfila.
+- `low`: Loggen gjentar teststatistikk, Plan-avsnittet beskriver hva som ble gjort, og filnavnet heter `api-budsjettsperre`. Kosmetisk.
+- `low`: Unix-låstestene hoppes over på Windows. Det skyldes ikke PR-en og er opplyst i PR-teksten.
+- `low`: Overskriftsvarianter som `Work Experience` og `## Erfaring` gjenkjennes ikke. Koden faller da tilbake på blanklinjeregelen, som dekkes av første beslutningspunkt og første utsatte punkt.
+- `low`: Stillingstittel fulgt av e-post blir tatt som navn. Oppførselen er uendret fra main, og oppsettet er lite sannsynlig.
