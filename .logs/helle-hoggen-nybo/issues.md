@@ -151,5 +151,6 @@
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge
-- [ ] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — avgjør om nettlesertestene skal være med i installasjonstesten (#40)
-- [ ] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — vurder å legge sjekklisten for installasjonstesten inn i repoet som testplan for T-7
+- [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — avgjør om nettlesertestene skal være med i installasjonstesten (#40) (løst 2026-12-05: valgfritt siste punkt, registreres alltid)
+- [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — vurder å legge sjekklisten for installasjonstesten inn i repoet som testplan for T-7 (løst 2026-12-05: PR #127)
+- [ ] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127 (testplanen for #40) trenger én review før merge

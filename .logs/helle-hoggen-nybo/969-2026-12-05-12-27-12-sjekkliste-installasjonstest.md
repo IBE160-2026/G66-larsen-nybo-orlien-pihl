@@ -19,3 +19,20 @@ Helle spurte når installasjonstesten på en annen PC, bare etter README (#40, s
 ### Åpne punkter
 - Avgjør om nettlesertestene skal være med i installasjonstesten (kommentaren i sjekklisten)
 - Sjekklisten ligger bare i Claude-dokumentet. Vurder å legge den i repoet som testplan for T-7 (kriterium 3: dokumenterte manuelle testplaner)
+
+## 2026-12-05 kl. 12:33 — Helle Hoggen Nybø
+
+### Oppgave
+Helle avgjorde: nettlesertestene er et valgfritt siste punkt etter kravene i story 5.5, og resultatet registreres uansett (også «ikke kjørt»). `uv run pytest` skal stå i hovedlista. Sjekklisten skal inn i `testrapport.md` som testplan for T-7, på egen branch med PR.
+
+### Plan
+- Endret Claude-dokumentet og svarte i kommentartråden.
+- Laget branch `gh-40-testplan-installasjonstest` fra `main` og la testplanen inn under «Installasjonstest» i `testrapport.md`.
+
+### Resultat
+- Claude-dokumentet: delen om tester har nå `uv run pytest` i hovedlista og en egen siste del, «Til slutt, valgfritt: nettlesertestene». Under «Etter testen» står at nettlesertestene alltid registreres. Kommentartråden er besvart.
+- `_bmad-output/implementation-artifacts/testrapport.md`: testplan med regler, før start, fire deler (installasjon, kjerneflyten, tester, valgfrie nettlesertester), resultatfeltene NFR-7 krever og en tabell for gjentak. Commit 6f2f809, PR #127: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/127
+- Bare dokumentasjon, så ingen tester ble kjørt.
+
+### Åpne punkter
+- PR #127 (testplanen for #40) trenger én review før merge
