@@ -138,3 +138,23 @@
 - source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
   summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
   evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.
+
+## Deferred from: code review of spec-gh-36-api.md (2026-12-05)
+
+Fra gjennomgangen av PR #124. Alle punktene finnes også på `main` og er ikke innført av PR-en.
+
+- source_spec: `spec-gh-36-api.md`
+  summary: En CV uten blanklinje og uten kjent overskrift mister erfaringslinjer med årstall, for eksempel «Python 3, 2020 Oslo kommune».
+  evidence: `_fjern_postadresser` regner hele CV-en som kontakthode når det ikke finnes noen blanklinje, og fjerner da linjen med `_POSTADRESSE`. Reprodusert likt på main og e26ff4d. Uverifisert alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Et navn som bare følges av en telefonlinje, uten CV-tittel, adresse eller e-post, blir ikke gjenkjent. Navnet sendes da til modellen.
+  evidence: `_cv_navn("Ola Nordmann\nTlf 91234567\n\nErfaring\nx")` gir `None` både på main og i PR-en. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Flere kontaktformater fanges ikke.
+  evidence: Telefonnummer uten etikett (`+47 912 34 567`), adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn i en annen kasus i brødteksten fordi `str.replace` skiller mellom store og små bokstaver. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Kvadratisk backtracking i `_POSTADRESSE`.
+  evidence: En linje på 10 000 sifre tar omtrent 3,4 s per kall til `_grunnlag` (3,45 s på main og 3,44 s i PR-en). Den kan holde en arbeidstråd opptatt. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Personvernheuristikken i CV-rensingen er ikke dokumentert som en beslutning.
+  evidence: Overskriftslisten, årstallsvinduet 1900–2099, tittel+telefon-regelen og den lokale signaturen med `[ditt navn]` står bare i koden og i Mirandas logg. CLAUDE.md krever at beslutninger dokumenteres med begrunnelse.
