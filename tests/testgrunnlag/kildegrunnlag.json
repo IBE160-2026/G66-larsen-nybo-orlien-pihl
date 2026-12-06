@@ -1,11 +1,7 @@
 {
-  "beskrivelse": "SHA-256 for de 13 originale testfilene, registrert før oppretting av testgrunnlaget.",
+  "beskrivelse": "SHA-256 for de 12 originale datafilene (CV, annonse og fasit i fire testpar), registrert før oppretting av testgrunnlaget. README-en til testparene ble tatt ut av kontrollen 2026-12-06, fordi den er dokumentasjon og ble endret med vilje i #27 og #56.",
   "baseline_commit": "8c631ed77a84feb61fe8aceee062a36868a732a8",
   "filer": [
-    {
-      "path": "tests/fixtures/job-applications/README.md",
-      "sha256": "a27464b3c5e3d2e2db93df072bcb7cf3fe4c1861745b31fa4ae4c9d5487e92a6"
-    },
     {
       "path": "tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt",
       "sha256": "05bddda35b1b2403cb32fc6ea4a68c995d95466eca780654d52a6ad7f8845cb9"

@@ -16,7 +16,7 @@ Alle nye personer, læresteder og arbeidsgivere er fiktive. E-postadresser bruke
 | [T-9 uten krav](scenarioer/t9-uten-krav/fasit.json) | Én CV, grunnannonse og seks varianter for stillingsopplysninger |
 | [sporbarhetsmatrise.md](sporbarhetsmatrise.md) | T-1–T-10, krav, forventninger, tilgjengelig og manglende materiale |
 | [kontroller.py](kontroller.py) | Gjentakbar datakontroll og eksplisitt PDF-generering |
-| [kildegrunnlag.json](kildegrunnlag.json) | SHA-256-baseline for de 13 originale testfilene |
+| [kildegrunnlag.json](kildegrunnlag.json) | SHA-256-baseline for de 12 originale datafilene (README-en til testparene er dokumentasjon og kontrolleres ikke) |
 
 ## Gjenta datakontrollene
 
@@ -36,7 +36,7 @@ uv run --no-cache tests/testgrunnlag/kontroller.py --lag-pdf
 
 Dette skriver bare PDF-filene i denne mappen og kjører deretter datakontrollene. PDF-ene bruker Helvetica, tekstobjekter og én kolonne, uten bilder. Innholdet er hentet fra originalene uten tillegg. Linjer brytes for å passe A4; hele tekstuttrekket skal være identisk etter normalisering av blanktegn. Antall norske tegn og alle dokumenterende fasitsitater kontrolleres også.
 
-Ved oppstart sammenligner skriptet SHA-256 for de 13 originale testfilene i arbeidskopien med baselinen. PRD-en er en levende kravkilde utenfor hashkontrollen. Et annet Git-oppsett kan gi andre linjeskift ved checkout. Undersøk eventuelle avvik før baselinen endres.
+Ved oppstart sammenligner skriptet SHA-256 for de 12 originale datafilene i arbeidskopien med baselinen. PRD-en er en levende kravkilde utenfor hashkontrollen. Et annet Git-oppsett kan gi andre linjeskift ved checkout. Undersøk eventuelle avvik før baselinen endres.
 
 ## Fasitenes kontrakt
 
