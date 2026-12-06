@@ -45,14 +45,14 @@ _HILSEN = re.compile(r"(?:med[ \t]+)?vennlig[ \t]+hilsen[ \t]*[,.:]?", re.IGNORE
 _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 _TELEFONETIKETT = r"(?:telefon|tlf\.?|mobil)"
 _KONTAKTLINJE = re.compile(
-    rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[ \t]*:"
-    rf"|{_TELEFONETIKETT}[ \t]+(?=\+?\d))[^\r\n]*"
+    rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[^\S\r\n]*:"
+    rf"|{_TELEFONETIKETT}[^\S\r\n]+(?=\+?\d(?:\d|[^\S\r\n]|-){{6,}}[^\S\r\n]*$))[^\r\n]*"
 )
-_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[ \t]*(?P<postnummer>\d{4})[ \t]+[^\r\n]+"
+_HUSNUMMER_OG_POSTSTED = r"\d+\w?,[^\S\r\n]*(?P<postnummer>\d{4})[^\S\r\n]+[^\r\n]+"
 _POSTADRESSE = re.compile(rf"(?m)^[^\r\n]+{_HUSNUMMER_OG_POSTSTED}")
 _GATEADRESSE = re.compile(
-    r"(?im)^[^\r\n]*(?:gata|gaten?|veien?|vegen?|veg|allé|alleen|plassen|torget|stien|bakken)"
-    rf"[ \t]+{_HUSNUMMER_OG_POSTSTED}"
+    r"(?im)^[^\r\n]*(?:gata|gaten?|vei(?:en)?|vegen?|veg|all[ée](?:en)?|plassen|torget|stien|bakken)"
+    rf"[^\S\r\n]+{_HUSNUMMER_OG_POSTSTED}"
 )
 _VALG = ["helt_soknadsutkast", "forslag_til_formuleringer"]
 
