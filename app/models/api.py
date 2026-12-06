@@ -54,6 +54,14 @@ _GATEADRESSE = re.compile(
     r"(?im)^[^\r\n]*(?:gata|gaten?|vei(?:en)?|vegen?|veg|all[ée](?:en)?|plassen|torget|stien|bakken)"
     rf"[^\S\r\n]+{_HUSNUMMER_OG_POSTSTED}"
 )
+# Konservativt unntak for tydelig datert teknisk erfaring.
+# Årstall i postnummerområdet er ellers ikke grunn nok til å beholde linjen.
+_TYDELIG_ERFARING = re.compile(
+    r"(?im)^(?:[ \t]*(?:erfaring|arbeidserfaring)[ \t]*:[ \t]*)?"
+    r"(?:python|java|javascript|typescript|sql|html|css|c\+\+|c#)"
+    r"[ \t]+\d+(?:\.\d+)*,[ \t]*(?:19|20)\d{2}"
+    r"[ \t]+[^,\r\n]+[ \t]+(?:kommune|AS|ASA|etat|universitet|sykehus)[ \t]*$"
+)
 _VALG = ["helt_soknadsutkast", "forslag_til_formuleringer"]
 
 
@@ -146,19 +154,11 @@ def _cv_navn(cv: str, *, til_rensing: bool = False) -> str | None:
 
 
 def _fjern_postadresser(cv: str) -> str:
-    if seksjon := _CV_INNHOLD.search(cv):
-        skille = seksjon.start()
-        return _POSTADRESSE.sub("", cv[:skille]) + _GATEADRESSE.sub("", cv[skille:])
-
-    avsnitt = _CV_AVSNITTSKILLE.search(cv)
-    skille = avsnitt.start() if avsnitt else len(cv)
-    hode = _POSTADRESSE.sub("", cv[:skille])
-    innhold = _GATEADRESSE.sub("", cv[skille:])
-    # Uten overskrift kan et mulig årstall etter kontaktavsnittet være datert erfaring.
-    innhold = _POSTADRESSE.sub(
-        lambda treff: treff[0] if 1900 <= int(treff["postnummer"]) <= 2099 else "", innhold
+    # Samme strenge regel i hele CV-en, også etter seksjonsoverskrifter.
+    cv = _GATEADRESSE.sub("", cv)
+    return _POSTADRESSE.sub(
+        lambda treff: treff[0] if _TYDELIG_ERFARING.fullmatch(treff[0]) else "", cv
     )
-    return hode + innhold
 
 
 def _signer(tekst: str, cv: str) -> str:
