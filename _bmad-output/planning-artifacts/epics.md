@@ -878,7 +878,7 @@ slik at jeg slipper å starte med et tomt ark.
 
 *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» for en CV uten navn er utsatt til story 4.1 (vedtatt av Helle). Denne delen av 3.1 er ikke oppfylt ennå.
 
-*Oppfølging 2026-12-05 (#34):* Oppfylt i API-modus gjennom story 4.1 (PR #78 og #82). `_signer` i `app/models/api.py` signerer med navnet fra CV-en, eller «Vennlig hilsen [ditt navn]» når CV-en ikke har navn. Det er testet i `tests/test_api.py`. Mock-adapteren bruker de faste testparene, som alle har navn. #34 er lukket.
+*Oppfølging 2026-12-05 (#34):* Oppfylt i API-modus gjennom story 4.1 (PR #78 og #82). `_signer` i `app/models/api.py` signerer med navnet fra CV-en når det finnes et tydelig navn (et felt `Navn:`, eller en første linje som følges av adresse eller e-post). Ellers blir det «Vennlig hilsen [ditt navn]». Det er testet i `tests/test_api.py`. Mock-adapteren bruker de faste testparene, som alle har navn. #34 er lukket.
 
 ### Story 3.2: «Teksten bygger på» og veiledning
 
