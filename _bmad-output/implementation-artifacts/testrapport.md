@@ -90,11 +90,12 @@ Planen har ingen installasjonskommandoer. Alt som gjøres på test-PC-en, skal k
 
 - Bare README. Ingen hjelp fra gruppa, ingen KI-assistent og ikke egen kunnskap om prosjektet.
 - Står ikke noe i README, gjetter vi ikke. Det regnes som avvik, og vi noterer hva som måtte til for å komme videre.
-- Testansvarlig kjenner appen fra før og har ikke skrevet README. Det skal stå i resultatet.
+- Testansvarlig kjenner appen fra før. Hun har ikke skrevet installasjonsdelen av README (Forutsetninger, Installasjon og oppstart, Konfigurasjon), men har endret beskrivelsen av stegene og nettlesertestene (#97, #102) og reviewet #103. Det skal stå i resultatet.
 
 **Før start**
 
-- [ ] PR #103 (README del 2, #39) og resten av 7.12-versjonen er merget til `main`
+- [x] PR #103 (README del 2, #39) er merget til `main`
+- [ ] Resten av 7.12-versjonen er merget til `main`
 - [ ] Commit-hashen er notert, og commit byttes ikke underveis
 - [ ] Test-PC-en har ikke prosjektet, uv, `.env` eller API-nøkkel fra før
 - [ ] Det som alt er installert (Git, uv, Node, Python), er notert
@@ -112,6 +113,7 @@ Planen har ingen installasjonskommandoer. Alt som gjøres på test-PC-en, skal k
 | Start appen | | | | | |
 | Åpne adressen: mock-stripen vises | | | – | | |
 | Stopp appen med Ctrl+C | | | | | |
+| Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`? | | | – | | |
 
 **2. Kjerneflyten med testbrukeren og testpar 1** (akseptansekriteriet i story 5.5)
 
@@ -153,6 +155,7 @@ Feltene er de som story 5.5 og NFR-7 krever.
 | Dato | |
 | Testansvarlig | Helle |
 | Operativsystem | |
+| Terminal (PowerShell, Git Bash, Terminal på macOS) | |
 | Versjoner (Git, uv, Python, Node, nettleser) | |
 | Commit | |
 | Kommandoer | Se tabellene over |
