@@ -796,3 +796,53 @@ def test_terminalovelsen_bruker_bare_fiktiv_transport(monkeypatch, capsys):
     monkeypatch.setattr(simuler_budsjett.Terminal, "les", lambda selv, ledetekst: next(svar))
     assert simuler_budsjett.main() == 0
     assert "ett falskt transportkall" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "adresse",
+    [
+        "Prøvevei 12, 0123 Testby",
+        "Prøveveien 12, 0123 Testby",
+        "Prøveallé 12, 0123 Testby",
+        "Prøvealleen 12, 0123 Testby",
+        "Storgata 5,\u00a00123 Oslo",
+    ],
+)
+def test_cv_personvern_fjerner_gateadresser_med_vei_alle_og_nbsp(adresse):
+    cv = f"Curriculum Vitae\nErfaring\n{adresse}\nPython 3, 2020 Oslo kommune"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert adresse not in sendt
+    assert "Python 3, 2020 Oslo kommune" in sendt
+
+
+@pytest.mark.parametrize(
+    "kontaktlinje",
+    [
+        "Tlf\u00a0: 91234567",
+        "Mobil\u00a0+47 91234567",
+        "Tlf +47 91234567",
+        "Mobil 91234567",
+        "Telefon 91234567",
+    ],
+)
+def test_cv_personvern_fjerner_telefon_med_nbsp_og_uten_kolon(kontaktlinje):
+    cv = f"Curriculum Vitae\n{kontaktlinje}\n\nErfaring\nPython 3, 2020 Oslo kommune"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "91234567" not in sendt
+    assert "Python 3, 2020 Oslo kommune" in sendt
+
+
+@pytest.mark.parametrize(
+    "erfaring",
+    ["Mobil 2019 apputvikling", "Telefon 2 år support"],
+)
+def test_cv_personvern_beholder_erfaring_som_starter_med_telefonord(erfaring):
+    cv = f"Curriculum Vitae\n\nErfaring\n{erfaring}"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert erfaring in sendt
