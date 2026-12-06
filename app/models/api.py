@@ -121,11 +121,12 @@ def _les_resultat(data: bytes) -> dict:
         raise Modellresponsfeil from None
 
 
-def _cv_navn(cv: str) -> str | None:
+def _cv_navn(cv: str, *, til_rensing: bool = False) -> str | None:
     if treff := _NAVNEFELT.search(cv):
         navn = treff.group(1).strip()
         return navn if _NAVN.fullmatch(navn) else None
-    hode = _CV_INNHOLD.split(cv, maxsplit=1)[0]
+    avsnitt = _CV_AVSNITTSKILLE.search(cv)
+    hode = cv[: avsnitt.start()] if avsnitt else cv
     linjer = [linje.strip() for linje in hode.splitlines() if linje.strip()]
     har_cv_tittel = bool(linjer and linjer[0].casefold() in _CV_TITLER)
     if har_cv_tittel:
@@ -133,16 +134,17 @@ def _cv_navn(cv: str) -> str | None:
     if len(linjer) < 2 or not _NAVN.fullmatch(linjer[0]):
         return None
     kandidat = linjer[0]
-    if any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in linjer[1:4]):
+    # En overskrift mellom navn og kontaktfelt skal ikke skjule navnet.
+    kontakt = [linje for linje in linjer[1:6] if not _CV_INNHOLD.fullmatch(linje)]
+    if any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in kontakt):
         return kandidat
-    if (
-        har_cv_tittel
-        and _KONTAKTLINJE.fullmatch(linjer[1])
-        and all(ledd[0].isupper() for ledd in kandidat.split())
+    # Telefon alene er for svakt til å bruke kandidaten som signatur:
+    # «Senior Utvikler» kan være en stillingstittel, men bør ikke sendes videre.
+    if til_rensing and har_cv_tittel and any(
+        _KONTAKTLINJE.fullmatch(linje) for linje in kontakt
     ):
         return kandidat
     return None
-
 
 def _fjern_postadresser(cv: str) -> str:
     if seksjon := _CV_INNHOLD.search(cv):
@@ -236,7 +238,7 @@ class ApiAdapter:
         data = asdict(grunnlag)
         cv = _KONTAKTLINJE.sub("", _fjern_postadresser(grunnlag.cv))
         cv = _NAVNEFELT.sub("", cv)
-        navn = _cv_navn(grunnlag.cv)
+        navn = _cv_navn(grunnlag.cv, til_rensing=True)
         if navn:
             cv = cv.replace(navn, "[navn fjernet]")
         data["cv"] = _EPOST.sub("[e-post fjernet]", cv)
