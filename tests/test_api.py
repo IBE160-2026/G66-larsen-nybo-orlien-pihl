@@ -639,7 +639,7 @@ def test_umerket_postadresse_etter_blanklinje_fjernes(overskrift):
 @pytest.mark.parametrize(
     ("cv", "signatur"),
     [
-        pytest.param(CV_MED_KONTAKTFELT, "Ola B. Nordmann", id="lokalt-cv-navn"),
+        pytest.param(CV_MED_KONTAKTFELT, "[ditt navn]", id="telefon-alene-ikke-signatur"),
         pytest.param(
             CV_MED_KONTAKTFELT.replace("Ola B. Nordmann\n", ""),
             "[ditt navn]",
@@ -846,3 +846,31 @@ def test_cv_personvern_beholder_erfaring_som_starter_med_telefonord(erfaring):
         Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
     )["cv"]
     assert erfaring in sendt
+
+
+@pytest.mark.parametrize(
+    "cv",
+    [
+        "Ola Nordmann\nUtdanning\nola@x.no",
+        "Ola Nordmann\nKompetanse: Python\nGateveien 3, 0123 Oslo",
+    ],
+)
+def test_cv_personvern_navnet_fjernes_selv_med_seksjonsoverskrift_mellom(cv):
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Ola Nordmann" not in sendt
+    assert "[navn fjernet]" in sendt
+
+
+def test_cv_personvern_stillingstittel_med_telefon_blir_ikke_signatur():
+    cv = "Curriculum Vitae\nSenior Utvikler\nTlf 91234567"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Senior Utvikler" not in sendt
+    assert "91234567" not in sendt
+    assert api._cv_navn(cv) is None
+    assert api._signer(
+        "Jeg søker stillingen.\n\nVennlig hilsen\n[ditt navn]", cv
+    ).endswith("Vennlig hilsen\n[ditt navn]")
