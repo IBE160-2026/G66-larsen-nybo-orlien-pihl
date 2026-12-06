@@ -68,3 +68,26 @@ Merge PR #128 (logg-PR) og slette den gamle grenen `logg-helle-ny-review-pr78`.
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-06 kl. 12:01 — Helle Hoggen Nybø
+
+### Oppgave
+Helle ba om en forklaring av reviewen på PR #127 (testplanen for #40) og et forslag til løsning for hver kommentar. Ingenting skulle endres før hun sa ok. Etterpå skulle testene kjøres, og endringene committes og pushes til samme branch.
+
+### Plan
+- Leste reviewen til Eli1409 (godkjent, fire forslag, ingen kommentarer på kodelinjene) med `gh pr view 127 --comments` og PR-API-et.
+- Kontrollerte forslagene mot README og PR-ene: `## Konfigurasjon` står på linje 116, etter «Installasjon og oppstart» (linje 24). #97 og #102 endret bare steg 1–3, «Kjente begrensninger» og nettlesertestene. #103 ble merget 6.12 kl. 07:17.
+- Viste forslagene først. Helle sa ok til alle fire.
+
+### Resultat
+- `_bmad-output/implementation-artifacts/testrapport.md`:
+  1. Ny rad sist i tabell 1: «Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`?» Med «før oppstart» blir det registrert som avvik hvis seksjonens plassering forvirrer.
+  2. Ny rad i resultattabellen: «Terminal (PowerShell, Git Bash, Terminal på macOS)».
+  3. Regelen om testansvarlig sier nå at Helle ikke har skrevet installasjonsdelen av README (Forutsetninger, Installasjon og oppstart, Konfigurasjon). Hun har endret beskrivelsen av stegene og nettlesertestene (#97, #102) og reviewet #103. Det er mer presist enn Elis forslag, fordi del 4 tester nettlesertestene.
+  4. Punktet under «Før start» er delt i to: #103 er krysset av, og «resten av 7.12-versjonen» står igjen.
+- `uv run pytest`: 875 bestått, 8 hoppet over. `ruff check` og `ruff format --check` er grønne.
+- Commit 4146fba er pushet til `gh-40-testplan-installasjonstest` (PR #127).
+
+### Åpne punkter
+- PR #127: svare Eli på reviewen og merge
+- Installasjonstesten 8.12: følg med på om det er tydelig at `.env` ikke trengs, siden Konfigurasjon står etter oppstart i README. Er det uklart, flytt eller henvis i README.
