@@ -79,7 +79,12 @@
 - [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — avklar eier av story 3.5 (epics: Elisabeth/#35, arbeidsfordeling: Helle)
 - [ ] 2026-12-03 [readme-del-2](979-2026-12-03-15-07-36-readme-del-2.md) — oppdater README med resultatet fra #38 (ekte modell) når kjøringen er gjort
 - [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — løs konfliktene i #100 og #103 når #97 og #102 er merget (løst 2026-12-03: 6d52d31 og 78f83c7)
-- [ ] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README
+- [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README (rettet i #103, 14335b9)
 - [x] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig (gjort 2026-12-03: Elisabethkorlien er slettet, og stikkprøver fra 18.10 til 3.12 er koblet til Eli1409)
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
 - [ ] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast
+- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114
+- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge
+- [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — ny review av #99 når testene sjekker vert, TLS og frist (godkjent 2026-12-06)
+- [x] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — sett 5.4 til done i sprint-status.yaml (#39 er lukket) (i PR #131)
+- [ ] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — få gruppa til å bekrefte personvernvalget for #124 (tre [Decision]-punkter i #125), og før det inn som beslutning
