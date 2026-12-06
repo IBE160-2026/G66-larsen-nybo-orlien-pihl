@@ -113,7 +113,8 @@ def apne_erstatt_dialogen(page: Page):
     page.locator("#lag-tekst").click()
     dialog = page.locator("dialog#erstatt")
     expect(dialog).to_be_visible()
-    assert dialog.evaluate("dialog => dialog.matches(':modal')")
+    # Serveren viser dialogen åpen før dialog.js har gjort den modal, så testen venter på det
+    page.wait_for_function("() => document.querySelector('dialog#erstatt').matches(':modal')")
     return dialog
 
 
@@ -216,7 +217,7 @@ def test_dialogen_endre_cv_eller_annonse(side):
     def apne_fra(lenke):
         lenke.click()
         expect(dialog).to_be_visible()
-        assert dialog.evaluate("dialog => dialog.matches(':modal')")
+        page.wait_for_function("() => document.querySelector('dialog#endre').matches(':modal')")
         expect(dialog.get_by_role("button", name="Avbryt")).to_be_focused()
 
     apne_fra(endre)
