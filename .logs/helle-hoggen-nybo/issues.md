@@ -159,3 +159,4 @@
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127: merge når Eli har sett svaret (svar gitt 2026-12-06)
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — installasjonstesten 8.12: er det tydelig at `.env` ikke trengs, når Konfigurasjon står etter oppstart i README? Hvis ikke, rett README
 - [ ] 2026-12-06 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126: merge (godkjent av Eli, presiseringen er lagt inn i aba0cfc)
+- [ ] 2026-12-06 [review-pr131](967-2026-12-06-12-20-29-review-pr131.md) — PR #131 og #118: den som merger sist, løser konflikten på `last_updated` i `sprint-status.yaml` (behold nyeste dato)
