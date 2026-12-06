@@ -239,7 +239,7 @@ Under hvert krav som mangler dokumentasjon, kan brukeren skrive et kort, valgfri
 Når alle kompetansekravene er dokumentert, sier Supersøker det og lar brukeren gå rett til omskrivingsvalget.
 
 **Konsekvenser (testbare):**
-- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg teksttype og trykk «Lag tekst».» og ingen svarfelt.
+- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» og ingen svarfelt.
 - Meldingen krever minst ett kompetansekrav. Ansettelsesvilkår omfattes ikke.
 
 ### 4.4 Teksten

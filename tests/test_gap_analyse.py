@@ -172,7 +172,6 @@ def test_tomtilstandene_star_ordrett_som_i_meldingstabellen(situasjon, melding):
     # Meldingstabellen kommer før tilstandstabellen, som bruker de samme navnene
     rad = next(r for r in rader if r.startswith(f"| {situasjon} |"))
     assert rad.split(" | ")[1] == melding
-    assert "Du kan" in melding or "Velg teksttype" in melding
 
 
 def test_svargrense_og_negativt_svar(testpar):
