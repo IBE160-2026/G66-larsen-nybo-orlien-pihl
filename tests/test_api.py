@@ -864,3 +864,29 @@ def test_cv_personvern_stillingstittel_med_telefon_blir_ikke_signatur():
     assert api._signer("Jeg søker stillingen.\n\nVennlig hilsen\n[ditt navn]", cv).endswith(
         "Vennlig hilsen\n[ditt navn]"
     )
+
+
+@pytest.mark.parametrize(
+    "postnummer",
+    ["1899", "1900", "2099", "2100", "5003"],
+)
+@pytest.mark.parametrize("overskrift", ["Erfaring\n", ""])
+def test_cv_personvern_fjerner_tvetydig_postadresse_uansett_postnummer(
+    postnummer, overskrift
+):
+    adresse = f"Solsiden 12, {postnummer} Testby"
+    cv = f"Curriculum Vitae\n\n{overskrift}{adresse}\nPython 3, 2020 Oslo kommune"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert adresse not in sendt
+    assert "Python 3, 2020 Oslo kommune" in sendt
+
+
+@pytest.mark.parametrize("overskrift", ["Arbeidserfaring\n", ""])
+def test_cv_personvern_beholder_dokumentert_teknologierfaring(overskrift):
+    cv = f"Curriculum Vitae\n\n{overskrift}Python 3, 2020 Oslo kommune"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Python 3, 2020 Oslo kommune" in sendt
