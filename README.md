@@ -115,7 +115,7 @@ uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 
 - Omlasting før kvittering testes i nettleseren for steg 2 og 3, og fokus ved feil for steg 1 (se «Nettlesertester»). «Kopier tekst» testes i nettleseren, også når utklippstavlen avviser (se «Nettlesertester»).
 - Uten JavaScript står dialogen «Erstatt teksten» i siden i stedet for over den. «Behold teksten» lukker den også da. Når dialogen vises, er adressen `/tekst` (svaret på skjemaet), så en sideoppdatering ber om å sende skjemaet på nytt og viser dialogen igjen, uten modellkall.
-- I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
+- I mock-modus signeres brevet alltid med navnet i testparet. API-adapteren (story 4.1) signerer med navnet fra CV-en når den finner et tydelig navn, og ellers med «Vennlig hilsen [ditt navn]».
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
