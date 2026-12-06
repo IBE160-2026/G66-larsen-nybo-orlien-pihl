@@ -67,10 +67,11 @@
 #   4-5-ekte-modell-mot-fasit-med-testrapport: #38, planlagt 8.–11.12
 #   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
 #   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
-#   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103
+#   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: forhåndssjekk og sjekkliste i PR #114 (utkast)
+#   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103 (merget 06.12.2026)
 
 generated: 12-03-2026 11:49
-last_updated: 12-03-2026 15:54
+last_updated: 12-06-2026 08:29
 project: Supersøker
 project_key: NOKEY
 tracking_system: file-system
@@ -118,8 +119,8 @@ development_status:
   epic-5: in-progress
   5-1-automatiske-tester-av-kjerneflyten-i-mock: done
   5-2-nettlesertest-av-kjerneflyten: done
-  5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: backlog
-  5-4-komplett-readme: in-progress
+  5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: in-progress
+  5-4-komplett-readme: done
   5-5-installasjonstest-på-en-annen-pc: backlog
   5-6-sluttsjekk-mot-sensorveiledningen: backlog
   epic-5-retrospective: optional
