@@ -80,7 +80,102 @@ Ikke gjennomført ennå (story 5.3, #37).
 
 ## Installasjonstest
 
-Ikke gjennomført ennå (story 5.5, #40).
+Ikke gjennomført ennå (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle tester 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Resultatet føres i tabellene under hver del.
+
+### Testplan
+
+Planen har ingen installasjonskommandoer. Alt som gjøres på test-PC-en, skal komme fra README, ellers tester vi planen og ikke README.
+
+**Regler**
+
+- Bare README. Ingen hjelp fra gruppa, ingen KI-assistent og ikke egen kunnskap om prosjektet.
+- Står ikke noe i README, gjetter vi ikke. Det regnes som avvik, og vi noterer hva som måtte til for å komme videre.
+- Testansvarlig kjenner appen fra før. Hun har ikke skrevet installasjonsdelen av README (Forutsetninger, Installasjon og oppstart, Konfigurasjon), men har endret beskrivelsen av stegene og nettlesertestene (#97, #102) og reviewet #103. Det skal stå i resultatet.
+
+**Før start**
+
+- [x] PR #103 (README del 2, #39) er merget til `main`
+- [ ] Resten av 7.12-versjonen er merget til `main`
+- [ ] Commit-hashen er notert, og commit byttes ikke underveis
+- [ ] Test-PC-en har ikke prosjektet, uv, `.env` eller API-nøkkel fra før
+- [ ] Det som alt er installert (Git, uv, Node, Python), er notert
+
+**1. Installasjon og oppstart.** README følges ovenfra. Én rad per steg, fylt inn underveis. «Kommando» er det som faktisk ble kjørt.
+
+| Steg i README | Start | Slutt | Kommando | Virket? | Avvik |
+|---|---|---|---|---|---|
+| Introen: går det fram hva appen gjør? | | | – | | |
+| Forutsetninger: Git | | | | | |
+| Forutsetninger: installer uv, åpne ny terminal | | | | | |
+| Forutsetninger: Node.js (valgfritt) | | | | | |
+| Klon repoet | | | | | |
+| `uv sync` | | | | | |
+| Start appen | | | | | |
+| Åpne adressen: mock-stripen vises | | | – | | |
+| Stopp appen med Ctrl+C | | | | | |
+| Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`? | | | – | | |
+
+**2. Kjerneflyten med testbrukeren og testpar 1** (akseptansekriteriet i story 5.5)
+
+- [ ] Logg inn med testbrukeren fra README
+- [ ] Steg 1: CV og annonse for testpar 1, «Analyser kravene», kontroller stilling og arbeidsgiver, send igjen
+- [ ] Steg 2: gap-analysen viser krav som mangler og krav med sitat fra CV-en
+- [ ] Steg 2: svar på kravet som mangler, velg teksttype, «Lag tekst»
+- [ ] Steg 3: teksten kan redigeres og lagres i økten, og «Kopier tekst» virker
+- [ ] Logg ut
+- [ ] Feil passord og én tom eller ugyldig verdi i steg 1 gir forståelige feilmeldinger
+- [ ] Sideoppdatering i steg 2 eller 3 beholder dataene
+
+Feil i selve appen er ikke README-avvik, men føres som funn i en issue eller i `deferred-work.md`.
+
+**3. Tester og kodestil**
+
+| Fra README | Kjørt? | Resultat (bestått / hoppet over / feilet) | Tid | Avvik |
+|---|---|---|---|---|
+| `uv run pytest` | | | | |
+| Kodestil og formatering (Ruff) | | | | |
+| Kjerneflyttestene («Testdata i mock-modus») | | | | |
+
+- [ ] `uv run pytest` kjører uten feil, uten nøkkel og uten nettleser
+- [ ] Hoppes tester over, står grunnen i README (for eksempel at Node mangler)
+
+**4. Til slutt, valgfritt: nettlesertestene.** Tas først når kravene i story 5.5 over er sjekket, og bare hvis tid og nett tillater det. Første gang lastes rundt 200 MB ned. Resultatet registreres uansett, også «ikke kjørt» med grunn.
+
+| Fra README | Kjørt? | Resultat eller grunn til «ikke kjørt» | Tid | Avvik |
+|---|---|---|---|---|
+| Installer Chromium | | | | |
+| Kjør nettlesertestene | | | | |
+
+### Resultat
+
+Feltene er de som story 5.5 og NFR-7 krever.
+
+| Felt | Verdi |
+|---|---|
+| Dato | |
+| Testansvarlig | Helle |
+| Operativsystem | |
+| Terminal (PowerShell, Git Bash, Terminal på macOS) | |
+| Versjoner (Git, uv, Python, Node, nettleser) | |
+| Commit | |
+| Kommandoer | Se tabellene over |
+| Tidsbruk (totalt, og til appen kjørte) | |
+| Avvik | |
+| Resultat (også nettlesertestene) | |
+
+Etter testen:
+
+- [ ] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter
+- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103)
+- [ ] Hvert avvik er rettet i README på egen branch med PR
+- [ ] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
+- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket
+
+**Gjentak etter retting**
+
+| Dato | Commit | Steg som ble gjentatt | Resultat |
+|---|---|---|---|
+| | | | |
 
 ## Kostnader
 
