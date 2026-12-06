@@ -141,3 +141,4 @@
 - source_spec: `spec-gh-37-skjermleser-feil-og-piler.md`
   summary: Statusmeldinger som vises etter en full sideinnlasting («Du ble logget ut etter 30 minutter uten aktivitet», «Eksempelet er lagt inn»), blir trolig ikke lest opp av skjermleser, av samme grunn som F-2.
   evidence: Funnet i KI-gjennomgangen av F-2-rettingen 2026-12-06. Det er informasjon, ikke feil, så «Feil: » i tittelen passer ikke. Ikke kontrollert med Skjermleser. Uverifisert alvorlighet: lav til medium. Kan kontrolleres ved å la økten utløpe og lytte på innloggingssiden.
+  status: Delvis kontrollert 2026-12-06 (Elisabeth, Edge 157 og Skjermleser). «Eksempelet er lagt inn» leses opp etter sideinnlastingen, så den er ikke et funn. Utløpsmeldingen på innloggingssiden er ikke kontrollert.
