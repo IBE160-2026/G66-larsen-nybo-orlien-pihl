@@ -89,6 +89,7 @@
 - [x] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — sett 5.4 til done i sprint-status.yaml (#39 er lukket) (i PR #131)
 - [ ] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — få gruppa til å bekrefte personvernvalget for #124 (tre [Decision]-punkter i #125), og før det inn som beslutning
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — før F-2/F-3 (etter #134), F-4 (etter #135) og F-1 (etter #118) som rettet i testrapporten, og ta #114 ut av utkast
-- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — løs konflikten i deferred-work.md mellom #134 og #135, og kryss av kildekontroll-punktet når #135 og #136 er merget
+- [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — løs konflikten i deferred-work.md mellom #134 og #135 (løst 2026-12-06)
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — refleksjonsrapporten: eget designbidrag i 2.2, ny 3.2 (samarbeid), og eksemplene F-2–F-4 i 3.3/4.2 (etter merge av #86)

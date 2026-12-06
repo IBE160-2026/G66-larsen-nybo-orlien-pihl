@@ -37,9 +37,14 @@ Gjennomføre sjekklisten M-1–M-19 for story 5.3 (#37) i Edge med Skjermleser, 
   - Mangler: 3.2 finnes ikke (nummereringen hopper fra 3.1 til 3.3), og to [FYLL INN]-felt i 2.2 og 3.1.
   - Nye eksempler til 3.3 og 4.2 (fra i dag): F-2 viser at automatiske tester ikke er nok. F-3 viser at KI-gjennomgang fant feil i KI-kode. Den ustabile testen fantes også på `main`. F-4 viser at plandokumentene oppdateres.
   - Statusene i 2.1 og 2.4 oppdateres til slutt, etter #38.
+- **Etter at loggen ble skrevet:** Helle godkjente #131 og #135, og begge er merget.
+  - Helles tre forslag i #135 ble tatt med før merge: «Velg hva slags tekst du vil ha», samme ord som valget i steg 2, ført i `.memlog.md`. Kontrollskriptet sjekker hele T-8-teksten. Overflødig assert er fjernet.
+  - Prøvd sammen med #136: kontrollen består, og en feil T-8-tekst avvises.
+  - En stash midt i en prøvesammenslåing tok med seg filer fra #136. Disse ble tilbakestilt for hånd før commit.
+  - Konflikten i `deferred-work.md` i #134 er løst ved å beholde begge punktene (878 tester består).
 
 ### Åpne punkter
-- Når #134 og #114 er merget: før F-2 og F-3 som rettet i testrapporten. Når #135 er merget: F-4 og vedtak 18. Når #118 er rettet og merget: F-1. Ta så #114 ut av utkast.
-- Løs konflikten i `deferred-work.md` mellom #134 og #135 (begge legger til nederst). Kryss av kildekontroll-punktet når #135 og #136 er merget.
+- Når #134 og #114 er merget: før F-2 og F-3 som rettet i testrapporten. F-4 kan føres som rettet nå (#135 er merget). Når #118 er rettet og merget: F-1. Ta så #114 ut av utkast.
+- Kryss av kildekontroll-punktet i `deferred-work.md` når #136 er merget.
 - Meldingen om utløpt økt på innloggingssiden er ikke kontrollert med Skjermleser (utsatt i `deferred-work.md`).
 - Refleksjonsrapporten: skriv eget designbidrag i 2.2 og 3.2 (samarbeid), og legg inn eksemplene fra i dag, etter at #86 er merget.
