@@ -152,6 +152,29 @@ def test_tomtilstander(testpar, vilkar, melding):
     assert not analyse.dokumentert
 
 
+MELDINGSTABELL = (
+    Path(__file__).parents[1]
+    / "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md"
+)
+
+
+@pytest.mark.parametrize(
+    ("situasjon", "melding"),
+    [
+        ("Ingen krav", INGEN_KRAV),
+        ("Bare vilkår", BARE_VILKAR),
+        ("Alt dokumentert", ALLE_DOKUMENTERT),
+    ],
+)
+def test_tomtilstandene_star_ordrett_som_i_meldingstabellen(situasjon, melding):
+    """Tomtilstandene sier også hva brukeren kan gjøre videre (NFR-3, vedtak 18 og F-4)."""
+    rader = MELDINGSTABELL.read_text(encoding="utf-8").splitlines()
+    # Meldingstabellen kommer før tilstandstabellen, som bruker de samme navnene
+    rad = next(r for r in rader if r.startswith(f"| {situasjon} |"))
+    assert rad.split(" | ")[1] == melding
+    assert "Du kan" in melding or "Velg teksttype" in melding
+
+
 def test_svargrense_og_negativt_svar(testpar):
     raasvar, grunnlag = testpar
     analyse = valider_analyse(raasvar, **grunnlag)
