@@ -9,9 +9,9 @@ En person som ikke kjenner prosjektet, skal kunne installere appen bare etter RE
 ## Stories
 
 - Story 5.1: Automatiske tester av kjerneflyten i mock (ferdig)
-- Story 5.2: Nettlesertest av kjerneflyten (Elisabeth)
-- Story 5.3: Manuell kontroll av tilgjengelighet og bredder (Helle)
-- Story 5.4: Komplett README (Elisabeth)
+- Story 5.2: Nettlesertest av kjerneflyten (ferdig)
+- Story 5.3: Manuell kontroll av tilgjengelighet og bredder (Elisabeth, overtatt fra Helle 3.12)
+- Story 5.4: Komplett README (ferdig)
 - Story 5.5: Installasjonstest på en annen PC (Helle)
 - Story 5.6: Sluttsjekk mot sensorveiledningen (felles)
 
