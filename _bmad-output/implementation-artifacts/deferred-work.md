@@ -138,3 +138,6 @@
 - source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
   summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
   evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.
+- source_spec: none
+  summary: `uv run --no-cache tests/testgrunnlag/kontroller.py` feiler på `main` med «Endret kilde: tests/fixtures/job-applications/README.md», fordi README-en til testparene ble endret med vilje i #27 og #56 etter at sjekksummen ble registrert i `kildegrunnlag.json`.
+  evidence: Funnet 2026-12-06 da F-4 endret T-8-fasiten. Testdataene er uendret. Bare README-en avviker. Gruppa velger om sjekksummen skal registreres på nytt med begrunnelse, eller om README-en skal ut av kildekontrollen. Påvirker ikke `uv run pytest`. Alvorlighet: lav, men sensor kan kjøre kommandoen fra kontrollrapporten.
