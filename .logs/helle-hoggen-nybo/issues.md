@@ -156,5 +156,5 @@
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127 (testplanen for #40) trenger én review før merge (løst 2026-12-06: godkjent av Eli1409)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — når #128 er merget: slett den gamle grenen `logg-helle-ny-review-pr78` på GitHub (løst 2026-12-05)
 - [ ] 2026-12-06 [review-pr135](968-2026-12-06-11-45-41-review-pr135.md) — #135: følge opp om Elisabeth tar forslagene fra reviewen (ordet «teksttype» i meldingen og `startswith` i `kontroller.py`)
-- [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127: svare Eli på reviewen og merge
+- [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127: merge når Eli har sett svaret (svar gitt 2026-12-06)
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — installasjonstesten 8.12: er det tydelig at `.env` ikke trengs, når Konfigurasjon står etter oppstart i README? Hvis ikke, rett README

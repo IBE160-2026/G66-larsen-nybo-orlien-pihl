@@ -87,7 +87,8 @@ Helle ba om en forklaring av reviewen på PR #127 (testplanen for #40) og et for
   4. Punktet under «Før start» er delt i to: #103 er krysset av, og «resten av 7.12-versjonen» står igjen.
 - `uv run pytest`: 875 bestått, 8 hoppet over. `ruff check` og `ruff format --check` er grønne.
 - Commit 4146fba er pushet til `gh-40-testplan-installasjonstest` (PR #127).
+- Helle ba om svar til Eli før merge. Kommentaren i PR #127 lister de fire endringene, begrunner at punkt 1 og 3 er litt utvidet fra forslagene, og sier at PR-en merges når Eli har sett på den: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/127#issuecomment-7456319078
 
 ### Åpne punkter
-- PR #127: svare Eli på reviewen og merge
+- PR #127: merge når Eli har sett svaret
 - Installasjonstesten 8.12: følg med på om det er tydelig at `.env` ikke trengs, siden Konfigurasjon står etter oppstart i README. Er det uklart, flytt eller henvis i README.
