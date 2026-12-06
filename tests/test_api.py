@@ -810,9 +810,7 @@ def test_terminalovelsen_bruker_bare_fiktiv_transport(monkeypatch, capsys):
 )
 def test_cv_personvern_fjerner_gateadresser_med_vei_alle_og_nbsp(adresse):
     cv = f"Curriculum Vitae\nErfaring\n{adresse}\nPython 3, 2020 Oslo kommune"
-    sendt = api.ApiAdapter._grunnlag(
-        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
-    )["cv"]
+    sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert adresse not in sendt
     assert "Python 3, 2020 Oslo kommune" in sendt
 
@@ -829,9 +827,7 @@ def test_cv_personvern_fjerner_gateadresser_med_vei_alle_og_nbsp(adresse):
 )
 def test_cv_personvern_fjerner_telefon_med_nbsp_og_uten_kolon(kontaktlinje):
     cv = f"Curriculum Vitae\n{kontaktlinje}\n\nErfaring\nPython 3, 2020 Oslo kommune"
-    sendt = api.ApiAdapter._grunnlag(
-        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
-    )["cv"]
+    sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert "91234567" not in sendt
     assert "Python 3, 2020 Oslo kommune" in sendt
 
@@ -842,9 +838,7 @@ def test_cv_personvern_fjerner_telefon_med_nbsp_og_uten_kolon(kontaktlinje):
 )
 def test_cv_personvern_beholder_erfaring_som_starter_med_telefonord(erfaring):
     cv = f"Curriculum Vitae\n\nErfaring\n{erfaring}"
-    sendt = api.ApiAdapter._grunnlag(
-        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
-    )["cv"]
+    sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert erfaring in sendt
 
 
@@ -856,21 +850,17 @@ def test_cv_personvern_beholder_erfaring_som_starter_med_telefonord(erfaring):
     ],
 )
 def test_cv_personvern_navnet_fjernes_selv_med_seksjonsoverskrift_mellom(cv):
-    sendt = api.ApiAdapter._grunnlag(
-        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
-    )["cv"]
+    sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert "Ola Nordmann" not in sendt
     assert "[navn fjernet]" in sendt
 
 
 def test_cv_personvern_stillingstittel_med_telefon_blir_ikke_signatur():
     cv = "Curriculum Vitae\nSenior Utvikler\nTlf 91234567"
-    sendt = api.ApiAdapter._grunnlag(
-        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
-    )["cv"]
+    sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert "Senior Utvikler" not in sendt
     assert "91234567" not in sendt
     assert api._cv_navn(cv) is None
-    assert api._signer(
-        "Jeg søker stillingen.\n\nVennlig hilsen\n[ditt navn]", cv
-    ).endswith("Vennlig hilsen\n[ditt navn]")
+    assert api._signer("Jeg søker stillingen.\n\nVennlig hilsen\n[ditt navn]", cv).endswith(
+        "Vennlig hilsen\n[ditt navn]"
+    )

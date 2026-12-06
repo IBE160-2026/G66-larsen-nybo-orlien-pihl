@@ -140,11 +140,10 @@ def _cv_navn(cv: str, *, til_rensing: bool = False) -> str | None:
         return kandidat
     # Telefon alene er for svakt til å bruke kandidaten som signatur:
     # «Senior Utvikler» kan være en stillingstittel, men bør ikke sendes videre.
-    if til_rensing and har_cv_tittel and any(
-        _KONTAKTLINJE.fullmatch(linje) for linje in kontakt
-    ):
+    if til_rensing and har_cv_tittel and any(_KONTAKTLINJE.fullmatch(linje) for linje in kontakt):
         return kandidat
     return None
+
 
 def _fjern_postadresser(cv: str) -> str:
     if seksjon := _CV_INNHOLD.search(cv):
