@@ -219,6 +219,7 @@ def test_lag_tekst_gir_steg_3_med_overskriftsfokus_en_gang(klient, modell):
     linje = side.en("div", "handlingslinje")
     assert [a.tekst for a in linje.finn("a")] == ["← Endre svar eller tekstvalg"]
     assert linje.en("a").attributter["href"] == "/gap-analyse?via=steg"
+    assert linje.en("a").en("span").attributter["aria-hidden"] == "true"
     assert [s.attributter["src"] for s in side.finn("script")] == [
         "/static/handlingslinje.js",
         "/static/lagring.js",
@@ -721,6 +722,7 @@ def test_ugyldig_svar_gir_422_pa_steg_2_uten_kall(klient, modell, tilfelle):
         side = les(respons.text)
         felt = side.med_id("svar-1")
         assert UTDATERT not in side.tekst
+        assert side.en("title").tekst == "Feil: Gap-analyse – Supersøker"
         if tilfelle == "for-langt":
             assert felt.raatekst.removeprefix("\n") == langt
             assert felt.attributter["aria-invalid"] == "true"

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% from "makroer/melding.html" import melding %}
 
+{% set feil_i_tittel = true %}
+
 {% block title %}Forespørselen kunne ikke godkjennes – Supersøker{% endblock %}
 
 {% block bruker %}{% if epost %}{% include "logg_ut.html" %}{% endif %}{% endblock %}

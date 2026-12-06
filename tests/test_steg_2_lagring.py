@@ -245,6 +245,7 @@ def test_omlasting_etter_fristen_viser_lagringsfeilen_med_fokus(flyt, monkeypatc
     side = les(klient.get("/gap-analyse").text)
     feil = side.med_id("svar-lagringsfeil")
     assert feil.tekst == lagring.LAGRINGSFEIL
+    assert side.en("title").tekst == "Feil: Gap-analyse – Supersøker"
     assert [e.attributter.get("id") for e in side.alle() if "autofocus" in e.attributter] == [
         "svar-lagringsfeil"
     ]
@@ -256,6 +257,7 @@ def test_vanlig_omlasting_flytter_ikke_fokus(flyt):
     side = les(klient.get("/gap-analyse").text)
     assert side.med_id("svar-lagringsfeil").tekst == ""
     assert [e for e in side.alle() if "autofocus" in e.attributter] == []
+    assert side.en("title").tekst == "Gap-analyse – Supersøker"
 
 
 def test_lagringsfeil_og_stegbytte_gir_bare_ett_autofokus(flyt, monkeypatch):

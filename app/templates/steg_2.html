@@ -5,6 +5,7 @@
 
 {% set aktivt_steg = 2 %}
 {% set steg_lenker = {1: endre_url, 3: steg_3_url} %}
+{% set feil_i_tittel = svarfeil or har_feltfeil or modellfeil or lagringsfeil %}
 {# Autolagringen gjelder også tekstvalget. Svarfelt å lagre finnes bare når krav mangler. #}
 {% set svarfelt_lagres = svar_url and analyse.mangler %}
 
@@ -174,14 +175,14 @@
 {% endblock %}
 
 {% block handlingslinje %}
-{% if endre_url %}<a class="knapp-sekundar" id="endre-grunnlag" href="/gap-analyse?endre" data-vent-pa-svar>← Endre CV eller annonse</a>{% endif %}
+{% if endre_url %}<a class="knapp-sekundar" id="endre-grunnlag" href="/gap-analyse?endre" data-vent-pa-svar><span aria-hidden="true">←</span> Endre CV eller annonse</a>{% endif %}
 {% if svarfelt_lagres %}
 <button class="knapp-sekundar" type="submit" form="gap-svar">Lagre svar</button>
 {% endif %}
 {% if forsok_id %}
 <button class="knapp-sekundar" type="submit" form="gap-svar" formaction="{{ tekst_url }}" name="forsok_id" value="{{ forsok_id }}" data-lag-tekst>Prøv igjen</button>
 {% endif %}
-<button class="knapp-primar" id="lag-tekst" type="submit" form="gap-svar" formaction="{{ tekst_url }}" data-lag-tekst>Lag tekst →</button>
+<button class="knapp-primar" id="lag-tekst" type="submit" form="gap-svar" formaction="{{ tekst_url }}" data-lag-tekst>Lag tekst <span aria-hidden="true">→</span></button>
 <span class="skjult" id="tekststatus" role="status"></span>
 {% endblock %}
 
@@ -232,7 +233,7 @@
     const knapper = document.querySelectorAll('button[form="gap-svar"]');
     const lagKnapp = document.getElementById("lag-tekst");
     const status = document.getElementById("tekststatus");
-    const knappetekst = lagKnapp.textContent;
+    const knappeinnhold = [...lagKnapp.childNodes];
     let lager = false;
 
     function visVenting(pagar) {
@@ -240,7 +241,8 @@
       for (const knapp of knapper) knapp.disabled = pagar;
       for (const felt of skjema.querySelectorAll("textarea")) felt.readOnly = pagar;
       skjema.querySelector(".valggruppe").disabled = pagar;
-      lagKnapp.textContent = pagar ? "Lager tekst …" : knappetekst;
+      if (pagar) lagKnapp.textContent = "Lager tekst …";
+      else lagKnapp.replaceChildren(...knappeinnhold);
       status.textContent = pagar ? "Lager tekst …" : "";
     }
 
