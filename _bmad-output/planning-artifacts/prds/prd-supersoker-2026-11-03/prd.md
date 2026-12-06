@@ -2,7 +2,7 @@
 title: "PRD: Supersøker - AI CV & Job Application Assistant"
 status: final
 created: 2026-11-03
-updated: 2026-11-25
+updated: 2026-12-06
 ---
 
 # PRD: Supersøker - AI CV & Job Application Assistant
@@ -200,7 +200,7 @@ Supersøker trekker ut kravene i annonsen. Kompetansekrav, ønsker og «vi ser e
 - For hvert testpar finner gap-analysen alle kravene i fasiten, og ingen krav som ikke står i annonsen.
 - Ansettelsesvilkår vises uten kompetansestatus, uten svarfelt og utenfor opptellingen.
 - Uten tydelige krav eller vilkår vises «Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt.» Brukeren kan lage begge resultattyper etter FR-9 og FR-18, uten oppdiktede krav og uten påstand om at alle krav er dokumentert.
-- Finnes bare ansettelsesvilkår, vises de og meldingen «Vi fant ingen tydelige kompetansekrav i annonsen.» Brukeren kan rette annonsen eller lage tekst etter samme regler.
+- Finnes bare ansettelsesvilkår, vises de og meldingen «Vi fant ingen tydelige kompetansekrav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt.» Brukeren kan lage tekst etter samme regler.
 
 #### FR-11: Vise dokumenterte krav med kilde
 
@@ -239,7 +239,7 @@ Under hvert krav som mangler dokumentasjon, kan brukeren skrive et kort, valgfri
 Når alle kompetansekravene er dokumentert, sier Supersøker det og lar brukeren gå rett til omskrivingsvalget.
 
 **Konsekvenser (testbare):**
-- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en.» og ingen svarfelt.
+- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg teksttype og trykk «Lag tekst».» og ingen svarfelt.
 - Meldingen krever minst ett kompetansekrav. Ansettelsesvilkår omfattes ikke.
 
 ### 4.4 Teksten
@@ -557,8 +557,9 @@ Vedtakene er innarbeidet i kravene. Begrunnelse og hvem som besluttet står i [.
 | 15 | Appen er laget for datamaskin; ingen mobil- eller nettbrettvisning i v1 | v1 | NFR-2, §6, §7.3 |
 | 16 | Bør-punktene fra vedtak 10 avgjøres: 25-minuttersvarselet utsettes, serverens avvisning av duplikater og ignorering av sene svar blir del av v1. Betalte modellkall styres av én ansvarlig med automatisk reservasjon og sperre før hvert kall; ukjent restbudsjett sperrer betalt modus. Den felles kostnadsoversikten føres i et Teams-dokument utenfor appen, så bare brukerkontoen lagres permanent | v1 | FR-22, FR-23, FR-30, NFR-6, §7.2, §7.3, T-6, T-10 |
 | 17 | Passord har minst 8 og høyst 256 tegn, og ingen andre regler. Taket hindrer at Argon2id-hashing av svært lange passord binder opp serveren. Dette presiserer FR-1, som tidligere bare satte en nedre grense | v1 | FR-1, FR-2 |
+| 18 | Meldingene for «bare vilkår» og «alle krav dokumentert» sier også hva brukeren kan gjøre videre (NFR-3). Funnet i den manuelle kontrollen i story 5.3 (F-4) | v1 | FR-10, FR-14, NFR-3, T-8 |
 
-Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en.
+Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en. Vedtak 18 ble foreslått av Elisabeth 2026-12-06 etter funn F-4 i den manuelle kontrollen (story 5.3), og godkjennes av gruppa i pull requesten.
 
 ## 10. Antakelser
 
