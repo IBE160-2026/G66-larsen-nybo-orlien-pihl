@@ -43,4 +43,6 @@
 
 - [x] 2026-12-01 [Verifisering av PR #66](991-2026-12-01-08-47-36-verifisering-pr66.md) — Bind filuttrekk og modellkall til økt og revisjon, håndter adapterfeil og håndhev PDF-fristen også på siste side. (Løst i PR #70 og #71, merget til Helles #66 og videre til main 01.12.2026. Betalt leverandørtransport/DNS-frist er et separat åpent punkt i #36/#38.)
 
+- [ ] 2026-12-03 [GitHub-review og HTTPS-prosess](988-2026-12-03-14-28-28-github-review-og-https-prosess.md) — #38: Kjør prosjektets fullstendige pytest/Ruff og uavhengig review av `https_prosess.py` på både Windows og Linux, inkludert prosessopprydding ved DNS-heng. Isolerte tester erstatter ikke integrasjonstester.
+- [ ] 2026-12-03 [GitHub-review og HTTPS-prosess](988-2026-12-03-14-28-28-github-review-og-https-prosess.md) — #38: Koble sikker HTTPS-transport til en eksplisitt, godkjent terminaloppstart som holder AD-6-lås, kontrollert budsjett og én prosess; avstem priser, tidligere forbruk og nøkkel før betalt testing.
 - [ ] 2026-12-02 [API-adapter, leverandørvarsel og simulert budsjettsperre](990-2026-12-02-08-06-08-api-budsjettsperre.md) — Få ny godkjenning fra Helle eller Elisabeth for rettelsene til PR #78. Ved #38, verifiser sikker oppstart av én låst serverprosess, nøkkeltilbakekalling og håndhevet frist også for DNS med falsk transport før gruppa kan autorisere ekte KI-testing.
