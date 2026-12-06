@@ -150,7 +150,7 @@
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
-- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge
+- [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge (løst 2026-12-06: godkjent av Eli)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — avgjør om nettlesertestene skal være med i installasjonstesten (#40) (løst 2026-12-05: valgfritt siste punkt, registreres alltid)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — vurder å legge sjekklisten for installasjonstesten inn i repoet som testplan for T-7 (løst 2026-12-05: PR #127)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127 (testplanen for #40) trenger én review før merge (løst 2026-12-06: godkjent av Eli1409)
@@ -158,3 +158,4 @@
 - [ ] 2026-12-06 [review-pr135](968-2026-12-06-11-45-41-review-pr135.md) — #135: følge opp om Elisabeth tar forslagene fra reviewen (ordet «teksttype» i meldingen og `startswith` i `kontroller.py`)
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #127: merge når Eli har sett svaret (svar gitt 2026-12-06)
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — installasjonstesten 8.12: er det tydelig at `.env` ikke trengs, når Konfigurasjon står etter oppstart i README? Hvis ikke, rett README
+- [ ] 2026-12-06 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126: merge (godkjent av Eli, presiseringen er lagt inn i aba0cfc)
