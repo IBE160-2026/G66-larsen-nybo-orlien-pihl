@@ -57,7 +57,7 @@ Kravene under er en kortversjon. PRD-en er kilden, og ved uenighet gjelder PRD-e
 - **FR-11 Dokumenterte krav med kilde:** Status «Dokumentert» med sitat som finnes ordrett i den rettede CV-teksten, kontrollert regelbasert. Ett manglende eller ikke-ordrett sitat avviser hele analysen (FR-30). To statuser i v1.
 - **FR-12 Krav som mangler dokumentasjon:** Vises først, med oppsummering av hvor mange som er dokumentert. Teksten sier at kravet ikke står i CV-en, ikke at brukeren mangler det. Overskriften har tittel og arbeidsgiver. Status vises med tekst, ikke bare farge.
 - **FR-13 Svare på manglende krav:** Valgfritt svar på høyst 1 000 tegn per krav. Beholdes ved navigasjon, lagres ikke på kontoen. Et svar er ikke bekreftet kompetanse. Endret svar krever ny tekst, ikke ny analyse.
-- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en.» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
+- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
 
 **Teksten (PRD 4.4)**
 
@@ -781,7 +781,7 @@ slik at jeg vet hva jeg kan bygge på og hvor jeg bør svare.
 
 **Gitt** testpar 4
 **Når** steg 2 vises
-**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en.» i stedet for opptellingen, og ingen svarfelt vises
+**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» i stedet for opptellingen, og ingen svarfelt vises
 
 **Gitt** en annonse uten tydelige krav, eller bare med ansettelsesvilkår (T-8, T-9)
 **Når** steg 2 vises

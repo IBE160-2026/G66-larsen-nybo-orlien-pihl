@@ -204,7 +204,9 @@ def check_scenarios():
             if folder.name == "t8-bare-vilkar":
                 require(
                     not answer["krav"]
-                    and expected["melding"] == "Vi fant ingen tydelige kompetansekrav i annonsen.",
+                    and expected["melding"]
+                    == "Vi fant ingen tydelige kompetansekrav i annonsen. Du kan rette annonsen "
+                    "eller lage tekst basert på CV-en og opplysningene du har gitt.",
                     "Feil tomtilstand for vilkår",
                 )
             else:

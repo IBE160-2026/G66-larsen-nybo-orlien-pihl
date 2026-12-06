@@ -2,7 +2,7 @@
 name: Supersøker
 status: final
 created: 2026-11-25
-updated: 2026-12-01
+updated: 2026-12-06
 sources:
   - ../../prds/prd-supersoker-2026-11-03/prd.md
   - ../../prds/prd-supersoker-2026-11-03/addendum.md
@@ -112,8 +112,8 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Manglende nøkkel eller ugyldig oppsett | Språkmodellen er ikke satt opp riktig. Den som kjører appen, må rette API-nøkkelen eller konfigurasjonen. Inndataene dine er beholdt. | ny |
 | Kostnadsgrense nådd | Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt. | ny |
 | Ingen krav | Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt. | PRD |
-| Bare vilkår | Vi fant ingen tydelige kompetansekrav i annonsen. | PRD |
-| Alt dokumentert | Alle kompetansekrav i annonsen er dokumentert i CV-en. | PRD |
+| Bare vilkår | Vi fant ingen tydelige kompetansekrav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt. | PRD (vedtak 18, 2026-12-06) |
+| Alt dokumentert | Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst». | PRD (vedtak 18, 2026-12-06) |
 | Uendret ny analyse | Endre CV-en eller annonsen før du analyserer på nytt. | ny |
 | Eldre tekst | Teksten ble laget før du endret svar eller tekstvalg. Gå til steg 2 og trykk «Lag tekst» for å oppdatere den. | ny |
 | Kopiert | Kopiert. Lim inn teksten der du skriver søknaden. | PRD |

@@ -10,12 +10,16 @@ ANALYSEFEIL = (
     "Analysen kunne ikke brukes fordi dokumentasjonen ikke kunne bekreftes i CV-teksten. "
     "CV og annonse er beholdt. Prøv analysen på nytt."
 )
-INGEN_KRAV = (
-    "Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert "
-    "på CV-en og opplysningene du har gitt."
+# Tomtilstandene sier også hva brukeren kan gjøre videre (NFR-3, vedtak 18 i PRD-en)
+_VIDERE_UTEN_KRAV = (
+    "Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt."
 )
-BARE_VILKAR = "Vi fant ingen tydelige kompetansekrav i annonsen."
-ALLE_DOKUMENTERT = "Alle kompetansekrav i annonsen er dokumentert i CV-en."
+INGEN_KRAV = f"Vi fant ingen tydelige krav i annonsen. {_VIDERE_UTEN_KRAV}"
+BARE_VILKAR = f"Vi fant ingen tydelige kompetansekrav i annonsen. {_VIDERE_UTEN_KRAV}"
+ALLE_DOKUMENTERT = (
+    "Alle kompetansekrav i annonsen er dokumentert i CV-en. "
+    "Velg hva slags tekst du vil ha, og trykk «Lag tekst»."
+)
 SVARGRENSE = 1000
 SVARGRENSE_VISNING = f"{SVARGRENSE:,}".replace(",", " ")
 SVAR_FOR_LANGT = f"Svaret er over {SVARGRENSE_VISNING} tegn. Kort det ned."
