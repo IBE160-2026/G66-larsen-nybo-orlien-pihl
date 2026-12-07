@@ -15,7 +15,6 @@ from app.models.api import ApiAdapter
 from app.models.budget import Budsjett, Kostnadssperre, Kostnadstak
 from app.models.contracts import Modellgrunnlag
 
-
 FAKE_CV = Modellgrunnlag(
     "Python 3, 2020 Oslo kommune",
     "Stillingsannonse med krav om Python",
