@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.models.budget import Kostnadssperre, prosesslas
-from app.terminaloppstart import sperret_serverlevetid
+from app.terminaloppstart import main, sperret_serverlevetid
 
 
 def test_serverstarter_sperret_og_holder_prosesslas():
@@ -42,7 +42,7 @@ def test_budsjett_stenges_og_las_frigjores_ved_feil():
         pass
 
 
-# Underprosessen bruker samme OS-lås som den ordinære serveroppstarten.
+# Underprosessen bruker samme OS-lås som simulert_tildeling og terminaloppstart.
 _KONTROLLER_BARN = """
 import sys
 from app.models.budget import Kostnadssperre
@@ -93,3 +93,34 @@ def test_serverlevetid_frigjor_os_las_ved_krasj():
     with sperret_serverlevetid() as budsjett:
         with pytest.raises(Kostnadssperre):
             budsjett.reserver(1)
+
+
+def test_main_starter_bare_mock_og_deler_sperret_budsjett(monkeypatch):
+    """Reagerer på utilsiktet API-modus eller oppstart uten lås/budsjett."""
+    import uvicorn
+
+    kalt = []
+
+    def falsk_run(app, **kwargs):
+        assert app.state.settings.mode == "mock"
+        assert kwargs == {
+            "host": "127.0.0.1",
+            "port": 8001,
+            "reload": False,
+            "workers": 1,
+        }
+        assert app.state.api_budsjett is not None
+        with pytest.raises(Kostnadssperre):
+            app.state.api_budsjett.reserver(1)
+        with pytest.raises(Kostnadssperre):
+            with prosesslas():
+                pass
+        kalt.append(app)
+
+    monkeypatch.setattr(uvicorn, "run", falsk_run)
+    assert main() == 0
+    assert len(kalt) == 1
+    with pytest.raises(Kostnadssperre):
+        kalt[0].state.api_budsjett.reserver(1)
+    with prosesslas():
+        pass
