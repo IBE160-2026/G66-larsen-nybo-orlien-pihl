@@ -137,7 +137,7 @@
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: teste at kontaktopplysninger fjernes, at nøkkelen skjules, og grensene i kostnadsberegningen.
 - [ ] 2026-12-04 [review-pr78](982-2026-12-03-08-50-00-review-pr78.md) — #36: oppdatere `epics.md` (4.3 og 4.4) og `EXPERIENCE.md` med de nye feilmeldingene og 20 s transportfrist.
 - [x] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: poste kommentaren til Miranda med rettingene og forslagene B1–B3 (løst 2026-12-05: postet, https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124#issuecomment-7435572727)
-- [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: ny gjennomgang når Miranda har rettet. Sjekk lekkasjetilfellene mot `main` igjen
+- [x] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: ny gjennomgang når Miranda har rettet. Sjekk lekkasjetilfellene mot `main` igjen (løst 2026-12-07: se [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md))
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — `spec-gh-36-api.md`: oppdatere utsagnene om at testene «ikke er kjørt», og legge inn en oppføring for #124
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: gruppa tar stilling til forslagene B1–B3 (B1: personvern mot bevaring av erfaringslinjer)
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — PR #86: sjekk at 3.2 er satt inn igjen og at krediteringen av #72 er rettet før fletting
@@ -160,3 +160,6 @@
 - [ ] 2026-12-06 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — installasjonstesten 8.12: er det tydelig at `.env` ikke trengs, når Konfigurasjon står etter oppstart i README? Hvis ikke, rett README
 - [ ] 2026-12-06 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126: merge (godkjent av Eli, presiseringen er lagt inn i aba0cfc)
 - [ ] 2026-12-06 [review-pr131](967-2026-12-06-12-20-29-review-pr131.md) — PR #131 og #118: den som merger sist, løser konflikten på `last_updated` i `sprint-status.yaml` (behold nyeste dato)
+- [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: be Miranda rette at en stillingstittel uten blanklinje blir signatur, at `Tlf … (privat)` lekker, og at `_GATEADRESSE`-passet er dødt. Be også om tester for overskriftsfilteret og vinduet i `_cv_navn`
+- [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: få gruppa til å bekrefte B1-valget (alle tvetydige adresser fjernes, med hvitliste) og føre det som beslutning med kjent begrensning
+- [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: oppdatere PR-teksten (testtall, signatur, erfaringslinjer) og Mirandas loggsetning om hvem som gjorde gjennomgangen
