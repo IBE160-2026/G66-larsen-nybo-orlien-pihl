@@ -28,8 +28,8 @@ def main() -> int:
     from app.config import Settings
     from app.main import create_app
 
-    with sperret_serverlevetid():
-        app = create_app(settings=Settings(mode="mock"))
+    with sperret_serverlevetid() as budsjett:
+        app = create_app(settings=Settings(mode="mock"), api_budsjett=budsjett)
         uvicorn.run(
             app,
             host="127.0.0.1",
