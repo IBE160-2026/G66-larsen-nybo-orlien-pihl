@@ -147,7 +147,7 @@
 - [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — `epics.md` story 3.1: oppdater merknaden om «Vennlig hilsen [ditt navn]» til løst (#78/#82) (løst 2026-12-05: commit 5231c67 på `epics-signatur-3-1`)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — #35: be Elisabeth krysse av punktet om story 1.8 (ferdig med #77)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — story 5.3 (#37): avtal med Elisabeth om Helle tar M-6–M-11 (skjermleser) og/eller M-16–M-19
-- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent
+- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent (løst 2026-12-07: merget inn i `miranda-38-cv-personvern` som 45f2a39)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
 - [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge (løst 2026-12-06: godkjent av Eli)
@@ -163,3 +163,4 @@
 - [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: be Miranda rette at en stillingstittel uten blanklinje blir signatur, at `Tlf … (privat)` lekker, og at `_GATEADRESSE`-passet er dødt. Be også om tester for overskriftsfilteret og vinduet i `_cv_navn`
 - [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: få gruppa til å bekrefte B1-valget (alle tvetydige adresser fjernes, med hvitliste) og føre det som beslutning med kjent begrensning
 - [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: oppdatere PR-teksten (testtall, signatur, erfaringslinjer) og Mirandas loggsetning om hvem som gjorde gjennomgangen
+- [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: oppdatere «Review Findings» i `spec-gh-36-api.md` (kryss av rettede punkter, B1 slik det ble implementert, nye funn fra 7.12) og `deferred-work.md` (årstallsvinduet 1900–2099 finnes ikke lenger)
