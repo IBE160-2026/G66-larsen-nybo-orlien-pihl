@@ -48,9 +48,7 @@ def test_vanlig_api_app_har_ingen_aktiv_https_transport(tmp_path):
 
 
 @pytest.mark.parametrize("med_fiktivt_pristak", [False, True])
-def test_https_transport_kan_ikke_kalles_uten_godkjent_budsjett(
-    monkeypatch, med_fiktivt_pristak
-):
+def test_https_transport_kan_ikke_kalles_uten_godkjent_budsjett(monkeypatch, med_fiktivt_pristak):
     """Selv eksplisitt kobling i en test må stanse før DNS/HTTPS."""
     antall = []
 
