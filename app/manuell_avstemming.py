@@ -4,9 +4,12 @@ Inneholder ingen API-nøkkel, transport eller automatisk serveropplåsing.
 Tallene må komme fra en separat kontrollert Teams-/leverandøravstemming.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
-from app.models.budget import GRUPPE_GRENSE, Kostnadssperre
+from app.models.budget import GRUPPE_GRENSE, Budsjett, Kostnadssperre
+from app.terminaloppstart import sperret_serverlevetid
 
 
 @dataclass(frozen=True)
@@ -39,3 +42,20 @@ def kontroller_avstemming(
 ) -> ManuellAvstemming:
     """Valider tall – ikke tildel et budsjett og ikke start en server."""
     return ManuellAvstemming(tildeling_ore, dokumentert_brukt_ore, uavklart_ore)
+
+
+@contextmanager
+def simulert_avstemt_serverlevetid(avstemming: ManuellAvstemming) -> Iterator[Budsjett]:
+    """Kun offline-øvelse: bind testtildelingen til levetid og OS-lås.
+
+    Starter ingen app eller nettverk. Skal ikke brukes som live-autorisering.
+    """
+    if type(avstemming) is not ManuellAvstemming:
+        raise Kostnadssperre
+    with sperret_serverlevetid() as budsjett:
+        budsjett._tildel(
+            avstemming.tildeling_ore,
+            avstemming.dokumentert_brukt_ore,
+            avstemming.uavklart_ore,
+        )
+        yield budsjett
