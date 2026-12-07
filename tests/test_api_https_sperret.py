@@ -10,10 +10,10 @@ import pytest
 
 from app.config import Settings
 from app.main import create_app
+from app.models import https_prosess
 from app.models.api import ApiAdapter
 from app.models.budget import Budsjett, Kostnadssperre, Kostnadstak
 from app.models.contracts import Modellgrunnlag
-from app.models import https_prosess
 
 
 FAKE_CV = Modellgrunnlag(
