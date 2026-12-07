@@ -32,9 +32,7 @@ class ManuellAvstemming:
     @property
     def gjenstaende_fellesramme_ore(self) -> int:
         """Resten av gruppens ramme etter bruk, uavklart og tildeling."""
-        return GRUPPE_GRENSE - (
-            self.tildeling_ore + self.dokumentert_brukt_ore + self.uavklart_ore
-        )
+        return GRUPPE_GRENSE - (self.tildeling_ore + self.dokumentert_brukt_ore + self.uavklart_ore)
 
 
 def kontroller_avstemming(
