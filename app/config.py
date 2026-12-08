@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     mode: Literal["mock", "api"] = "mock"
     openai_api_key: str = Field(default="", validation_alias="OPENAI_API_KEY", repr=False)
-    openai_modell: str = "gpt-5-mini"
+    openai_modell: str = "gpt-6-luna"
     database: Path = Path("data") / "supersoker.db"
     # Testbrukeren (FR-3) hentes fra testdataene, slik testparene også er appdata (FR-27)
     testbruker_fil: Path = Path(__file__).parent.parent / "tests" / "fixtures" / "testbruker.json"
