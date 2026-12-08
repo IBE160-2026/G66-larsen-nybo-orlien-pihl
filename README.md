@@ -136,7 +136,9 @@ Copy-Item .env.example .env       # Windows PowerShell
 | `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
-| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-6-luna` | Ny kandidat etter varslet stenging av `gpt-5-mini` 11.12.2026. Må godkjennes av gruppa mot prosjektets API-tilgang, priser og fasit før ekte kall. Vanlig API-oppstart er fortsatt sperret. |
+
+**Modellstatus per 8. desember 2026:** `gpt-5-mini` er varslet stengt **11.12.2026**, før innleveringen 15.12. Standardvalget i koden er derfor foreslått endret til `gpt-6-luna` via egen review-PR. Offisiell standardpris for `gpt-6-luna` er 0,10 USD/1M inputtokens og 0,50 USD/1M outputtokens, og modellen støtter Responses API med strukturerte svar. [Offisiell modellside](https://developers.openai.com/api/docs/models/gpt-6-luna) og [stengingsoversikt](https://developers.openai.com/api/docs/deprecations). Dette er **ikke** en verifisering av prosjektets modelltilgang eller en tillatelse til betalte kall. Ved ekte autorisering må faktisk gjeldende pris, samtlige aktuelle token-/tjenestekategorier, valuta, avgift, maksimal eksponering og API-kreditt kontrolleres mot leverandør og Teams.
 
 ### Simulert budsjettsperre
 
