@@ -167,3 +167,5 @@
 - [ ] 2026-12-07 [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md) — PR #124: poste Approve-reviewen til Miranda (utkastet står i loggen) (løst 2026-12-07: postet, https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124#pullrequestreview-6227724727)
 - [ ] 2026-12-08 [review-pr139](964-2026-12-08-10-56-39-review-pr139.md) — PR #139: avklar med Miranda ubrukt og duplisert kode (`simulert_avstemt_serverlevetid`/`kontroller_avstemming` mot `simulert_tildeling`) før merge
 - [ ] 2026-12-08 [review-pr139](964-2026-12-08-10-56-39-review-pr139.md) — PR #139: følg opp dobbel validering, privat `_tildel`, grenseverditester, oppdatering av grenen mot `main`, PR-teksten og notat i `_bmad-output`/`.logs`
+- [ ] 2026-12-08 [bmad-status-og-noestet-klon](963-2026-12-08-16-37-48-bmad-status-og-noestet-klon.md) — `sprint-status.yaml`: sett 2-7 og 4-1 til 4-4 til `done` (PR #82 og #84 er merget). Koordiner med Mirandas PR #118
+- [ ] 2026-12-08 [bmad-status-og-noestet-klon](963-2026-12-08-16-37-48-bmad-status-og-noestet-klon.md) — ta stilling til `bmad-retrospective` for epic 1 og 3
