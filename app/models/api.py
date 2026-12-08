@@ -46,14 +46,11 @@ _EPOST = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 _TELEFONETIKETT = r"(?:telefon|tlf\.?|mobil)"
 _KONTAKTLINJE = re.compile(
     rf"(?im)^[ \t]*(?:(?:adresse|e-post|epost|{_TELEFONETIKETT}|fødselsnummer)[^\S\r\n]*:"
-    rf"|{_TELEFONETIKETT}[^\S\r\n]+(?=\+?\d(?:\d|[^\S\r\n]|-){{6,}}[^\S\r\n]*$))[^\r\n]*"
+    rf"|{_TELEFONETIKETT}[^\S\r\n]+(?=\+?\d(?:\d|[^\S\r\n]|-){{6,}}"
+    r"[^\S\r\n]*(?:\([^)\r\n]*\))?[^\S\r\n]*$))[^\r\n]*"
 )
 _HUSNUMMER_OG_POSTSTED = r"\d+\w?,[^\S\r\n]*(?P<postnummer>\d{4})[^\S\r\n]+[^\r\n]+"
 _POSTADRESSE = re.compile(rf"(?m)^[^\r\n]+{_HUSNUMMER_OG_POSTSTED}")
-_GATEADRESSE = re.compile(
-    r"(?im)^[^\r\n]*(?:gata|gaten?|vei(?:en)?|vegen?|veg|all[ée](?:en)?|plassen|torget|stien|bakken)"
-    rf"[^\S\r\n]+{_HUSNUMMER_OG_POSTSTED}"
-)
 # Konservativt unntak for tydelig datert teknisk erfaring.
 # Årstall i postnummerområdet er ellers ikke grunn nok til å beholde linjen.
 _TYDELIG_ERFARING = re.compile(
@@ -142,8 +139,13 @@ def _cv_navn(cv: str, *, til_rensing: bool = False) -> str | None:
     if len(linjer) < 2 or not _NAVN.fullmatch(linjer[0]):
         return None
     kandidat = linjer[0]
-    # En overskrift mellom navn og kontaktfelt skal ikke skjule navnet.
-    kontakt = [linje for linje in linjer[1:6] if not _CV_INNHOLD.fullmatch(linje)]
+    # Overskrifter skal ikke bruke opp kontaktvinduet. Erfaringslinjer
+    # er ikke kontaktbevis, selv når de ligner postadresse med et årstall.
+    kontakt = [
+        linje
+        for linje in linjer[1:8]
+        if not _CV_INNHOLD.fullmatch(linje) and not _TYDELIG_ERFARING.fullmatch(linje)
+    ][:5]
     if any(_POSTADRESSE.fullmatch(linje) or _EPOST.search(linje) for linje in kontakt):
         return kandidat
     # Telefon alene er for svakt til å bruke kandidaten som signatur:
@@ -155,7 +157,6 @@ def _cv_navn(cv: str, *, til_rensing: bool = False) -> str | None:
 
 def _fjern_postadresser(cv: str) -> str:
     # Samme strenge regel i hele CV-en, også etter seksjonsoverskrifter.
-    cv = _GATEADRESSE.sub("", cv)
     return _POSTADRESSE.sub(
         lambda treff: treff[0] if _TYDELIG_ERFARING.fullmatch(treff[0]) else "", cv
     )
