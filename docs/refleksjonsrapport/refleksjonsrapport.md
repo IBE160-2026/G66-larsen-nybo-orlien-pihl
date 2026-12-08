@@ -3,10 +3,10 @@
 **Prosjekt:** Supersøker – KI-assistent for CV og jobbsøknader  
 **Emne:** IBE160 – Programmering med KI, Høgskolen i Molde  
 **Gruppe:** G66  
-**Status:** Arbeidsutkast oppdatert per 07.12.2026 – til felles gjennomgang, ikke endelig godkjent  
+**Status:** Arbeidsutkast oppdatert per 08.12.2026 – til felles gjennomgang, ikke endelig godkjent  
 **Innleveringsdato:** 15.12.2026 (gruppas mål 14.12; intern frist for komplett mock-versjon på `main` er 07.12)
 
-> **Om dette utkastet:** Rapporten følger den utdelte malen og er oppdatert med verifiserte GitHub-hendelser til og med 4. desember 2026. Opplysninger fra `main`, åpne PR-er, review og sesjonslogger er holdt atskilt. Testtall som står i PR-beskrivelser, er *rapporterte resultater fra de aktuelle grenene*, ikke nye testkjøringer for denne rapporten. Dette er ikke en felles godkjent sluttrapport. Helle og Elisabeth må kontrollere felles «vi»-formuleringer og skrive sine personlige refleksjoner. `[FYLL INN SENERE]` betyr at opplysninger fortsatt mangler eller skal bekreftes.
+> **Om dette utkastet:** Rapporten følger den utdelte malen og er oppdatert med verifiserte GitHub-hendelser til og med 8. desember 2026. Opplysninger fra `main`, åpne PR-er, review og sesjonslogger er holdt atskilt. Testtall som står i PR-beskrivelser, er *rapporterte resultater fra de aktuelle grenene*, ikke nye testkjøringer for denne rapporten. Dette er ikke en felles godkjent sluttrapport. Helle og Elisabeth må kontrollere felles «vi»-formuleringer og skrive sine personlige refleksjoner. `[FYLL INN SENERE]` betyr at opplysninger fortsatt mangler eller skal bekreftes.
 
 ## 1. Gruppeinformasjon
 
@@ -235,6 +235,6 @@ Den viktigste lærdommen min er derfor at KI er en god læringspartner, men ikke
 
 ---
 
-**Ordantall:** [Beregnes ved ferdigstilling]  
+**Ordantall (arbeidsutkast per 08.12):** Omtrent 3 532 ord, inkludert overskrifter, vedlegg og Mirandas personlige refleksjon. Endelig telling må gjøres etter at Helle og Elisabeth har lagt inn sine bidrag.  
 **Forventet lengde i malen:** 3 000–5 000 ord.  
 **Merk:** Dette er et arbeidsutkast. Gruppa må korrigere felles «vi»-påstander hvis noen av medlemmene har andre erfaringer eller vurderinger.
