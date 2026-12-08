@@ -93,3 +93,4 @@
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — refleksjonsrapporten: eget designbidrag i 2.2, ny 3.2 (samarbeid), og eksemplene F-2–F-4 i 3.3/4.2 (etter merge av #86)
+- [ ] 2026-12-08 [review-pr137](971-2026-12-08-18-14-56-review-pr137.md) — #134 og #136 har ventet på Miranda siden 6.12; vurder å be Helle ta #134
