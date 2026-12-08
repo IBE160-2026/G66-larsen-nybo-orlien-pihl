@@ -13,6 +13,23 @@ def test_mock_er_standard_nar_ingenting_er_konfigurert():
     assert Settings(_env_file=None).mode == "mock"
 
 
+
+def test_modellstandard_er_erstattet_for_nedlagt_modell(monkeypatch):
+    """Gammel standardmodell stenges 11.12.2026; mock forblir trygg standard."""
+    monkeypatch.delenv("SUPERSOKER_OPENAI_MODELL", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.openai_modell == "gpt-6-luna"
+    assert settings.mode == "mock"
+
+
+def test_alternativ_modell_kan_overstyres_uten_at_transport_aktiveres(monkeypatch):
+    """Et modellvalg i konfigurasjon er ikke en autorisasjon til API-trafikk."""
+    monkeypatch.setenv("SUPERSOKER_OPENAI_MODELL", "gpt-6.1-terra")
+    settings = Settings(_env_file=None)
+    assert settings.openai_modell == "gpt-6.1-terra"
+    assert settings.mode == "mock"
+
+
 @pytest.mark.parametrize("nokkel", ["", "   "])
 def test_api_modus_uten_nokkel_stopper_oppstart(nokkel):
     with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
