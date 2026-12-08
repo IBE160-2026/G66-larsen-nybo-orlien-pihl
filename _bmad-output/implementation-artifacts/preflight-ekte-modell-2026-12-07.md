@@ -1,8 +1,8 @@
-# #38 – kontroll før første ekte modellkall (7. desember 2026)
+# #38 – kontroll før første ekte modellkall (oppdatert 8. desember 2026)
 
 **Status: SPERRET. Dette dokumentet er ingen godkjenning av API-trafikk.**
 
-Formålet er å samle manuelle beslutninger og testbevis før den planlagte kjøringen 8.–11. desember, uten å opprette API-nøkkel i repoet, koble transporten automatisk eller gjøre betalte kall.
+Formålet er å samle manuelle beslutninger og testbevis før en eventuell kjøring innenfor gruppas plan 8.–11. desember. Ingen opprettelse av API-nøkkel i repoet, automatisk transportkobling eller betalte kall er gjort. Internt mål er fortsatt ferdig gruppeprosjekt 14. desember, med innlevering 15. desember.
 
 ## Kontrollert og dokumentert
 
@@ -10,11 +10,12 @@ Formålet er å samle manuelle beslutninger og testbevis før den planlagte kjø
 |---|---|---|
 | Mock-standard | `Settings.mode` har standardverdien `mock`; normal API-app får en `ApiAdapter` uten transport eller kostnadstak | `app/config.py`, `app/main.py`, offline-testene i PR #137 |
 | Isolert HTTPS | `send_https` i `app/models/https_prosess.py` er flettet inn via godkjent PR #99, men ikke aktivert ved ordinær oppstart | PR #99 |
-| Sperret serveroppstart | PR #122 har bare mock-oppstart med prosesslås; 859 pytest besto, 8 Unix-skip, og Ruff var grønn på Windows | PR #122 (utkast) |
-| Offline koblingssperre | PR #137 har 3 målrettede tester, 890 beståtte totalt, 8 Unix-skip, Ruff grønn; ingen ekte kall | PR #137 (utkast) |
-| CV-personvern | PR #124 har 923 beståtte tester, 8 Unix-skip; etterfulgt av ren Ruff-formateringscommit | PR #124 (venter på annen gruppedeltakers review) |
+| Sperret serveroppstart | PR #122 er merget; sperret budsjett injiseres i appen under mock-oppstart med én OS-låst levetid. Etter review: 860 pytest besto, 8 Unix-skip, Ruff grønn; ingen aktiv ekte transport | PR #122, merge 7.12, `854193b` |
+| Offline koblingssperre | PR #137 er godkjent av Elisabeth og merget. Fem målrettede tester på grenen besto; kontroll med #139 på `main` `1b01311` gav 20 målrettede, 966 totale bestått / 8 Unix-skip / Ruff grønn | PR #137, merge 8.12, `e7af0b0` |
+| CV-personvern | PR #124 ble godkjent av Helle, endret etter review og merget. Integrert head `55c5d9a` fikk 946 bestått, 8 Unix-skip, og Ruff grønn. Tvetydige adresseopplysninger fjernes konservativt; smal unntaksregel for eksplisitt teknologierfaring | PR #124, merge 8.12, `1b01311` |
 | Testdata | Fire testpar med fiktiv CV, stillingsannonse og fasit; ingen reelle CV-er | `tests/fixtures/job-applications/README.md` |
-| Foreløpig API-utlegg | 5,00 USD forhåndsbetalt kreditt, betalt 6,25 USD inkl. anslått avgift, autolading av | Faktura/kvittering og fanen `Utlegg` i Teams; verifiser faktisk NOK-debitering separat |
+| Manuell avstemming | PR #139 er godkjent av Helle og merget. Den legger til **kun offline** tallkontroll og fiktiv serverlevetid; kan tildele et reelt `Budsjett` med fiktive øre, men er **ikke** autorisasjon for live HTTPS-kall. Før live kreves én manuelt autorisert vei uten konkurrerende simuleringer | PR #139, merge 8.12, `3e70b38` |
+| Foreløpig API-utlegg | 5,00 USD forhåndsbetalt, 6,25 USD betalt inkl. 1,25 USD avgift. Kortbelastning **63,40 kr oppgitt av Miranda** (ikke uavhengig kontrollert her); automatisk påfylling av. Ingen registrerte ekte modellkall. Forutsatt ingen andre utgifter gjenstår **36,60 kr** av 100-kronersrammen til *nye utlegg*; allerede betalt API-kreditt er ikke ekstra innkjøp når den brukes | Faktura/kvittering og Excel-ark med fanen `Utlegg`; verifiser gjeldende Teams-kopi, kortutskrift og leverandørforbruk før autorisering |
 
 ## Modell- og priskontroll (må avklares)
 
@@ -22,6 +23,8 @@ Formålet er å samle manuelle beslutninger og testbevis før den planlagte kjø
 - Prisinformasjonen er **ikke** bevis for at modellen er tilgjengelig på prosjektets API-konto. Velg og verifiser eksakt støttet modell-ID og Responses-kompatibilitet *før* prisgodkjenning. Endring av modell krever at hele seriegrunnlaget og kostnadsberegningen vurderes på nytt.
 - Verifiser maksimal pris for alle aktuelle token-/tjenestekategorier, faktisk tillatt tokenbudsjett (inkludert resonnering/output), oppdaterte priser og eventuelle regionale pristillegg. Verifiser at `Kostnadstak.input_tokens` dekker adapterens konservative byte-/tokentak; ingen fiktive prisverdier kan brukes i produksjon.
 - Dokumenter konservativ NOK/USD-kurs, faktisk avgift, avstemt utgift og uavklart eksponering i Teams. At 5 USD er forhåndsbetalt, betyr **ikke** at 5 USD er forbrukt i modellkall.
+- Kortbelastningen **63,40 kr** er rapportert av Miranda og lagt inn i en oppdatert Excel-kopi; **det er ikke verifisert** at denne versjonen er lastet opp og avstemt i Teams. Betalt 6,25 USD og tilgjengelig kreditt 5,00 USD er andre størrelser enn modellforbruk (0 registrerte betalte kall). Før videre kjøp må total utgift fortsatt være innen 100 kr.
+- **Reviewbeslutning for #139 (Helle, 8.12):** eksisterende `simulert_tildeling` i `budget.py` tester interaktiv terminalbekreftelse; `kontroller_avstemming` validerer fiktive øre uten sideeffekter, og `simulert_avstemt_serverlevetid` øver OS-låst prosess. Disse må ikke gjenbrukes som betalingsautorisasjon. Den ekte kjøreveien er ikke implementert.
 - Dagens håndfaste beløp og faktisk saldo skal hentes fra leverandørens prosjektregnskap og Teams på testdagen, ikke fra denne teksten.
 
 ## Må være oppfylt før autorisert kjøring
@@ -31,9 +34,18 @@ Formålet er å samle manuelle beslutninger og testbevis før den planlagte kjø
 - [ ] Tidligere API-server er stengt. Én oppstart holder OS-prosesslås under hele levetiden, med én worker og uten reload; både reserve- og krasj-/restart-tilfellene er testet.
 - [ ] Ekte transport er bare koblet til den autoriserte terminalinngangen; normal oppstart forblir mock/sperret. Ingen automatiske retries.
 - [ ] Egen `.env` med API-nøkkel finnes **bare lokalt** hos ansvarlig; aldri i GitHub, chat, logger, Teams eller kopierte testresultater. Tilbakekalling er planlagt.
-- [ ] PR #122, #124 og eventuell reell transportinnkobling har nødvendig **uavhengig PR-review** fra et annet gruppemedlem etter gruppas vedtak 3.12.
+- [x] PR #122 er gjennomgått av Elisabeth og merget; #124 er gjennomgått av Helle og merget. #137 og #139 har også uavhengig review og er merget.
+- [ ] **En eventuell fremtidig reell transportinnkobling** og endelig sikkerhets-/kostnadsoppsett har egen uavhengig godkjenning. De eksisterende reviewene gjelder **ikke** betalt modellbruk.
 - [ ] Personvernkontroll med bare fiktive data er dokumentert. Fritekstfelter og signatur kontrolleres før utsending.
 - [ ] Manuell tillatelse til første betalte kall er gitt etter komplett tørrkjøring. Ingen kildekode eller test skal kunne autorisere seg selv ved å passere.
+
+## Gjenstående konkrete sperrer per 8. desember
+
+1. Det er **ikke** implementert en kontrollert inngang som knytter ekte `send_https`, autorisert modell-ID, gjeldende priser og avstemt budsjett til **samme** serverprosess. Gjør ikke enhets- eller integrasjonstester til live-tildeling.
+2. Bekreft faktisk modelltilgang i prosjektet, gjeldende dokumenterte makspriser og alle tokenkategorier, kurs/avgift og fakturering – samt at konservativ maksimal eksponering holder seg innen **restbudsjettet**.
+3. Verifiser Excel-filen som ligger i Teams opp mot **63,40 kr oppgitt korttransaksjon**, faktura og OpenAI-brukslogg. Ta med tidligere utlegg og alle uavklarte bevilgninger.
+4. Avklar en felles, uttrykkelig gruppebeslutning om personvern og første ekte kall. Kun fiktive testpar og aldri API-nøkkel i chat/commit.
+5. En kontrollert tørrkjøring med fiktiv transport og uavhengig review av **den endelige live-oppstarten** må bestå før nøkkel gis til prosessen. Dersom dette ikke rekker fristen, lever stabil mock-versjon og dokumenter avviket.
 
 ## Testserie – etter at alle punktene er avkrysset
 
