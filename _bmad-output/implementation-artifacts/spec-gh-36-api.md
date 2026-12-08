@@ -88,19 +88,29 @@ Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og uthevi
 
 Kodegjennomgang av PR #124 (`miranda-38-cv-personvern`, e26ff4d), 2026-12-05. Fire uavhengige reviewere. Alle regresjoner er reprodusert ved å kjøre samme fiktive CV mot `origin/main` og PR-grenen.
 
-- [ ] [Review][Decision] Adresselinje mot erfaringslinje (forslag fra Helle 2026-12-05, ikke avklart med gruppa: samme regel med og uten overskrift, årstallsunntak 1900–2099 dokumentert og testet) [app/models/api.py:147] — Etter en kjent overskrift fjernes bare adresser med gateord (`_GATEADRESSE`). `Solsiden 12, 0123 Testby` etter «Erfaring» sendes nå til modellen, men ble fjernet på main. Uten overskrift beholdes alle adresselinjer med postnummer 1900–2099, som er ekte postnumre (`Solsiden 12, 2000 Lillestrøm` sendes, main fjernet den). Mønsteret kan ikke skille «Python 3, 2020 Oslo kommune» fra en adresse i det postnummerintervallet, så valget mellom personvern og bevaring av erfaringslinjer må tas av gruppa.
-- [ ] [Review][Decision] Navnet går tapt når en overskrift står rett etter navnet (forslag fra Helle 2026-12-05, ikke avklart med gruppa: kontaktbekreftelse fra første avsnitt, overskriftslinjer hoppes over) [app/models/api.py:124] — `_cv_navn` deler CV-en ved første overskrift før kontaktbekreftelse. `Ola Nordmann\nUtdanning\nola@x.no` og `Ola Nordmann\nKompetanse: Python\nGateveien 3, 0123 Oslo` gir `None`. Navnet sendes da til modellen, mens main fjernet det.
-- [ ] [Review][Decision] Stillingstittel med stor forbokstav blir signatur (forslag fra Helle 2026-12-05, ikke avklart med gruppa: kandidat bekreftet bare av telefonlinje fjernes, men brevet signeres med `[ditt navn]`) [app/models/api.py:124] — Under CV-tittel og over en telefonlinje godtas `Senior Utvikler` eller `Project Manager` som navn. Brevet signeres da med tittelen, og tittelen erstattes med `[navn fjernet]` i hele CV-en. Testen `stillingstittel-med-telefon` bruker bare `Senior utvikler` med liten forbokstav.
-- [ ] [Review][Patch] `veien?` fanger ikke «vei», og «alle» uten aksent mangler [app/models/api.py:53]
-- [ ] [Review][Patch] `[ \t]` erstattet `\s` slik at NBSP-adresser og `Tlf\u00a0:` ikke lenger fjernes [app/models/api.py:47]
-- [ ] [Review][Patch] Telefonetikett uten kolon sletter innholdslinjer som «Mobil 2019 apputvikling» og «Telefon 2 år support» [app/models/api.py:47]
-- [ ] [Review][Patch] Mangler regresjonstester for årstallsvinduets grenser, `_GATEADRESSE` uten overskrift og `Tlf/Mobil +47` uten kolon [tests/test_api.py:588]
-- [ ] [Review][Patch] Loggen sier ikke hvem som gjennomgikk første utkast («Gjennomgangen av første utkast avdekket …») [.logs/miranda-larsen/990-2026-12-02-08-06-08-api-budsjettsperre.md:139]
+- [x] [Review][Decision] **B1 avklart: personvern først** (Elisabeth i #125, støttet av Helle i #124, 7.12). En postadresselignende linje fjernes i hele CV-en uansett overskrift og postnummer (også 1900–2099). Smalt unntak gjelder tydelig datert teknologierfaring som `Python 3, 2020 Oslo kommune`. Noen legitime erfaringslinjer forsvinner; dette er en kjent begrensning, ikke grunnlag for å slippe gjennom adresser.
+- [x] [Review][Decision] **B2 rettet:** `_cv_navn` kan finne kontaktbekreftelse etter seksjonsoverskrifter innenfor avgrenset kontaktvindu. Nye tester dekker kontakt 4–5 linjer under navnet og to overskrifter før kontaktfelt; kontroller på ny branch gjenstår.
+- [x] [Review][Decision] **B3 rettet:** telefon alene kan føre til at en kandidat fjernes fra modellgrunnlaget dersom CV-tittelen finnes, men brevet bruker `[ditt navn]`. I oppfølgingen 08.12 utelukkes datert teknologierfaring som kontaktbekreftelse, så `Senior Utvikler\nErfaring\nJava 17, 2021 Bekk AS` ikke lenger skal bli signatur (test lagt til, ikke kjørt ennå).
+- [x] [Review][Patch] «vei», «veien», «allé»/«alle» og tilsvarende adresselinjer dekkes av konservativt `_POSTADRESSE`-mønster og tester. Den senere redundante `_GATEADRESSE`-substitusjonen ble fjernet 08.12.
+- [x] [Review][Patch] NBSP i telefonetikett og adresse støttes og er dekket i tester.
+- [x] [Review][Patch] Telefonetikett uten kolon krever et gjenkjennelig nummer; erfaringslinjene `Mobil 2019 apputvikling` og `Telefon 2 år support` bevares. Ny test for nummer med etterfølgende parentes ble lagt til 08.12.
+- [x] [Review][Patch] Testsuite dekker postnummergrensene 1899/1900/2099/2100/5003, adresser med/uten overskrift, `Tlf/Mobil +47` og ny parentesvariant. 08.12-endringer avventer ny lokal testkjøring.
+- [x] [Review][Patch] Loggsetningen i `.logs/miranda-larsen/990-2026-12-02-08-06-08-api-budsjettsperre.md` presiseres som en KI-assistert gjennomgang, uten å tillegge det opprinnelige funnet en udokumentert person.
 - [x] [Review][Defer] CV uten blanklinje og uten overskrift mister erfaringslinjer med årstall [app/models/api.py:147] — deferred: finnes også på main. PR-teksten om at erfaringslinjen «bevares» gjelder bare når den står etter en blanklinje eller en overskrift.
 - [x] [Review][Defer] Navn med bare telefonlinje og uten CV-tittel blir ikke gjenkjent, og navnet sendes [app/models/api.py:124] — deferred: finnes også på main
 - [x] [Review][Defer] Kontaktformater som ikke fanges: telefonnummer uten etikett, adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn skrevet med annen kasus i brødteksten [app/models/api.py:47] — deferred: finnes også på main
 - [x] [Review][Defer] Kvadratisk backtracking i `_POSTADRESSE`: omtrent 3,4 s for 10 000 sifre [app/models/api.py:52] — deferred: finnes også på main (målt 3,45 s mot 3,44 s)
-- [x] [Review][Defer] Personvernheuristikken (overskriftsliste, årstallsvindu, tittel+telefon og lokal signatur) er ikke dokumentert som beslutning med begrunnelse [_bmad-output/planning-artifacts] — deferred: retting endrer andre planleggingsdokumenter
+- [x] [Review][Defer] Den tidligere manglende beslutningsbegrunnelsen er nå ført under B1 ovenfor, med referanse til Elisabeths forslag i #125 og Helles review av #124. Følg opp i endelig arkitektur/PRD dersom gruppa krever oppdatert beslutningslogg.
+
+### Oppfølging av Helles review 7. desember – nye funn (PR #124)
+
+- [ ] [Review][Patch] **Funn 1 – feil signatur:** «Senior Utvikler» skal ikke gjenkjennes som navn på grunn av datert erfaringslinje uten blanklinje. Rettet 8.12 med eksklusjon av `_TYDELIG_ERFARING` i kontaktgrunnlaget; ny regresjonstest lagt til. Avventer pytest.
+- [ ] [Review][Patch] **Funn 2 – telefon med parentes:** «Tlf 912 34 567 (privat)» skal ikke sendes til modell. Rettet mønsteret og lagt til tre nye varianter. Avventer pytest og kontroll av at legitime tekstlinjer fortsatt bevares.
+- [ ] [Review][Patch] **Funn 3 – død kode:** `_GATEADRESSE` og ekstra substitusjon fjernet; `_POSTADRESSE` gjør konservativ fjerning. Avventer pytest.
+- [ ] [Review][Patch] **Funn 4 – svake navnetester:** kontaktvinduet kan hoppe over overskrifter og erfaring uten å bruke dem som kontaktbevis. To nye tester dekker femte linje og to mellomliggende overskrifter. Avventer pytest.
+- [ ] [Review][Docs] **Funn 5–6:** Oppdatert PR-beskrivelse, beslutning og restanseliste, inkludert kjent tap av tvetydige erfaringslinjer og uavklarte betalte API-sperrer. Resultattall fra tidligere commits skal ikke brukes som dokumentasjon for endringene 8.12.
+
+Ingen endring her er autorisasjon til ekte API-kall, og ingen ekte persondata eller nøkler er brukt i testgrunnlaget.
 
 **Rejected**
 
