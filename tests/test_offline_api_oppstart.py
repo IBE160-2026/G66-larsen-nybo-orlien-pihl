@@ -23,9 +23,7 @@ _GRUNNLAG = Modellgrunnlag(
 
 def _fiktiv_respons() -> bytes:
     analyse = {
-        "kompetansekrav": [
-            {"id": "K1", "krav": "Python", "status": "dekket", "kilde": "Python 3"}
-        ],
+        "kompetansekrav": [{"id": "K1", "krav": "Python", "status": "dekket", "kilde": "Python 3"}],
         "ansettelsesvilkar": [],
     }
     data = {
