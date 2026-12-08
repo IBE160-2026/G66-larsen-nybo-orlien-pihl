@@ -138,6 +138,29 @@
 - source_spec: `spec-5-2-nettlesertest-kjerneflyt.md`
   summary: Nettlesertestene kjøres ikke automatisk, fordi prosjektet ikke har CI.
   evidence: De er bevisst holdt utenfor `uv run pytest`, så en ren maskin uten nettleser kan kjøre standardtestene. Vernet er regelen i «Før PR» (README og epic-5-kontekst): PR-er som endrer `app/templates/` eller `app/static/`, kjører også nettlesertestene. Uverifisert alvorlighet: medium.
+
 - source_spec: none
   summary: `uv run --no-cache tests/testgrunnlag/kontroller.py` feiler på `main` med «Endret kilde: tests/fixtures/job-applications/README.md», fordi README-en til testparene ble endret med vilje i #27 og #56 etter at sjekksummen ble registrert i `kildegrunnlag.json`.
   evidence: Funnet 2026-12-06 da F-4 endret T-8-fasiten. Testdataene er uendret. Bare README-en avviker. Gruppa velger om sjekksummen skal registreres på nytt med begrunnelse, eller om README-en skal ut av kildekontrollen. Påvirker ikke `uv run pytest`. Alvorlighet: lav, men sensor kan kjøre kommandoen fra kontrollrapporten.
+
+## Deferred from: code review of spec-gh-36-api.md (2026-12-05)
+
+Fra gjennomgangen av PR #124. Alle punktene finnes også på `main` og er ikke innført av PR-en.
+
+- source_spec: `spec-gh-36-api.md`
+  summary: Eldre funn: CV uten blanklinje mistet «Python 3, 2020 Oslo kommune».
+  evidence: På eldre main og e26ff4d ble slik datert erfaring feilaktig fjernet. Den nye konservative hvitlisten i PR #124 bevarer akkurat denne typen tydelig teknologierfaring, også uten blanklinje. Andre tvetydige erfaringslinjer kan fortsatt forsvinne, i tråd med dokumentert personvernvalg. Etter endringene 08.12 avventer ny pytest-kjøring.
+  status: Tidligere eksempel rettet i PR #124, men ikke endelig merget eller fullverifisert per 08.12.
+- source_spec: `spec-gh-36-api.md`
+  summary: Et navn som bare følges av en telefonlinje, uten CV-tittel, adresse eller e-post, blir ikke gjenkjent. Navnet sendes da til modellen.
+  evidence: `_cv_navn("Ola Nordmann\nTlf 91234567\n\nErfaring\nx")` gir `None` både på main og i PR-en. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Flere kontaktformater fanges ikke.
+  evidence: Telefonnummer uten etikett (`+47 912 34 567`), adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn i en annen kasus i brødteksten fordi `str.replace` skiller mellom store og små bokstaver. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Kvadratisk backtracking i `_POSTADRESSE`.
+  evidence: En linje på 10 000 sifre tar omtrent 3,4 s per kall til `_grunnlag` (3,45 s på main og 3,44 s i PR-en). Den kan holde en arbeidstråd opptatt. Alvorlighet: medium.
+- source_spec: `spec-gh-36-api.md`
+  summary: Personvernheuristikken i CV-rensingen er ikke dokumentert som en beslutning.
+  evidence: Den tidligere løsningen brukte et unntak for postnumre 1900–2099. Det er fjernet i PR #124: Elisabeth anbefalte personvern først i review av #125, og Helle støttet beslutningen i review av #124 den 7.12.2026. Adresselignende linjer fjernes uansett postnummer, med et smalt unntak for tydelig datert teknologierfaring. Noen legitime erfaringslinjer vil dermed gå tapt, for eksempel «Kotlin 1, 2021 Oslo kommune» og «Prosjektleder 2, 2019 Bergen». Dette er et dokumentert, bevisst kompromiss. Den formelle beslutningen bør i tillegg føres i gruppas endelige planleggingsdokumenter.
+  status: Beslutningsgrunnlag dokumentert i review og spec per 08.12; formaliseres ved endelig PRD-/arkitekturgjennomgang.
