@@ -25,3 +25,26 @@ Verifisere at `main` var et stabilt utgangspunkt før nye PR-flettinger og oppda
 
 - Helle og Elisabeth må legge inn og kvalitetssikre sine egne refleksjoner; gruppa må gjennomgå hele rapporten mot 3 000–5 000 ord og etterprøvbar sluttdokumentasjon før innlevering.
 - Uavhengig installasjonstest etter README på annen PC (#40) og manuell tilgjengelighetskontroll (#37) gjenstår som egne aktiviteter. En grønn pytest-kjøring på `main` erstatter ingen av dem.
+
+## 2026-12-08 kl. 19:09 — Miranda Larsen
+
+### Oppgave
+
+Fjerne overlapp og komprimere felles refleksjon slik at de andre gruppemedlemmene får plass til egne 400–500 ord, og samtidig rette status etter 8. desember uten å endre noens personlige beskrivelse.
+
+### Plan
+
+- Bevare alle tre individuelle felt i 7.4, særlig Mirandas ferdige del på 407 ord.
+- Forkorte overlappende fellesavsnitt i 2.2, 2.4, 3.1, 3.3, 4.1, 4.2 og 6.2, men beholde navngitte PR-er, feil, beslutninger og verifikasjon.
+- Tydeliggjøre at #122, #124, #137 og #139 er merget, mens ekte transport er sperret.
+
+### Resultat
+
+- **PR #86** oppdatert i eksisterende branch med redaksjonelle commits `23204c5` og `828277c`. Rapporten gikk fra omtrent **4 540** til **3 557 ord** inkludert vedlegg og plassholdere. Med 400–500 ord fra Helle og Elisabeth blir forventet tekst omtrent **4 350–4 550 ord** før videre sluttrettelser.
+- Mirandas personlige refleksjon er uendret: **407 ord**. Helles og Elisabeths personlige felt er urørt.
+- Dokumentert oppdatering i PR-kommentar. PR #86 er fortsatt et **arbeidsutkast**, ikke merget eller godkjent som endelig sluttrapport. Tidligere APPROVED-review gjaldt tidligere tekst.
+
+### Åpne punkter
+
+- Helle og Elisabeth må legge inn egne bidrag og kontrollere felles «vi»-påstander, designvalg og teknisk historikk. Endelig ordtelling må gjøres etter gruppas innhold.
+- Sluttrapport må samsvare med gjennomførte installasjons- og tilgjengelighetstester og virkelig API-status per innleveringsdato.
