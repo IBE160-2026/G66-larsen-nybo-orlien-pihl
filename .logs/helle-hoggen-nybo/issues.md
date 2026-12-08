@@ -176,3 +176,5 @@
 - [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — beslutningsnotat i repoet for modellvedtaket 27.11 (`gpt-6.1-terra`, begrunnelse: `gpt-5-mini` stenges 11.12)
 - [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — valgfritt: rydde testnavn og `gpt-6-luna` i `tests/test_config.py`
 - [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — UX-konsept skjerm 14 nevner `gpt-5-mini`; oppdatere før leverandørvarselet implementeres
+- [ ] 2026-12-08 [review-pr148](961-2026-12-08-22-33-27-review-pr148.md) — #38: live-veien må sammenligne `settings.openai_modell` med `VEDTATT_MODELL`, og prisene må bindes til modell-ID eller dokumenteres som manuelt kontrollert
+- [ ] 2026-12-08 [review-pr148](961-2026-12-08-22-33-27-review-pr148.md) — PR #148: følg opp om Miranda tar forslagene (`uavklart_ore > 0`, grensetester for 366 øre/underklasser/`input_tokens`, nytt navn på `test_fiktiv_plan_...`)
