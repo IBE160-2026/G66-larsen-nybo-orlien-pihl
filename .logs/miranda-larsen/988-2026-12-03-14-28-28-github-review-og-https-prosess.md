@@ -78,3 +78,29 @@ Følge opp #38 med sporbare, isolerte sikkerhetsrettelser og tester før eventue
 - Helles gjennomgang av #124; uavhengig gjennomgang og samordning av #137/#139. Ingen av disse kan regnes som flettet fordi den lokale testen er grønn.
 - Ekte #38 krever sikker og eksplisitt kobling av godkjent transport, kontrollert modell/pris/tokenramme, avstemming, dokumentert personverngjennomgang og gruppeautorisasjon før første betalte kall.
 - Installerbar mock-versjon, manuelle tilgjengelighetstester og full testserie mot ekte modell må dokumenteres separat. Den siste serien er **ikke** utført.
+
+## 2026-12-08 kl. 19:09 — Miranda Larsen (GitHub-oppfølging)
+
+### Oppgave
+
+Følge opp uavhengige sikkerhetsreviews, flette kun godkjente offline-endringer og oppdatere kontrollpunktene før eventuell ekte modelltesting.
+
+### Plan
+
+- Kontrollere review- og merge-status for #137/#139 og presisere Helles spørsmål om de to ulike testløpene.
+- Skille faktisk utførte Windows-tester fra dokumentert live-verifikasjon, og oppdatere #38-kontrollisten og kostnadsgrunnlaget uten å aktivere ekte API.
+
+### Resultat
+
+- **PR #124 (CV-personvern):** Helles godkjente personvernrettelser ble merget 08.12, merge `1b01311`. Full Windows-integrasjonstest før merge: **946 passed, 8 forventede Unix-skips**, 0 feil.
+- **PR #137 (offline API-sperre):** Elisabeth ga APPROVED 08.12 etter egne målrettede tester og mutasjonskontroll. PR-en ble merget i `main`, merge `e7af0b0`.
+- **PR #139 (fiktiv avstemming):** Helle ga APPROVED 08.12 med ett spørsmål om overlapp mellom interaktiv `simulert_tildeling(terminal)` og separat deterministisk `kontroller_avstemming` / offline `simulert_avstemt_serverlevetid`. Forskjellene og risiko ved å bruke fiktiv tildeling mot ekte transport er dokumentert i PR-kommentar og oppdatert PR-beskrivelse **før merge**. PR-en ble merget, commit `3e70b38`.
+- **Siste samlede Windows-kontroll før begge merge-ene:** På `main` `1b01311` med kun de tre filene fra #137/#139 kopiert inn i separat worktree: **20 målrettede bestått, hele pytest 966 passed / 8 Unix-skips / 0 feil, Ruff check og format bestått**. Dette er ikke en ny full test etter merge-commiten `3e70b38` og ikke en live modelltest.
+- **PR #138 – preflight:** Oppdatert med alle mergebeslutninger, kostnadskontroll, manuelle sperrer og skillet mellom simulering og ekte autorisasjon. Markert Ready for review og Elisabeth forespurt. **Ingen modelltilgang eller faktiske priser i kode ble aktivert**.
+- **OpenAI-utlegg:** 5,00 USD forhåndsbetalt, 6,25 USD totalt betalt inkl. 1,25 USD avgift. Miranda oppga faktisk kortbelastning **63,40 kr**, ikke uavhengig verifisert i denne økten. Hvis eneste utlegg gjenstår **36,60 kr** av 100-kronersrammen til nye kjøp. Teams-kopien og leverandørforbruk må kontrolleres separat før ekte test.
+- Oppdatert GitHub-issue #38 med dokumenterte sperrer og fremdrift. **Ingen ekte API-kall, nøkkel eller betalt modellforbruk.**
+
+### Åpne punkter
+
+- PR #138 trenger dokumentgjennomgang. Ekte modellkall i #38 krever eget gjennomgått autorisert terminaloppsett med én OS-prosess, avstemt Teams-/leverandørregnskap, kontrollert modell/priser, personvern og eksplisitt gruppebeslutning.
+- CI/Unix-testene som hoppes over på Windows, uavhengig installasjon (#40) og manuell tilgjengelighet (#37) må dokumenteres av gruppa. Grønn pytest er ikke bevis for disse.
