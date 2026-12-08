@@ -172,3 +172,7 @@
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — #149: rett «Testdata i mock-modus» i README med full sti, helst av en annen enn testansvarlig
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — runde 2 av installasjonstesten etter #149: ny Windows-bruker eller annen PC, noter klokkeslett, commit og versjoner, kjør `uv run pytest` og Ruff, før i «Gjentak etter retting»
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #150 (resultatet av runde 1) trenger én review før merge
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — PRD §8 og addendum: oppdatere kostnadsoverslaget fra `gpt-5-mini` til Terra-priser (ca. 6 kr per testserie)
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — beslutningsnotat i repoet for modellvedtaket 27.11 (`gpt-6.1-terra`, begrunnelse: `gpt-5-mini` stenges 11.12)
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — valgfritt: rydde testnavn og `gpt-6-luna` i `tests/test_config.py`
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — UX-konsept skjerm 14 nevner `gpt-5-mini`; oppdatere før leverandørvarselet implementeres
