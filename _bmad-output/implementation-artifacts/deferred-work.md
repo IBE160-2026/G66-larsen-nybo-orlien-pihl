@@ -144,8 +144,9 @@
 Fra gjennomgangen av PR #124. Alle punktene finnes også på `main` og er ikke innført av PR-en.
 
 - source_spec: `spec-gh-36-api.md`
-  summary: En CV uten blanklinje og uten kjent overskrift mister erfaringslinjer med årstall, for eksempel «Python 3, 2020 Oslo kommune».
-  evidence: `_fjern_postadresser` regner hele CV-en som kontakthode når det ikke finnes noen blanklinje, og fjerner da linjen med `_POSTADRESSE`. Reprodusert likt på main og e26ff4d. Uverifisert alvorlighet: medium.
+  summary: Eldre funn: CV uten blanklinje mistet «Python 3, 2020 Oslo kommune».
+  evidence: På eldre main og e26ff4d ble slik datert erfaring feilaktig fjernet. Den nye konservative hvitlisten i PR #124 bevarer akkurat denne typen tydelig teknologierfaring, også uten blanklinje. Andre tvetydige erfaringslinjer kan fortsatt forsvinne, i tråd med dokumentert personvernvalg. Etter endringene 08.12 avventer ny pytest-kjøring.
+  status: Tidligere eksempel rettet i PR #124, men ikke endelig merget eller fullverifisert per 08.12.
 - source_spec: `spec-gh-36-api.md`
   summary: Et navn som bare følges av en telefonlinje, uten CV-tittel, adresse eller e-post, blir ikke gjenkjent. Navnet sendes da til modellen.
   evidence: `_cv_navn("Ola Nordmann\nTlf 91234567\n\nErfaring\nx")` gir `None` både på main og i PR-en. Alvorlighet: medium.
@@ -157,4 +158,5 @@ Fra gjennomgangen av PR #124. Alle punktene finnes også på `main` og er ikke i
   evidence: En linje på 10 000 sifre tar omtrent 3,4 s per kall til `_grunnlag` (3,45 s på main og 3,44 s i PR-en). Den kan holde en arbeidstråd opptatt. Alvorlighet: medium.
 - source_spec: `spec-gh-36-api.md`
   summary: Personvernheuristikken i CV-rensingen er ikke dokumentert som en beslutning.
-  evidence: Overskriftslisten, årstallsvinduet 1900–2099, tittel+telefon-regelen og den lokale signaturen med `[ditt navn]` står bare i koden og i Mirandas logg. CLAUDE.md krever at beslutninger dokumenteres med begrunnelse.
+  evidence: Den tidligere løsningen brukte et unntak for postnumre 1900–2099. Det er fjernet i PR #124: Elisabeth anbefalte personvern først i review av #125, og Helle støttet beslutningen i review av #124 den 7.12.2026. Adresselignende linjer fjernes uansett postnummer, med et smalt unntak for tydelig datert teknologierfaring. Noen legitime erfaringslinjer vil dermed gå tapt, for eksempel «Kotlin 1, 2021 Oslo kommune» og «Prosjektleder 2, 2019 Bergen». Dette er et dokumentert, bevisst kompromiss. Den formelle beslutningen bør i tillegg føres i gruppas endelige planleggingsdokumenter.
+  status: Beslutningsgrunnlag dokumentert i review og spec per 08.12; formaliseres ved endelig PRD-/arkitekturgjennomgang.
