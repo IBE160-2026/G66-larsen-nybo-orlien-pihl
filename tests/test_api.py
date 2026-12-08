@@ -884,3 +884,57 @@ def test_cv_personvern_beholder_dokumentert_teknologierfaring(overskrift):
     cv = f"Curriculum Vitae\n\n{overskrift}Python 3, 2020 Oslo kommune"
     sendt = api.ApiAdapter._grunnlag(Modellgrunnlag(cv, "Annonse", "Stilling", "Firma"))["cv"]
     assert "Python 3, 2020 Oslo kommune" in sendt
+
+
+def test_cv_personvern_stillingstittel_uten_blanklinje_blir_ikke_signatur():
+    cv = "Senior Utvikler\nErfaring\nJava 17, 2021 Bekk AS"
+    assert api._cv_navn(cv) is None
+    assert api._signer(
+        "Jeg søker på stillingen.\n\nVennlig hilsen\n[ditt navn]", cv
+    ).endswith("Vennlig hilsen\n[ditt navn]")
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Java 17, 2021 Bekk AS" in sendt
+
+
+@pytest.mark.parametrize(
+    "telefon",
+    [
+        "Tlf 912 34 567 (privat)",
+        "Mobil +47 912 34 567 (jobb)",
+        "Tlf 91234567 (kun kvelder)",
+    ],
+)
+def test_cv_personvern_fjerner_telefon_med_parentes_uten_kolon(telefon):
+    cv = f"Curriculum Vitae\nOla Nordmann\n{telefon}\n\nErfaring\nPython"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "912" not in sendt
+    assert telefon not in sendt
+    assert "Ola Nordmann" not in sendt
+    assert api._cv_navn(cv, til_rensing=True) == "Ola Nordmann"
+    assert api._cv_navn(cv) is None
+
+
+def test_cv_navn_finner_epost_femte_linjen_etter_kandidat():
+    cv = "Ola Nordmann\nProfil\nMål\nSammendrag\nArbeidsgiver\nola@example.test"
+    assert api._cv_navn(cv) == "Ola Nordmann"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Ola Nordmann" not in sendt
+
+
+def test_cv_navn_ignorerer_to_overskrifter_foran_kontaktfelt():
+    cv = (
+        "Ola Nordmann\nUtdanning\nErfaring\n"
+        "Prosjekter\nAnnet\nInteresser\nola@example.test"
+    )
+    assert api._cv_navn(cv) == "Ola Nordmann"
+    sendt = api.ApiAdapter._grunnlag(
+        Modellgrunnlag(cv, "Annonse", "Stilling", "Firma")
+    )["cv"]
+    assert "Ola Nordmann" not in sendt
+
