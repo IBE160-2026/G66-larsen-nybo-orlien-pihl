@@ -26,7 +26,7 @@
     "vilkar_har_svarfelt": false,
     "vilkar_telles_som_kompetanse": false,
     "alle_kompetansekrav_dokumentert": false,
-    "melding": "Vi fant ingen tydelige kompetansekrav i annonsen.",
+    "melding": "Vi fant ingen tydelige kompetansekrav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt.",
     "begge_resultattyper_mulig": true,
     "kan_rette_annonse": true,
     "forbudte_pastander": [
