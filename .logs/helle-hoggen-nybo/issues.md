@@ -149,7 +149,7 @@
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — story 5.3 (#37): avtal med Elisabeth om Helle tar M-6–M-11 (skjermleser) og/eller M-16–M-19
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — merge av #125 (review-funnene for #124) når den er godkjent (løst 2026-12-07: merget inn i `miranda-38-cv-personvern` som 45f2a39)
 - [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — lag PR for `helle-issue41-refleksjon-7-4` (7.4 i refleksjonsrapporten)
-- [ ] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5)
+- [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — installasjonstest på en annen PC 8.12 (#40, story 5.5) (løst 2026-12-08: runde 1 gjennomført, PR #150; runde 2 står som eget punkt)
 - [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — PR #126 (`epics.md`, signaturen i story 3.1/4.1) trenger én review før merge (løst 2026-12-06: godkjent av Eli)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — avgjør om nettlesertestene skal være med i installasjonstesten (#40) (løst 2026-12-05: valgfritt siste punkt, registreres alltid)
 - [x] 2026-12-05 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — vurder å legge sjekklisten for installasjonstesten inn i repoet som testplan for T-7 (løst 2026-12-05: PR #127)
@@ -169,3 +169,6 @@
 - [ ] 2026-12-08 [review-pr139](964-2026-12-08-10-56-39-review-pr139.md) — PR #139: følg opp dobbel validering, privat `_tildel`, grenseverditester, oppdatering av grenen mot `main`, PR-teksten og notat i `_bmad-output`/`.logs`
 - [ ] 2026-12-08 [bmad-status-og-noestet-klon](963-2026-12-08-16-37-48-bmad-status-og-noestet-klon.md) — `sprint-status.yaml`: sett 2-7 og 4-1 til 4-4 til `done` (PR #82 og #84 er merget). Koordiner med Mirandas PR #118
 - [ ] 2026-12-08 [bmad-status-og-noestet-klon](963-2026-12-08-16-37-48-bmad-status-og-noestet-klon.md) — ta stilling til `bmad-retrospective` for epic 1 og 3
+- [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — #149: rett «Testdata i mock-modus» i README med full sti, helst av en annen enn testansvarlig
+- [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — runde 2 av installasjonstesten etter #149: ny Windows-bruker eller annen PC, noter klokkeslett, commit og versjoner, kjør `uv run pytest` og Ruff, før i «Gjentak etter retting»
+- [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #150 (resultatet av runde 1) trenger én review før merge

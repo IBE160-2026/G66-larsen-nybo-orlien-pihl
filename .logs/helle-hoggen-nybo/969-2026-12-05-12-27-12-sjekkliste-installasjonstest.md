@@ -92,3 +92,28 @@ Helle ba om en forklaring av reviewen på PR #127 (testplanen for #40) og et for
 ### Åpne punkter
 - PR #127: merge når Eli har sett svaret
 - Installasjonstesten 8.12: følg med på om det er tydelig at `.env` ikke trengs, siden Konfigurasjon står etter oppstart i README. Er det uklart, flytt eller henvis i README.
+
+## 2026-12-08 kl. 21:19 — Helle Hoggen Nybø
+
+### Oppgave
+Helle har gjennomført runde 1 av installasjonstesten (#40) og spurte hvordan funnene skal dokumenteres. Hun stoppet på «Testdata i mock-modus» i README, fordi beskrivelsen ikke var god nok, og hadde ikke notert klokkeslett. Hun ba Claude fylle ut testrapporten.
+
+### Plan
+- Fulgte testplanen under «Installasjonstest» i `_bmad-output/implementation-artifacts/testrapport.md` (fra PR #127).
+- Fant årsaken til avviket i repoet: testdataene ligger i to ulike mapper, og README gir ingen full sti.
+- Helles svar ble ført inn. Det hun ikke hadde registrert, står som «ikke notert» eller «ikke registrert», ikke som anslag.
+- Avgjort: tidene manglet, men runde 1 tas ikke på nytt bare for det. De måles i runde 2, som uansett skal tas etter rettingen.
+
+### Resultat
+- `testrapport.md` på branchen `gh-40-installasjonstest-runde-1`, commit 15b361b, PR #150: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/150
+  - Runde 1 ble kjørt 08.12.2026 i en ny Windows-bruker på Helles PC, i PowerShell. Kloning, `uv sync`, oppstart og alle åtte punktene i kjerneflyten med testpar 1 virket.
+  - A1: «Testdata i mock-modus» sier «scenariomappen», `cv.txt`, `annonse.txt` og `varianter/` uten sti. Testpar 1–4 ligger i `tests/fixtures/job-applications/`, T-8 og T-9 i `tests/testgrunnlag/scenarioer/`, og `varianter/` bare i `t9-uten-krav/`.
+  - Ikke registrert: klokkeslett, commit-hash og versjoner i testbrukeren. Versjonene fra Helles vanlige bruker er oppgitt med forbehold. `uv run pytest`, Ruff og nettlesertestene ble ikke kjørt.
+  - Ny regel i testplanen: noter klokkeslett før hvert steg og hold terminalen åpen (`Get-History`).
+- Issue #149 for A1, med forslag til retting: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/149
+- Ingen tester kjørt, bare dokumentasjon.
+
+### Åpne punkter
+- #149: rett «Testdata i mock-modus» i README med full sti, helst av en annen enn testansvarlig
+- Runde 2 av installasjonstesten etter #149: kjør hele planen i en ny Windows-bruker (eller på en annen PC) og noter klokkeslett, commit-hash og versjoner i testbrukeren. Kjør også `uv run pytest` og Ruff, og før alt i «Gjentak etter retting»
+- PR #150 (resultatet av runde 1) trenger én review før merge
