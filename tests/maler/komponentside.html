@@ -224,7 +224,7 @@ Inndataene dine er beholdt. Du kan prøve igjen.
 {% endblock %}
 
 {% block modellfeil %}
-{% call melding("feil", tittel="Kostnadsgrensen er nådd.", id="modellfeilmelding") %}Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt.{% endcall %}
+{% call melding("feil", tittel="API-modus er ikke åpnet for betalte kall ennå.", id="modellfeilmelding") %}Be den som kjører appen om å kontrollere oppsettet, eller starte i mock-modus. Inndataene dine er beholdt.{% endcall %}
 {% endblock %}
 
 {% block sidekolonne %}

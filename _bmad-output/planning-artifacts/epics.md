@@ -1135,7 +1135,7 @@ Storyen har to deler. **Koden** er en terminalkommando som tildeler et beløp, e
 
 **Gitt** ukjent kostnad, ukjent restbeløp eller en reservasjon som ikke får plass
 **Når** et kall forsøkes
-**Så** avvises det uten utsending med «Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt.»
+**Så** avvises kallet uten utsending med riktig melding for sperret API-modus, utilstrekkelig budsjett eller ikke-verifisert tildeling, som beskrevet i meldingstabellen i `ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md`. Meldingen forklarer både feilen og at brukeren kan be den som kjører appen om hjelp eller få den startet i mock-modus; inndata beholdes.
 
 **Gitt** tidsavbrudd eller ukjent fakturering
 **Når** kallet avsluttes
