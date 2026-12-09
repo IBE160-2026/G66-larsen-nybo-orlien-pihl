@@ -1,0 +1,21 @@
+# Merge av godkjente PR-er og reviews som venter på Elisabeth
+
+## 2026-12-09 kl. 10:39 — Elisabeth Kirkeland Orlien
+
+### Oppgave
+Finne ut hva som venter på Elisabeth og stopper de andre, og merge de godkjente PR-ene #134, #136 og #143.
+
+### Plan
+- Hente PR-er der review er bedt fra Elisabeth, egne åpne PR-er og issues som er tildelt henne.
+- Sjekke om Miranda har fulgt opp «changes requested» på #118.
+- Merge de godkjente PR-ene med merge-commit, slik gruppa gjør ellers.
+
+### Resultat
+- #134 (F-2 og F-3) er merget av Elisabeth (`cf932c1`). #136 og #143 var allerede merget av Miranda kl. 09:31–09:32 (`79d698b`, `0ef2c12`).
+- #118: Miranda har fulgt opp Elisabeths «changes requested» fra 4.12. med sju commits og en kommentar punkt for punkt 9.12., og venter på ny review.
+- Review bedt fra Elisabeth, ingen review ennå: #138 (61 linjer, bare dokumentasjon), #147 (211), #152 (343) og #153 (169), alle for #38 (ekte modell).
+- Punktet fra 8.12. om at #134 og #136 ventet på Miranda er lukket i issues.md.
+
+### Åpne punkter
+- Ny review av #118 (F-1). Etter merge kan F-1 føres som rettet, og #114 kan tas ut av utkast.
+- Review av #138, #147, #152 og #153 (#38), helst før `gpt-5-mini` stenges 11.12. Kan fordeles med Helle.

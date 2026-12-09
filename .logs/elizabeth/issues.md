@@ -93,8 +93,10 @@
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
 - [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — refleksjonsrapporten: eget designbidrag i 2.2, ny 3.2 (samarbeid), og eksemplene F-2–F-4 i 3.3/4.2 (etter merge av #86) (løst 2026-12-08: 2.2 og 3.3 i `3bc6cac`; 3.2 er ført som nytt punkt, se [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md))
-- [ ] 2026-12-08 [review-pr137](971-2026-12-08-18-14-56-review-pr137.md) — #134 og #136 har ventet på Miranda siden 6.12; vurder å be Helle ta #134
+- [x] 2026-12-08 [review-pr137](971-2026-12-08-18-14-56-review-pr137.md) — #134 og #136 har ventet på Miranda siden 6.12; vurder å be Helle ta #134 (løst 2026-12-09: Miranda godkjente begge; #136 og #143 merget av Miranda, #134 merget i cf932c1)
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — gruppa avgjør hvordan rapporten kortes ned til 5 000 ord (beregnet ca. 5 800)
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — skriv 2–3 setninger i 3.2 (arbeidsfordeling, review-regelen og ventetid på review)
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — sett Elisabeths deler inn i fellesfilen etter sammenligningen når #86 er merget
 - [ ] 2026-12-09 [review-pr154](969-2026-12-09-10-26-24-review-pr154.md) — Helles installasjonstest runde 2 (#40) må bekrefte at README holder etter #154
+- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — ny review av #118 (F-1); etter merge føres F-1 som rettet og #114 tas ut av utkast
+- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — review av #138, #147, #152 og #153 (#38) før `gpt-5-mini` stenges 11.12.; kan fordeles med Helle
