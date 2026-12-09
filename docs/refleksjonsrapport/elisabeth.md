@@ -1,0 +1,343 @@
+# Refleksjonsrapport – Elisabeths versjon
+
+> **Arbeidsfil.** Gruppa har avtalt at alle skriver alle punktene med egne ord, og at versjonene slås sammen til slutt. Under hvert punkt står spørsmålene fra malen, et ordbudsjett og stikkord med kilder fra repoet. Stikkordene er bare hjelp til å huske og finne bevis. Teksten skriver du selv, og stikkordene slettes før sammenslåingen.
+>
+> **Lengde:** malen sier 3 000–5 000 ord for hele rapporten. Budsjettene under er til sammen ca. 4 500 ord.
+
+## 1. Gruppeinformasjon
+
+**Gruppenavn:** G66
+**Gruppemedlemmer:**
+- Miranda Eriksen Larsen – [student-ID/e-post]
+- Helle Hoggen Nybø – [student-ID/e-post]
+- Elisabeth Kirkeland Orlien – [student-ID/e-post]
+
+**Dato:** [DD.MM.ÅÅÅÅ]
+
+---
+
+## 2. Utviklingsprosessen
+
+### 2.1 Oversikt over prosjektet
+
+> **Malen:** Kort beskrivelse av hva dere har utviklet. Hva var hovedmålet med applikasjonen?
+> **Budsjett:** ca. 150 ord
+
+**Stikkord (slettes):**
+- Supersøker: sammenligner CV med en stillingsannonse, viser hvilke krav CV-en dokumenterer (med ordrett CV-sitat) og hvilke som mangler, spør om de manglende kravene, og lager enten et helt søknadsutkast eller forslag til formuleringer (PRD §1, FR-10–FR-20).
+- Ærlighetsregelen: teksten skal aldri finne på kvalifikasjoner (FR-18).
+- Mock-modus er standard, så sensor kan prøve hele flyten uten nøkkel. API-modus mot ekte språkmodell er bygget, men sperret (FR-26–FR-29).
+- Status ved levering: se beslutningen om ekte modell i #38.
+
+**Skriv her:**
+
+
+
+### 2.2 Arbeidsmetodikk
+
+> **Malen:** Hvordan fordelte dere oppgaver? Hvilke verktøy brukte dere for samarbeid, og hvordan fungerte det (f.eks. Git og Teams)? Hvordan brukte dere KI-verktøy i prosessen?
+> **Budsjett:** ca. 250 ord
+
+**Stikkord (slettes):**
+- Arbeidsfordeling i GitHub-issues #21–#42 fra 23.11., oppdatert 3.12. (`_bmad-output/implementation-artifacts/arbeidsfordeling-2026-12-03.md`).
+- Egen branch og PR for hver endring, og review fra en annen før merge. Per 9.12.: 128 mergede PR-er og 676 commits på `main`.
+- Teams til møter og vedtak (f.eks. modellvalget 27.11., møtet 3.12.). GitHub til review og beslutninger som skal kunne spores.
+- Sesjonslogger i `.logs/<navn>/` med oppgave, plan, resultat og åpne punkter.
+- BMAD-arbeidsflyt: product brief → PRD → UX → arkitektur → epics og stories → sprint-status.
+- Dine egne bidrag: UX-konsepter (PR #18, #19), konto, story 1.3–1.5 (PR #53), økt og 30 minutter (#35, PR #62–#64), manuell kontroll, story 5.3 (#114), og mange reviews (#53, #78, #99, #118, #138, #147, #152, #153, #154, #156).
+
+**Skriv her:**
+
+
+
+### 2.3 Teknologi og verktøy
+
+> **Malen:** Liste over de viktigste teknologiene og verktøyene (frontend, backend, database, KI-verktøy, andre verktøy).
+> **Budsjett:** ca. 100 ord (liste)
+
+**Stikkord (slettes, sjekk at listen stemmer med det du selv brukte):**
+- Frontend: HTML-maler med Jinja2, CSS og litt JavaScript (`app/templates`, `app/static`)
+- Backend: Python 3.12, FastAPI, Uvicorn, pypdf (PDF-innlesing)
+- Database: SQLite for kontoer, Argon2id-hash av passord (`pwdlib`)
+- KI-verktøy: Claude Code (oftest nevnt i loggene); ChatGPT og Codex er også nevnt
+- Andre: uv, pytest, Ruff, Playwright (nettlesertester), Git og GitHub, Teams, BMAD
+
+**Skriv her:**
+
+
+
+### 2.4 Utviklingsfaser
+
+> **Malen:** Beskriv fasene. For hver fase: hva gjorde dere, og hvordan brukte dere KI? Husk å lagre promptene. Inkluder ALLE stegene.
+> **Budsjett:** ca. 450 ord
+
+**Stikkord (slettes):**
+
+*Fase 1: Planlegging*
+- 7.9.: repoet opprettet.
+- Oktober: product brief slått sammen fra tre utkast (26.10.), bekreftet av gruppa 30.10. Testpar med fasit (26.10.).
+- PRD: utkast 3.11., samlet i PR #9 (5.11.), ferdig 12.11. (PR #11). Vedtak føres i PRD §9.
+- UX: ni konsepter (22.–23.11.), samlet forslag (PR #19), deretter `bmad-ux` (DESIGN.md og EXPERIENCE.md).
+- Arkitektur (PR #46) og epics med 33 stories (PR #45), 24.–26.11.
+- Sprint-status først 3.12. (PR #95), sent, og det er notert ærlig.
+- KI: BMAD-skills med Claude Code. Promptene og øktene ligger i `.logs/`. Vis til konkrete loggfiler.
+
+*Fase 2: Utvikling*
+- Prosjektskjelett 24.11., konto og innlogging (PR #53, 30.11.), økt (PR #62–#64), steg 1–3, API-adapter med kostnadssperre (#78, #82, #99, #122).
+- Intern frist for mock-versjonen 7.12.
+- Testing: story 5.1 (automatiske tester), 5.2 (nettleser), 5.3 (manuell kontroll 6.12.), installasjonstest runde 1 og 2 (8.–9.12.).
+- Ekte modell (#38): beslutning 9.–10.12.
+- KI: Claude Code skrev mye av koden, og en egen KI-gjennomgang fant feil før merge (se 3.3).
+
+**Skriv her:**
+
+
+
+---
+
+## 3. Utfordringer og løsninger
+
+### 3.1 Tekniske utfordringer
+
+> **Malen:** 2–3 konkrete tekniske problemer. For hvert: problem, løsning og KI sin rolle.
+> **Budsjett:** ca. 350 ord
+
+**Stikkord (slettes, velg 2–3):**
+- **Skjermleseren leste ikke feilmeldinger (F-2).** Siden lastes på nytt etter innsending, og `role="alert"` leses bare opp i en side som allerede er lastet. Løsning: «Feil: » først i sidetittelen (#134). KI sin rolle: den første KI-rettingen virket bare i steg 2, og en KI-gjennomgang fant det. Kontrollert med Skjermleser 9.12.
+- **Kontoen kunne slettes ved en feil (PR #53).** En uavhengig KI-gjennomgang fant det, og testene ble skrevet før rettingen (PR #58).
+- **Kostnadssperre for ekte modell.** Den konservative reservasjonen på 366 øre per kall gjør at 36 kall (131,76 kr) går over 100-kronersrammen. Det påvirket hele planen for #38.
+- **Stegbytte mens lagring pågår.** `?via=steg` og ventelenker (#75, #77), kontrollert i M-18 og M-19.
+
+**Skriv her:**
+
+
+
+### 3.2 Samarbeidsutfordringer
+
+> **Malen:** Utfordringer knyttet til teamarbeid og kommunikasjon, og hvordan dere løste dem.
+> **Budsjett:** ca. 200 ord
+
+**Stikkord (slettes):**
+- Ventetid på review: #134 og #136 ventet fra 6.12. til 9.12. Det løste seg da flere tok review samme dag.
+- Parallelt arbeid: Miranda merget #136 og #143 før du rakk det, og hun tok sprint-status ut av #118 for å unngå overlapp med #143.
+- Konflikter i felles filer (f.eks. `deferred-work.md` mellom #134 og #135, og loggfila `issues.md`).
+- Git-oppsett: to GitHub-kontoer (Elisabethkorlien ble slettet 3.12.), og problemer med OneDrive og gamle branches (bruk eget arbeidstre utenfor OneDrive).
+- Hva fungerte: issues med eier og frist, review-regelen og sesjonslogger.
+
+**Skriv her:**
+
+
+
+### 3.3 KI-spesifikke utfordringer
+
+> **Malen:** Problemer spesifikt knyttet til KI (feil kode, misforståelser, inkonsistent kvalitet), og hvordan dere håndterte dem.
+> **Budsjett:** ca. 300 ord
+
+**Stikkord (slettes):**
+- KI-testen tok feil (story 5.1): den forventet at appen skulle godta en ny analyse, men FR-21 sa nei. PRD-en avgjorde.
+- 875 automatiske tester besto, men skjermleseren leste ikke feilene (F-2). Bare manuell kontroll fant det.
+- For store løsninger: det første UX-konseptet ble nesten en full simulering av brukerflyten. Ca. 800 linjer sikkerhetskode for ekte kjøring som ingenting i appen starter (review av #147 og #152, 9.12.).
+- Dokumentasjon som blir utdatert: en dagsstatus i `teststrategi.md` var feil samme dag (review av #156).
+- KI endret anbefaling: i #38 anbefalte KI først B (ingen ekte kjøring). Da du spurte hva som gir best karakter, ble det A med tidsgrense. Du sjekket selv om forslaget brøt med PRD-en (begge gjorde det), og gjorde det til din stemme (kommentar i #38, 9.12.).
+
+**Skriv her:**
+
+
+
+---
+
+## 4. Kritisk vurdering av KI sin påvirkning
+
+### 4.1 Fordeler med KI-assistanse
+
+> **Malen:** Effektivitet og produktivitet (arbeidshastighet, eksempler). Læring og forståelse. Kvalitet på koden (eksempler på forbedringer KI foreslo).
+> **Budsjett:** ca. 300 ord
+
+**Stikkord (slettes):**
+- Mange tester raskt: 989 automatiske tester og 9 nettlesertester per 9.12.
+- KI som reviewer: fant kontosletting (#53), retting som bare virket i ett steg (#134), utdatert status (#156) og død kode (#147).
+- Rask utforskning: ni UX-konsepter på to dager.
+- Hva lærte du selv? For eksempel om tilgjengelighet (skjermleser, `aria-hidden`), Git, sikkerhet og kostnadskontroll.
+
+**Skriv her:**
+
+
+
+### 4.2 Begrensninger og ulemper
+
+> **Malen:** Kvalitet og pålitelighet (feil fra KI, hvordan oppdaget). Avhengighet og forståelse (for avhengige? hindret KI læring?). Kreativitet og problemløsning.
+> **Budsjett:** ca. 300 ord
+
+**Stikkord (slettes):**
+- Feil som tester ikke ser (F-2), og tester som tar feil (5.1).
+- Mye tekst og kode å kontrollere. Lange PR-beskrivelser og dokumenter kan friste til å godkjenne uten å lese.
+- Ble du avhengig? Hva skjønte du, og hva stolte du bare på?
+- Kreativitet: KI trekker mot vanlige mønstre (UX-konseptene), og du måtte styre bestillingen.
+
+**Skriv her:**
+
+
+
+### 4.3 Sammenligning: med og uten KI
+
+> **Malen:** Hva ville vært annerledes? Hvilke deler ville vært vanskeligere eller lettere? Ville sluttresultatet vært bedre eller dårligere?
+> **Budsjett:** ca. 150 ord
+
+**Stikkord (slettes):**
+- Omfanget (konto, PDF-innlesing, tre steg, kostnadssperre, nesten 1 000 tester) ville neppe vært mulig på ett semester uten KI.
+- Men: mer kode enn appen trenger, og mer tid på kontroll og review.
+
+**Skriv her:**
+
+
+
+### 4.4 Samlet vurdering
+
+> **Malen:** Var KI netto positiv eller negativ? Hva var den viktigste lærdommen om KI i utviklingsprosessen?
+> **Budsjett:** ca. 120 ord
+
+**Skriv her:**
+
+
+
+---
+
+## 5. Etiske implikasjoner
+
+> **Budsjett:** ca. 100 ord per underpunkt (500 til sammen)
+
+### 5.1 Ansvar og eierskap
+
+> **Malen:** Hvem er ansvarlig for koden når KI har bidratt? Hvordan sikrer man kvalitet? Opphavsrett og intellektuell eiendom.
+
+**Stikkord (slettes):** review før merge, du godkjenner og står ansvarlig. PRD-en som fasit.
+
+**Skriv her:**
+
+
+
+### 5.2 Transparens
+
+> **Malen:** Bør det være åpent at KI er brukt? Hvordan dokumenterer man KI sitt bidrag? Konsekvenser av å ikke være åpen.
+
+**Stikkord (slettes):** «Co-Authored-By: Claude …» i commits, «Review skrevet sammen med Claude Code» i reviews, sesjonslogger i `.logs/`. HiMolde har en KI-erklæring (`ki-erklering-norsk---himolde.pdf` i Nedlastinger). Sjekk om den skal leveres.
+
+**Skriv her:**
+
+
+
+### 5.3 Påvirkning på læring og kompetanse
+
+> **Malen:** Hvordan påvirker KI-avhengighet fremtidig kompetanse? Hvilke ferdigheter risikerer man å ikke utvikle? Balanse mellom effektivitet og læring.
+
+**Skriv her:**
+
+
+
+### 5.4 Arbeidsmarkedet
+
+> **Malen:** Hvordan kan KI påvirke fremtidige IT-jobber? Hvilke roller blir viktigere eller mindre viktige? Din egen fremtidige karriere.
+
+**Skriv her:**
+
+
+
+### 5.5 Datasikkerhet og personvern
+
+> **Malen:** Hvilke data delte dere med KI-verktøy? Risikoer ved å dele kode og data. Hvordan tenke sikkerhet?
+
+**Stikkord (slettes):** bare fiktive testpar. Personopplysninger fjernes før sending til modellen (#124). API-nøkkelen ligger aldri i repoet (`.env`, NFR-4). Hele repoet, logger og PR-er er delt med Claude Code. Betalingsdetaljer i #138 (du anbefalte å fjerne dem).
+
+**Skriv her:**
+
+
+
+---
+
+## 6. Teknologiske implikasjoner
+
+> **Budsjett:** ca. 120 ord per underpunkt
+
+### 6.1 Kodekvalitet og vedlikehold
+
+> **Malen:** Hvordan påvirker KI-kode langsiktig vedlikehold? Er KI-kode like forståelig? Utfordringer med å feilsøke KI-kode.
+
+**Stikkord (slettes):** moduler uten bruk (#147, #152), private metoder brukt på tvers (`_tildel`), Ruff som felles stil.
+
+**Skriv her:**
+
+
+
+### 6.2 Standarder og beste praksis
+
+> **Malen:** Følger KI alltid beste praksis? Eksempler på utdaterte eller dårlige løsninger. Hvorfor validere KI sine forslag.
+
+**Stikkord (slettes):** misvisende feiltype (`Kostnadssperre` for feil datatype, #147), testnavn som lover mer enn testen sjekker (#118), ustabile dialogtester som feilet 1 av 5 ganger (rettet i #134).
+
+**Skriv her:**
+
+
+
+### 6.3 Fremtidig utvikling
+
+> **Malen:** Hvordan vil KI påvirke programvareutvikling? Hvilke ferdigheter blir viktigere? Dine anbefalinger for bruk av KI.
+
+**Skriv her:**
+
+
+
+---
+
+## 7. Konklusjon og læring
+
+### 7.1 Viktigste lærdommer
+
+> **Malen:** De 3–5 viktigste tingene du lærte.
+> **Budsjett:** ca. 150 ord
+
+**Skriv her:**
+
+
+
+### 7.2 Hva ville du gjort annerledes?
+
+> **Malen:** Tekniske valg, bruk av KI, samarbeid og organisering.
+> **Budsjett:** ca. 150 ord
+
+**Stikkord (slettes):** sprint-status tidligere (kom først 3.12.), ekte modell tidligere i løpet, færre og mindre dokumenter, review-dag fast i uka.
+
+**Skriv her:**
+
+
+
+### 7.3 Anbefalinger
+
+> **Malen:** Råd om effektiv bruk av KI, fallgruver å unngå, beste praksis dere oppdaget.
+> **Budsjett:** ca. 150 ord
+
+**Skriv her:**
+
+
+
+### 7.4 Personlig refleksjon (individuelt)
+
+> **Malen:** Personlig refleksjon over egen læring og utvikling.
+> **Budsjett:** ca. 500 ord
+
+**Stikkord (slettes):** du har allerede en 7.4 med egne ord (ca. 500 ord) på branchen `refleksjon-7-4-elisabeth` (commit `9ef899f`). Den kan brukes her og oppdateres med det som har skjedd siden.
+
+**Skriv her:**
+
+
+
+---
+
+## 8. Vedlegg (valgfritt)
+
+- Skjermbilder: `docs/skjermbilder/`
+- GitHub: https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl
+- Planleggingsdokumenter: `_bmad-output/planning-artifacts/`
+
+---
+
+**Ordantall:** [ca. antall ord]
