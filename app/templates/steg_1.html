@@ -6,6 +6,7 @@
 
 {% set aktivt_steg = 1 %}
 {% set steg_lenker = {2: steg_2_url, 3: steg_3_url} %}
+{% set feil_i_tittel = feil or filfeil or modellfeil %}
 
 {% block title %}CV og annonse – Supersøker{% endblock %}
 
@@ -141,7 +142,7 @@
 {% block handlingslinje %}
 {% if grunnlag_laast %}
 <a class="knapp-sekundar" id="endre-grunnlag" href="/?endre">Endre CV eller annonse</a>
-<a class="knapp-primar" href="{{ steg_2_url }}">Til gap-analysen →</a>
+<a class="knapp-primar" href="{{ steg_2_url }}">Til gap-analysen <span aria-hidden="true">→</span></a>
 {% else %}
 {% if forsok_id %}
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="prov-igjen">Prøv igjen</button>
@@ -149,7 +150,7 @@
 {% if settings.mode == "mock" %}
 <button class="knapp-sekundar" type="submit" form="steg-1" name="handling" value="eksempel">Last inn eksempel (testpar 1)</button>
 {% endif %}
-<button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser"{% if fokus == "analyser" %} autofocus{% endif %}>Analyser kravene →</button>
+<button class="knapp-primar" type="submit" form="steg-1" name="handling" value="analyser"{% if fokus == "analyser" %} autofocus{% endif %}>Analyser kravene <span aria-hidden="true">→</span></button>
 <span class="skjult" id="analysestatus" role="status"></span>
 {% endif %}
 {% endblock %}
@@ -189,13 +190,13 @@
     const analyseknapp = document.querySelector('button[form="steg-1"][value="analyser"]');
     const leverandorknapp = document.querySelector('button[value="send-og-analyser"]');
     const retryknapp = document.querySelector('button[form="steg-1"][value="prov-igjen"]');
-    const knappetekst = analyseknapp.textContent;
+    const knappeinnhold = [...analyseknapp.childNodes];
     let analyserer = false;
 
     window.addEventListener("pageshow", () => {
       analyserer = false;
       analyseknapp.disabled = false;
-      analyseknapp.textContent = knappetekst;
+      analyseknapp.replaceChildren(...knappeinnhold);  // pila forblir skjult for skjermleser
       if (retryknapp) retryknapp.disabled = false;
       status.textContent = "";
     });

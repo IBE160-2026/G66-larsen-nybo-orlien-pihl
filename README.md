@@ -96,12 +96,24 @@ I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for e
 
 ## Testdata i mock-modus
 
-Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). [Testgrunnlaget](tests/testgrunnlag/README.md) har også to T-8-scenarioer med ansettelsesvilkår og T-9 med tom kravliste. T-9 bruker samme CV for grunnannonsen og alle variantene i `varianter/`.
+Mock-modus har fire fiktive testpar. **Testfilene ligger i prosjektmappen du klonet**. Hvert testpar har en egen mappe med `cv.txt` og `annonse.txt`:
 
-Slik bruker du ett av scenarioene:
+| Testpar | CV | Annonse |
+|---|---|---|
+| 1 – mangler sertifikat | [`tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt) |
+| 2 – mangler verktøy | [`tests/fixtures/job-applications/02-mangler-verktoy/cv.txt`](tests/fixtures/job-applications/02-mangler-verktoy/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/02-mangler-verktoy/annonse.txt) |
+| 3 – studieprosjekt dekker krav | [`tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/annonse.txt) |
+| 4 – alle krav dekket | [`tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/annonse.txt) |
 
-1. Lim inn `cv.txt` fra scenariomappen. For de fire originalparene kan du også laste opp den tilsvarende PDF-en i `tests/testgrunnlag/pdf/`.
-2. Lim inn `annonse.txt` fra samme mappe. For T-9 kan du velge en annonse fra `varianter/` for å prøve manglende eller tvetydig tittel og arbeidsgiver.
+De øvrige [testscenarioene](tests/testgrunnlag/README.md) ligger i **`tests/testgrunnlag/scenarioer/`**:
+
+- **T-8:** `tests/testgrunnlag/scenarioer/t8-bare-vilkar/` og `tests/testgrunnlag/scenarioer/t8-kompetanse-og-vilkar/`. Begge har `cv.txt` og `annonse.txt`.
+- **T-9:** `tests/testgrunnlag/scenarioer/t9-uten-krav/`, med [CV](tests/testgrunnlag/scenarioer/t9-uten-krav/cv.txt) og [grunnannonse](tests/testgrunnlag/scenarioer/t9-uten-krav/annonse.txt). Annonsevariantene ligger i **[`tests/testgrunnlag/scenarioer/t9-uten-krav/varianter/`](tests/testgrunnlag/scenarioer/t9-uten-krav/varianter/)**. Bruk samme T-9-CV når du prøver en variant med manglende eller tvetydig tittel/arbeidsgiver.
+
+Slik bruker du et testpar i appen:
+
+1. Åpne for eksempel `tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt` (via lenken over eller i prosjektmappen på PC-en). **Kopier hele teksten** og lim den inn i CV-feltet i steg 1. For de fire originalparene kan du alternativt laste opp tilsvarende PDF fra `tests/testgrunnlag/pdf/`.
+2. Åpne `tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt`, **kopier hele teksten** og lim den inn i annonsefeltet. For andre testpar bruker du CV og annonse fra samme nummererte mappe; T-8/T-9 finnes på stiene over.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
 Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Test hele kjerneflyten med de fire originalparene som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner); denne testen teller også modellkallene. Den andre kommandoen kjører T-8/T-9-scenarioene med begge teksttypene:
@@ -115,7 +127,7 @@ uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 
 - Omlasting før kvittering testes i nettleseren for steg 2 og 3, og fokus ved feil for steg 1 (se «Nettlesertester»). «Kopier tekst» testes i nettleseren, også når utklippstavlen avviser (se «Nettlesertester»).
 - Uten JavaScript står dialogen «Erstatt teksten» i siden i stedet for over den. «Behold teksten» lukker den også da. Når dialogen vises, er adressen `/tekst` (svaret på skjemaet), så en sideoppdatering ber om å sende skjemaet på nytt og viser dialogen igjen, uten modellkall.
-- I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
+- I mock-modus signeres brevet alltid med navnet i testparet. API-adapteren (story 4.1) signerer med navnet fra CV-en når den finner et tydelig navn, og ellers med «Vennlig hilsen [ditt navn]».
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
@@ -136,7 +148,9 @@ Copy-Item .env.example .env       # Windows PowerShell
 | `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
-| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-6.1-terra` | Gruppen støttet Terra i Teams 27.11.2026 som erstatning for `gpt-5-mini`, som stenges 11.12.2026. Modell-ID og priser må fortsatt kontrolleres mot prosjektets API-tilgang før ekte kall. Vanlig API-oppstart er sperret. |
+
+**Modellstatus per 8. desember 2026:** Gruppen vedtok i Teams **27. november** å velge `gpt-6.1-terra` som erstatning for `gpt-5-mini`, og både Helle og Elisabeth støttet forslaget. OpenAI oppgir at `gpt-5-mini` stenges **11.12.2026**, med `gpt-6.1-terra` som anbefalt erstatning. Standard tekstpriser oppgitt 08.12 er **1,00 USD/1M inputtokens** og **5,00 USD/1M outputtokens**. [Offisiell modellside](https://developers.openai.com/api/docs/models/gpt-6.1-terra) og [stengingsoversikt](https://developers.openai.com/api/docs/deprecations). Modellen støtter Responses API og strukturerte svar. Gruppas vedtak er **valg av modell**, ikke tillatelse til betalt trafikk. Prosjektets faktiske tilgang, alle kostnadskategorier, tokens, valuta, avgift og resterende budsjett må bekreftes separat; ordinær oppstart forblir sperret.
 
 ### Simulert budsjettsperre
 
@@ -154,7 +168,7 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes. På Windows hoppes 8 tester i `tests/test_api.py` over, fordi de bare gjelder låsfila som prosesslåsen bruker på Linux og macOS. Det er forventet og ingen feil.
 
 ### Nettlesertester
 
@@ -254,14 +268,14 @@ Utseende og oppførsel står i [DESIGN.md](_bmad-output/planning-artifacts/ux-de
 {% endblock %}
 
 {% block handlingslinje %}
-<button class="knapp-primar" type="submit" form="grunnlag">Analyser kravene →</button>
+<button class="knapp-primar" type="submit" form="grunnlag">Analyser kravene <span aria-hidden="true">→</span></button>
 {% endblock %}
 ```
 
 | Del | Bruk |
 |---|---|
-| Blokker | `title` (alltid: «&lt;Stegets navn&gt; – Supersøker»), `bruker` (e-postadresse og «Logg ut»), `content`, `sidekolonne`, `modellfeil` (nederst i hovedkolonnen), `handlingslinje` og `skript`. En tom blokk gir ingen tom beholder. |
-| `aktivt_steg`, `steg_lenker` | `aktivt_steg` (1–3) viser stegindikatoren. `steg_lenker` er `{nummer: url}`, og et annet steg med lenke vises som fullført. Settes i malen eller sendes fra ruten. Nøklene er tall. |
+| Blokker | `title` (alltid: «&lt;Stegets navn&gt; – Supersøker». Med `feil_i_tittel` sann settes «Feil: » foran, så skjermleseren sier fra om feilen når siden lastes), `bruker` (e-postadresse og «Logg ut»), `content`, `sidekolonne`, `modellfeil` (nederst i hovedkolonnen), `handlingslinje` og `skript`. En tom blokk gir ingen tom beholder. |
+| `aktivt_steg`, `steg_lenker` | `aktivt_steg` (1–3) viser stegindikatoren. `steg_lenker` er `{nummer: url}`, og et annet steg med lenke vises som fullført. Settes i malen eller sendes fra ruten. Nøklene er tall. Piler i knapper og lenker legges i `<span aria-hidden="true">`, så de ikke leses opp. |
 | `sideoverskrift` | Sidens ene `h1`. Valg: `aksent`, `overtittel`, `ingress` og `autofokus`. |
 | `tekstfelt` | `id`, `etikett` og `navn`, og ved behov `type` eller `flerlinje`, `verdi`, `hjelpetekst`, `feil`, `teller` (tegngrensen), `readonly`, `autofokus` og `attributter` (f.eks. `autocomplete`, `rows`, `data-*`). Passord skrives aldri tilbake, og feltet får aldri `maxlength`. Attributter som makroen selv styrer (bl.a. `type`, `value`, `id` og `class`), hoppes over i `attributter`. |
 | `melding` | `"feil"`, `"info"` eller `"bekreftelse"`, med innhold via `call`. Valg: `tittel` (uthevet første setning), `id`, `rolle` og `autofokus`. |

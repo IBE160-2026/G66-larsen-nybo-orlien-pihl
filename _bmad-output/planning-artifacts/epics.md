@@ -57,7 +57,7 @@ Kravene under er en kortversjon. PRD-en er kilden, og ved uenighet gjelder PRD-e
 - **FR-11 Dokumenterte krav med kilde:** Status «Dokumentert» med sitat som finnes ordrett i den rettede CV-teksten, kontrollert regelbasert. Ett manglende eller ikke-ordrett sitat avviser hele analysen (FR-30). To statuser i v1.
 - **FR-12 Krav som mangler dokumentasjon:** Vises først, med oppsummering av hvor mange som er dokumentert. Teksten sier at kravet ikke står i CV-en, ikke at brukeren mangler det. Overskriften har tittel og arbeidsgiver. Status vises med tekst, ikke bare farge.
 - **FR-13 Svare på manglende krav:** Valgfritt svar på høyst 1 000 tegn per krav. Beholdes ved navigasjon, lagres ikke på kontoen. Et svar er ikke bekreftet kompetanse. Endret svar krever ny tekst, ikke ny analyse.
-- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en.» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
+- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
 
 **Teksten (PRD 4.4)**
 
@@ -781,7 +781,7 @@ slik at jeg vet hva jeg kan bygge på og hvor jeg bør svare.
 
 **Gitt** testpar 4
 **Når** steg 2 vises
-**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en.» i stedet for opptellingen, og ingen svarfelt vises
+**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» i stedet for opptellingen, og ingen svarfelt vises
 
 **Gitt** en annonse uten tydelige krav, eller bare med ansettelsesvilkår (T-8, T-9)
 **Når** steg 2 vises
@@ -877,6 +877,8 @@ slik at jeg slipper å starte med et tomt ark.
 **Så** vises «Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen.»
 
 *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» for en CV uten navn er utsatt til story 4.1 (vedtatt av Helle). Denne delen av 3.1 er ikke oppfylt ennå.
+
+*Oppfølging 2026-12-05 (#34):* Oppfylt i API-modus gjennom story 4.1 (PR #78 og #82). `_signer` i `app/models/api.py` signerer med navnet fra CV-en når det finnes et tydelig navn (et felt `Navn:`, eller en første linje som følges av adresse eller e-post). Ellers blir det «Vennlig hilsen [ditt navn]». Det er testet i `tests/test_api.py`. Mock-adapteren bruker de faste testparene, som alle har navn. #34 er lukket.
 
 ### Story 3.2: «Teksten bygger på» og veiledning
 
@@ -1048,6 +1050,8 @@ slik at mock og API oppfører seg likt.
 
 *Merknad 2026-12-01 (#34):* Dette kriteriet er flyttet fra story 3.1, der det er utsatt (vedtatt av Helle). #34 kan ikke regnes som ferdig før dette er dekket her.
 
+*Oppfølging 2026-12-05 (#34):* Dekket i PR #78 og #82 (`_signer` i `app/models/api.py`, testene `test_signatur_*` i `tests/test_api.py`). #34 er lukket.
+
 ### Story 4.2: Varsel før data sendes til leverandøren
 
 Som bruker,
@@ -1131,7 +1135,7 @@ Storyen har to deler. **Koden** er en terminalkommando som tildeler et beløp, e
 
 **Gitt** ukjent kostnad, ukjent restbeløp eller en reservasjon som ikke får plass
 **Når** et kall forsøkes
-**Så** avvises det uten utsending med «Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt.»
+**Så** avvises kallet uten utsending med riktig melding for sperret API-modus, utilstrekkelig budsjett eller ikke-verifisert tildeling, som beskrevet i meldingstabellen i `ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md`. Meldingen forklarer både feilen og at brukeren kan be den som kjører appen om hjelp eller få den startet i mock-modus; inndata beholdes.
 
 **Gitt** tidsavbrudd eller ukjent fakturering
 **Når** kallet avsluttes
