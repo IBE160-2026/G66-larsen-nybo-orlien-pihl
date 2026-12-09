@@ -57,7 +57,7 @@ Kravene under er en kortversjon. PRD-en er kilden, og ved uenighet gjelder PRD-e
 - **FR-11 Dokumenterte krav med kilde:** Status «Dokumentert» med sitat som finnes ordrett i den rettede CV-teksten, kontrollert regelbasert. Ett manglende eller ikke-ordrett sitat avviser hele analysen (FR-30). To statuser i v1.
 - **FR-12 Krav som mangler dokumentasjon:** Vises først, med oppsummering av hvor mange som er dokumentert. Teksten sier at kravet ikke står i CV-en, ikke at brukeren mangler det. Overskriften har tittel og arbeidsgiver. Status vises med tekst, ikke bare farge.
 - **FR-13 Svare på manglende krav:** Valgfritt svar på høyst 1 000 tegn per krav. Beholdes ved navigasjon, lagres ikke på kontoen. Et svar er ikke bekreftet kompetanse. Endret svar krever ny tekst, ikke ny analyse.
-- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en.» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
+- **FR-14 Alle krav dokumentert:** Melding «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» og ingen svarfelt (testpar 4). Krever minst ett kompetansekrav.
 
 **Teksten (PRD 4.4)**
 
@@ -781,7 +781,7 @@ slik at jeg vet hva jeg kan bygge på og hvor jeg bør svare.
 
 **Gitt** testpar 4
 **Når** steg 2 vises
-**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en.» i stedet for opptellingen, og ingen svarfelt vises
+**Så** står «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» i stedet for opptellingen, og ingen svarfelt vises
 
 **Gitt** en annonse uten tydelige krav, eller bare med ansettelsesvilkår (T-8, T-9)
 **Når** steg 2 vises
@@ -877,6 +877,8 @@ slik at jeg slipper å starte med et tomt ark.
 **Så** vises «Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen.»
 
 *Merknad 2026-12-01 (#34):* «Vennlig hilsen [ditt navn]» for en CV uten navn er utsatt til story 4.1 (vedtatt av Helle). Denne delen av 3.1 er ikke oppfylt ennå.
+
+*Oppfølging 2026-12-05 (#34):* Oppfylt i API-modus gjennom story 4.1 (PR #78 og #82). `_signer` i `app/models/api.py` signerer med navnet fra CV-en når det finnes et tydelig navn (et felt `Navn:`, eller en første linje som følges av adresse eller e-post). Ellers blir det «Vennlig hilsen [ditt navn]». Det er testet i `tests/test_api.py`. Mock-adapteren bruker de faste testparene, som alle har navn. #34 er lukket.
 
 ### Story 3.2: «Teksten bygger på» og veiledning
 
@@ -980,7 +982,7 @@ Som bruker,
 vil jeg kunne endre CV-en eller annonsen etter analysen, med varsel om hva som forkastes,
 slik at jeg ikke mister arbeid ved et uhell.
 
-**Krav:** FR-21, FR-30 · AR-9 · UX-DR11, UX-DR19 · T-4 · **Issue:** #35 (Elisabeth). Flyttet fra #34 2026-11-26, fordi den bygger på revisjonene i story 1.9 og jevner ut fordelingen. Bekreftes av Helle i PR #45.
+**Krav:** FR-21, FR-30 · AR-9 · UX-DR11, UX-DR19 · T-4 · **Issue:** #34 (Helle). Flyttet til #35 (Elisabeth) 2026-11-26 fordi den bygger på revisjonene i story 1.9, og tilbake til Helle 2026-12-03 (arbeidsfordelingen): 3.4 og 3.5 trenger samme dialog, så én person lager den og gjenbruker den.
 
 **Akseptansekriterier:**
 
@@ -1047,6 +1049,8 @@ slik at mock og API oppfører seg likt.
 **Og** brevet er signert med navnet fra CV-en når CV-en har et navn (FR-16)
 
 *Merknad 2026-12-01 (#34):* Dette kriteriet er flyttet fra story 3.1, der det er utsatt (vedtatt av Helle). #34 kan ikke regnes som ferdig før dette er dekket her.
+
+*Oppfølging 2026-12-05 (#34):* Dekket i PR #78 og #82 (`_signer` i `app/models/api.py`, testene `test_signatur_*` i `tests/test_api.py`). #34 er lukket.
 
 ### Story 4.2: Varsel før data sendes til leverandøren
 

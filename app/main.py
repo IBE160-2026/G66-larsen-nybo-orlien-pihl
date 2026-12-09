@@ -81,6 +81,7 @@ def create_app(
     klokke: Callable[[], float] = time.monotonic,
     *,
     api_adapter: Modelladapter | None = None,
+    api_budsjett: Budsjett | None = None,
 ) -> FastAPI:
     """Lager appen. Testene sender inn egne innstillinger og en egen klokke."""
     settings = settings or Settings()
@@ -99,12 +100,16 @@ def create_app(
     app.add_middleware(Stegnavigasjon)  # innenfor IngenLagring, så også omdirigeringen får no-store
     app.add_middleware(IngenLagring)
     app.state.settings = settings
+    # Samme sperrede budsjett som holdes av kontrollert serverlevetid.
+    app.state.api_budsjett = api_budsjett
     if settings.mode == "mock":
         app.state.modell = MockAdapter()
     else:
         # Vanlig oppstart har ingen verifisert pris eller tildeling.
         app.state.modell = api_adapter or ApiAdapter(
-            settings.openai_api_key, settings.openai_modell, Budsjett()
+            settings.openai_api_key,
+            settings.openai_modell,
+            api_budsjett if api_budsjett is not None else Budsjett(),
         )
     app.state.templates = templates
     lager = Kontolager(settings.database, api_modus=settings.mode == "api")

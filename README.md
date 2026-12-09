@@ -4,12 +4,21 @@ Gruppe **G66 — over 30?** · Gruppeprosjekt i **IBE160 Programmering med KI** 
 
 Supersøker hjelper unge jobbsøkere å tilpasse en søknad til en stilling, uten å påstå noe CV-en ikke viser. Brukeren legger inn CV og stillingsannonse. Appen viser hvilke krav CV-en dokumenterer, lar brukeren fortelle om det som mangler, og lager et utkast eller forslag til formuleringer som brukeren redigerer selv. Hva som skal bygges, står i [PRD-en](_bmad-output/planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md).
 
-**Status 2026-12-01:** Skjelettet, den felles siderammen, kontoene (opprette konto, logge inn og ut), steg 1, gap-analysen med svar i steg 2 og teksten med «Teksten bygger på» i steg 3 virker i mock-modus. Teksten kan redigeres og kopieres. Det finnes ingen kobling til en ekte språkmodell. Resten bygges nå, se [issuene](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues). Frist for levering er 15. desember 2026.
+**Status 2026-12-04:** Hele kjerneflyten virker i mock-modus: konto og innlogging, CV og annonse (innliming, TXT eller PDF), gap-analyse med svar, og en tekst som kan redigeres og kopieres. Flyten er testet automatisk gjennom HTTP og i en ekte nettleser, også redigering og kopiering i steg 3, se [testrapporten](_bmad-output/implementation-artifacts/testrapport.md). API-adapteren, leverandørvarselet og budsjettsperren er på plass, men betalte kall er ikke åpnet ennå. En kjøring mot ekte språkmodell er planlagt 8.–11.12 ([#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38)). Status per story står i [`sprint-status.yaml`](_bmad-output/implementation-artifacts/sprint-status.yaml). Innleveringsfristen er 15. desember 2026.
+
+| Steg 2: hva CV-en dokumenterer, og hva som mangler | Steg 3: teksten og hva den bygger på |
+|---|---|
+| ![Steg 2 med gap-analysen for testpar 1: ett krav mangler dokumentasjon og har et svar, tre krav er dokumentert i CV-en](docs/skjermbilder/steg-2-gap-analyse.png) | ![Steg 3 med søknadsbrevet for testpar 1, huskelisten «Før du sender» og «Teksten bygger på»](docs/skjermbilder/steg-3-teksten.png) |
+
+Skjermbildene er tatt i mock-modus med testbrukeren og testpar 1, så alt innholdet er fiktivt.
 
 ## Forutsetninger
 
 - **Git**
-- **[uv](https://docs.astral.sh/uv/getting-started/installation/)**. uv henter og bruker Python 3.12 selv, så Python trenger ikke installeres på forhånd.
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/)**, prøvd med 0.8.23. uv henter og bruker Python 3.12 selv (`.python-version`), så Python trenger ikke installeres på forhånd.
+- **Valgfritt:** [Node.js](https://nodejs.org/), prøvd med 22, for testene som kjører JavaScript. Uten Node hoppes de over. Nettlesertestene trenger Chromium, som lastes ned med egen kommando (se «Nettlesertester»).
+
+Appen er prøvd på Windows 11.
 
 Installer uv hvis du ikke har det, og åpne en ny terminal etterpå:
 
@@ -32,7 +41,7 @@ uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 
 Åpne <http://127.0.0.1:8000> i nettleseren. Du skal se «Mock-modus er på – ingen tekst sendes til en språkmodell.» Stopp appen med `Ctrl+C`.
 
-Appen er laget for datamaskin, og mobil støttes ikke (vedtak 15 i PRD-en). Kjerneflyten skal fungere i nettleservinduer fra 1024 px bredde.
+Appen er laget for datamaskin og fungerer i nettleservinduer fra 1024 px bredde. Mobil og nettbrett støttes ikke (vedtak 15 i PRD-en).
 
 Under utvikling kan du legge til `--reload`, så starter appen på nytt når filer endres.
 
@@ -55,7 +64,7 @@ Kontoene ligger i SQLite-filen `data/supersoker.db`, som opprettes automatisk og
 
 Kjente begrensninger:
 
-- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 og av den redigerte teksten i steg 3 (også den automatiske) og «Lag tekst». Lenkene mellom stegene, sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
+- Økten utløper etter 30 minutter uten aktivitet, og midlertidige arbeidsdata slettes. Innsendinger forlenger den: knappene i steg 1, lagring av svar i steg 2 og av den redigerte teksten i steg 3 (også den automatiske) og «Lag tekst». Det gjør også lenkene i stegindikatoren og tilbakeknappene. Sideoppdatering og skriving i steg 1 uten innsending gjør det ikke. Uten trafikk slettes data ved neste vellykkede bakgrunnsrydding, som kjøres med 60 sekunders intervall.
 - Økter ligger i serverens minne. En omstart av serveren logger alle ut.
 - Appen begrenser ikke antall innloggingsforsøk.
 
@@ -104,9 +113,9 @@ uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"
 
 ## Kjente begrensninger i steg 1–3
 
-- Omlasting før kvittering og fokus ved feil har ingen automatisk test, bare manuelle steg i `deferred-work.md`. «Kopier tekst» når utklippstavlen avviser, testes mot en falsk DOM i Node (se «Tester og kodestil»), men selve kopieringen i nettleseren er manuell.
+- Omlasting før kvittering testes i nettleseren for steg 2 og 3, og fokus ved feil for steg 1 (se «Nettlesertester»). «Kopier tekst» testes i nettleseren, også når utklippstavlen avviser (se «Nettlesertester»).
 - Uten JavaScript står dialogen «Erstatt teksten» i siden i stedet for over den. «Behold teksten» lukker den også da. Når dialogen vises, er adressen `/tekst` (svaret på skjemaet), så en sideoppdatering ber om å sende skjemaet på nytt og viser dialogen igjen, uten modellkall.
-- I mock-modus signeres brevet alltid med navnet i testparet. «Vennlig hilsen [ditt navn]» for en CV uten navn kommer med den ekte modelladapteren (story 4.1).
+- I mock-modus signeres brevet alltid med navnet i testparet. API-adapteren (story 4.1) signerer med navnet fra CV-en når den finner et tydelig navn, og ellers med «Vennlig hilsen [ditt navn]».
 - «Lager tekst …», sperren mot dobbelttrykk i nettleseren og samspillet med autolagringen har ingen automatisk test i repoet.
 - Endringer du har skrevet i steg 1, men ikke sendt med en knapp, går tapt når du bruker en lenke til et annet steg.
 - Tidsgrensen for PDF-lesing (10 sekunder) sjekkes før og etter uttrekk av hver side. Et resultat som passerer fristen avvises. Et påbegynt uttrekk fra én tung side kan kjøre ferdig.
@@ -127,13 +136,17 @@ Copy-Item .env.example .env       # Windows PowerShell
 | `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
-| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-6.1-terra` | Gruppen støttet Terra i Teams 27.11.2026 som erstatning for `gpt-5-mini`, som stenges 11.12.2026. Modell-ID og priser må fortsatt kontrolleres mot prosjektets API-tilgang før ekte kall. Vanlig API-oppstart er sperret. |
+
+**Modellstatus per 8. desember 2026:** Gruppen vedtok i Teams **27. november** å velge `gpt-6.1-terra` som erstatning for `gpt-5-mini`, og både Helle og Elisabeth støttet forslaget. OpenAI oppgir at `gpt-5-mini` stenges **11.12.2026**, med `gpt-6.1-terra` som anbefalt erstatning. Standard tekstpriser oppgitt 08.12 er **1,00 USD/1M inputtokens** og **5,00 USD/1M outputtokens**. [Offisiell modellside](https://developers.openai.com/api/docs/models/gpt-6.1-terra) og [stengingsoversikt](https://developers.openai.com/api/docs/deprecations). Modellen støtter Responses API og strukturerte svar. Gruppas vedtak er **valg av modell**, ikke tillatelse til betalt trafikk. Prosjektets faktiske tilgang, alle kostnadskategorier, tokens, valuta, avgift og resterende budsjett må bekreftes separat; ordinær oppstart forblir sperret.
 
 ### Simulert budsjettsperre
 
 Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv terminal. Oppgi fiktivt tildelt beløp, avstemt forbruk og uavklart eksponering i hele øre. Øvelsen reserverer 11 fiktive øre for ett simulert kall og avslutter. Den lokale tildelingen utløper med prosessen.
 
 I vanlig API-modus vises «API-modus er ikke åpnet for betalte kall ennå». Webrutene skiller mellom manglende verifisert kostnadsdekning og et bekreftet restbudsjett som er for lite. Den separate terminaløvelsen oppgir bare at simulert tildeling eller reservasjon ble avvist. Se [AD-6 og planen for #38](_bmad-output/implementation-artifacts/spec-gh-36-api.md#oppfølging-av-pr-78).
+
+Mock er standard, og ingenting sendes ut av maskinen uten `SUPERSOKER_MODE=api`. Heller ikke `api`-modus gjør betalte kall ennå: vanlig oppstart har ingen betalt transport, og budsjettsperren avviser kall uten verifisert kostnadsdekning. Ekte kall åpnes først i kjøringen mot ekte modell (#38), innenfor høyst 100 kr til sammen (AD-6 i [arkitekturen](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md)). Bare én i gruppa har nøkkelen, og den ligger bare i en lokal `.env`.
 
 ## Tester og kodestil
 
@@ -181,7 +194,11 @@ Prosjektet er styrt med BMAD, og dokumentene brukes og oppdateres underveis. Rek
 | Arkitektur og teststrategi | [`ARCHITECTURE-SPINE.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md) og [`teststrategi.md`](_bmad-output/planning-artifacts/architecture/supersoker-v1/teststrategi.md) |
 | UX: utseende og oppførsel | [`DESIGN.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/DESIGN.md), [`EXPERIENCE.md`](_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/EXPERIENCE.md) og [samlet designforslag](_bmad-output/planning-artifacts/ux/samlet-forslag/README.md) |
 | Epics og stories, koblet til krav og GitHub-issues | [`epics.md`](_bmad-output/planning-artifacts/epics.md) |
+| Arbeidsfordeling og tidsplan fram til innlevering | [`arbeidsfordeling-2026-12-03.md`](_bmad-output/implementation-artifacts/arbeidsfordeling-2026-12-03.md) |
+| Status per story | [`sprint-status.yaml`](_bmad-output/implementation-artifacts/sprint-status.yaml) |
 | Spesifikasjon per PR og utsatt arbeid | [`implementation-artifacts/`](_bmad-output/implementation-artifacts/) og [`deferred-work.md`](_bmad-output/implementation-artifacts/deferred-work.md) |
+| Testkjøringer, mutasjoner, manuelle kontroller og kostnader | [`testrapport.md`](_bmad-output/implementation-artifacts/testrapport.md) |
+| Refleksjonsrapport | [`docs/refleksjonsrapport/`](docs/refleksjonsrapport/refleksjonsrapport.md) |
 | Modellkontrakt (JSON-eksempler) | [`tests/fixtures/modellkontrakt/`](tests/fixtures/modellkontrakt/) |
 | Oppgaver, pull requests og gjennomganger | [issues](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues) og [pull requests](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pulls) |
 | Hva KI-en ble bedt om, hva som ble avvist eller rettet, og hva som gjenstår | [`.logs/`](.logs/), én mappe per gruppemedlem med `issues.md` for åpne punkter |
@@ -196,10 +213,11 @@ Vedtak om krav og teknologi står i PRD-en (§9) og i arkitekturdokumentet. Funn
 | `tests/` | Automatiske tester. `tests/fixtures/job-applications/` har fire fiktive testpar med fasit, og `tests/fixtures/testbruker.json` har testbrukeren. Begge er appdata, ikke bare testdata. `tests/komponentside.py` og `tests/maler/` viser alle felles komponenter samlet. `tests/js/` har selen som kjører JavaScript i Node. |
 | `tests_nettleser/` | Nettlesertester av kjerneflyten med Playwright. Kjøres med egen kommando, se «Nettlesertester». |
 | `data/` | Kontodatabasen. Opprettes ved oppstart og er utenfor Git. |
-| `pyproject.toml`, `uv.lock` | Avhengigheter og verktøyoppsett. `uv.lock` låser versjonene. |
+| `pyproject.toml`, `uv.lock`, `.python-version` | Avhengigheter, verktøyoppsett og Python-versjonen. `uv.lock` låser versjonene. |
 | `.env.example` | Eksempel på miljøvariabler uten hemmeligheter |
 | `_bmad-output/planning-artifacts/` | Product brief, PRD og UX ([samlet designforslag](_bmad-output/planning-artifacts/ux/samlet-forslag/README.md)) |
-| `_bmad-output/implementation-artifacts/` | Spesifikasjoner for det som bygges, koblet til issues |
+| `_bmad-output/implementation-artifacts/` | Spesifikasjoner for det som bygges, koblet til issues, og testrapporten, statusfila og arbeidsfordelingen |
+| `docs/` | Refleksjonsrapporten og skjermbildene i README |
 | `.docs/` | [Sensorveiledningen](.docs/sensorveiledning.md) |
 | `.logs/` | Sesjonslogger per gruppemedlem: hva som ble gjort, og hva som gjenstår |
 | `_bmad/`, `.claude/` | BMAD-rammeverket og oppsett for KI-assistenten |
