@@ -117,3 +117,24 @@ Helle har gjennomført runde 1 av installasjonstesten (#40) og spurte hvordan fu
 - #149: rett «Testdata i mock-modus» i README med full sti, helst av en annen enn testansvarlig
 - Runde 2 av installasjonstesten etter #149: kjør hele planen i en ny Windows-bruker (eller på en annen PC) og noter klokkeslett, commit-hash og versjoner i testbrukeren. Kjør også `uv run pytest` og Ruff, og før alt i «Gjentak etter retting»
 - PR #150 (resultatet av runde 1) trenger én review før merge
+
+## 2026-12-09 kl. 14:50 — Helle Hoggen Nybø
+
+### Oppgave
+Helle har gjennomført runde 2 av installasjonstesten (story 5.5, #40) på commit `bebdbb9` i en ny Windows-bruker, og ba Claude føre resultatet inn i testrapporten fra notatene og svarene hennes.
+
+### Plan
+- `bmad-build` med spec [spec-5-5-installasjonstest-runde-2.md](../../_bmad-output/implementation-artifacts/spec-5-5-installasjonstest-runde-2.md). Svarene for del 1–4 ble hentet inn som åpne spørsmål før specen ble godkjent.
+- Rettet med Helle: uv-versjonen var 0.13.13, ikke 0.1.0. Claude sjekket at uv installeres per Windows-bruker (vanlig bruker har 0.12.9), så uv ble installert under testen og er med i de ca. 3 minuttene.
+- Helle avgjorde at den uklare setningen om T-8/T-9 i punkt 2 føres som merknad (M1), ikke avvik, fordi hun ikke måtte gjette.
+- Tre KI-gjennomgangslag (Blind Hunter, Edge Case Hunter, Verification Gap) fant 16 funn; triagen står i specen.
+
+### Resultat
+- Commit 27fe226 på grenen `gh-40-installasjonstest-runde-2` (ikke pushet): runde 2 i `testrapport.md` med egne tabeller og eget resultat, runde 1 uendret. 5.5 er `in-progress` i `sprint-status.yaml`, og A2/M1 og konfigurasjonsspørsmålet er ført i `deferred-work.md`.
+- Runde 2: appen kjørte etter ca. 3 min (12:54–12:57), totalt ca. 26 min med valgfrie tester. Kjerneflyten: alle åtte punktene virket. `uv run pytest`: 999 bestått, 8 hoppet over (Windows), 0 feilet. Ruff besto. `test_kjerneflyt.py`: 24 bestått. T-8/T-9: 26 bestått. Nettlesertestene: 9 av 9 bestått. Versjoner: Git 2.55.0.windows.3, uv 0.13.13, Node v26.7.0, Chrome for Testing 159.0.8154.6.
+- A1 er lukket. Nytt avvik A2: PDF-ene i `tests/testgrunnlag/pdf/` ble ikke funnet etter README. Resultat: bestått med ett mindre avvik.
+- **Feil i KI-arbeidet, funnet i gjennomgangen:** Claude skrev at `bebdbb9` ikke hadde PR #155. Den lokale `main` var utdatert, og `bebdbb9` er nettopp `main` med #155. Grenen ble flyttet til `origin/main` og teksten rettet. Gjennomgangen fikk også inn en rad om begrensninger (ikke en annen PC, NFR-7-felt delvis tomme) og en tydeligere regel for bestått mellom runde 1 og 2.
+
+### Åpne punkter
+- A2 og M1: rett «Testdata i mock-modus» i README (PDF-ene med full sti og lenke, og setningen om T-8/T-9 i punkt 2), med issue og PR. Lukk #40 etterpå
+- Push `gh-40-installasjonstest-runde-2` og lag PR for runde 2
