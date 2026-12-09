@@ -39,6 +39,8 @@ uv sync
 uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
+Appen starter i **mock-modus uten `.env` eller API-nøkkel**. Du trenger ikke konfigurere noe for å prøve den. Se «Konfigurasjon» nedenfor dersom du vil endre standardoppsettet.
+
 Åpne <http://127.0.0.1:8000> i nettleseren. Du skal se «Mock-modus er på – ingen tekst sendes til en språkmodell.» Stopp appen med `Ctrl+C`.
 
 Appen er laget for datamaskin og fungerer i nettleservinduer fra 1024 px bredde. Mobil og nettbrett støttes ikke (vedtak 15 i PRD-en).
@@ -96,14 +98,14 @@ I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for e
 
 ## Testdata i mock-modus
 
-Mock-modus har fire fiktive testpar. **Testfilene ligger i prosjektmappen du klonet**. Hvert testpar har en egen mappe med `cv.txt` og `annonse.txt`:
+Mock-modus har fire fiktive testpar. **Testfilene ligger i prosjektmappen du klonet**. Hvert testpar har en egen mappe med `cv.txt` og `annonse.txt`. Tabellen viser også **PDF-versjonen av CV-en**, med full sti og direkte lenke:
 
-| Testpar | CV | Annonse |
-|---|---|---|
-| 1 – mangler sertifikat | [`tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt) |
-| 2 – mangler verktøy | [`tests/fixtures/job-applications/02-mangler-verktoy/cv.txt`](tests/fixtures/job-applications/02-mangler-verktoy/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/02-mangler-verktoy/annonse.txt) |
-| 3 – studieprosjekt dekker krav | [`tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/annonse.txt) |
-| 4 – alle krav dekket | [`tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/annonse.txt) |
+| Testpar | CV (TXT) | Annonse (TXT) | CV (PDF) |
+|---|---|---|---|
+| 1 – mangler sertifikat | [`tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt) | [`tests/testgrunnlag/pdf/01-mangler-sertifikat.pdf`](tests/testgrunnlag/pdf/01-mangler-sertifikat.pdf) |
+| 2 – mangler verktøy | [`tests/fixtures/job-applications/02-mangler-verktoy/cv.txt`](tests/fixtures/job-applications/02-mangler-verktoy/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/02-mangler-verktoy/annonse.txt) | [`tests/testgrunnlag/pdf/02-mangler-verktoy.pdf`](tests/testgrunnlag/pdf/02-mangler-verktoy.pdf) |
+| 3 – studieprosjekt dekker krav | [`tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/annonse.txt) | [`tests/testgrunnlag/pdf/03-studieprosjekt-dekker-krav.pdf`](tests/testgrunnlag/pdf/03-studieprosjekt-dekker-krav.pdf) |
+| 4 – alle krav dekket | [`tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/annonse.txt) | [`tests/testgrunnlag/pdf/04-alle-krav-dekket.pdf`](tests/testgrunnlag/pdf/04-alle-krav-dekket.pdf) |
 
 De øvrige [testscenarioene](tests/testgrunnlag/README.md) ligger i **`tests/testgrunnlag/scenarioer/`**:
 
@@ -112,8 +114,8 @@ De øvrige [testscenarioene](tests/testgrunnlag/README.md) ligger i **`tests/tes
 
 Slik bruker du et testpar i appen:
 
-1. Åpne for eksempel `tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt` (via lenken over eller i prosjektmappen på PC-en). **Kopier hele teksten** og lim den inn i CV-feltet i steg 1. For de fire originalparene kan du alternativt laste opp tilsvarende PDF fra `tests/testgrunnlag/pdf/`.
-2. Åpne `tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt`, **kopier hele teksten** og lim den inn i annonsefeltet. For andre testpar bruker du CV og annonse fra samme nummererte mappe; T-8/T-9 finnes på stiene over.
+1. Velg testpar i tabellen over. Åpne CV-en fra kolonnen **CV (TXT)**, **kopier hele teksten** og lim den inn i CV-feltet i steg 1. Alternativt kan du velge PDF-en i kolonnen **CV (PDF)**, laste den opp via CV-feltet og trykke «Les inn filen». Kontroller at teksten vises i CV-feltet.
+2. Åpne annonsen i kolonnen **Annonse (TXT)** på **samme tabellrad som CV-en**, **kopier hele teksten** og lim den inn i annonsefeltet. For **T-8/T-9** velger du i stedet `cv.txt` og `annonse.txt` i den aktuelle mappen under `tests/testgrunnlag/scenarioer/`, slik stiene i T-8-/T-9-avsnittet over viser.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
 Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Test hele kjerneflyten med de fire originalparene som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner); denne testen teller også modellkallene. Den andre kommandoen kjører T-8/T-9-scenarioene med begge teksttypene:
