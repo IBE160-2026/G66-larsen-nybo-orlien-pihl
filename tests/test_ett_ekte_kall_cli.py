@@ -2,7 +2,6 @@
 
 import json
 import sys
-from dataclasses import replace
 
 import pytest
 
@@ -27,7 +26,7 @@ def _data():
         "nok_per_usd": "11",
         "avgiftsfaktor": "1.25",
         "tildeling_ore": 366,
-        "dokumentert_brukt_ore": 6340,
+        "dokumentert_brukt_ore": 100,
         "uavklart_ore": 0,
         "kontrollpunkter": dict(_FLAGG),
         "gruppevedtak_ref": "kun-fiktiv-testverdi",
