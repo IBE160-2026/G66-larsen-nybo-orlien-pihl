@@ -19,6 +19,9 @@ Gruppa har avtalt at alle skriver alle punktene i refleksjonsrapporten med egne 
   - `58e40aa`: 2.2 skrevet av Elisabeth (273 ord). KI foreslo innhold om Git og KI-bruk, markert som [KI-forslag]. Elisabeth skrev det om med egne ord og la selv til vurderingen av review-regelen (sikkerhetsnett, men venting) og BMAD-avsnittet. På hennes ønske rettet KI til slutt «enig» til «enige», «Etter den» til «Etter at den», og la inn tomme linjer mellom avsnittene.
 - Arbeidsfordelingen fra 23.11. (foreslått av Claude, godtatt av gruppa, issues #21–#42) er kontrollert mot loggen `989-…-arbeidsfordeling.md`.
 
+- Avslutning av kvelden: #156 godkjent etter at Miranda fjernet dagsstatusen (`966cf51`). #114 (story 5.3), godkjent av Miranda, merget av Elisabeth (`3c49943`). Miranda valgte alternativ A i #38 og laget #160 (sperret lokal CLI for ett kontrollert modellkall, 434 linjer). Review er bedt fra Elisabeth.
+
 ### Åpne punkter
 - Fortsett med 2.3 Teknologi og verktøy. Deretter 2.4, 3, 4, 5, 6, 7.1–7.3, og til slutt oppdatering av 7.4.
+- Review av #160 (inngang for ett ekte modellkall), helst 10.12. om morgenen. Stoppdato for A er torsdag 11.12. kl. 20.
 - Commit `3bc6cac` på `refleksjon-7-4-elisabeth` (nedkorting av 2.2–3.3 og funnene fra 6.12.) er ikke pushet.
