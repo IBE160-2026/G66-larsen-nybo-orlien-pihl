@@ -47,7 +47,11 @@ Vi har utviklet supersøker for studenter og unge jobbsøkere med lite jobberfar
 - Dine egne bidrag: UX-konsepter (PR #18, #19), konto, story 1.3–1.5 (PR #53), økt og 30 minutter (#35, PR #62–#64), manuell kontroll, story 5.3 (#114), og mange reviews (#53, #78, #99, #118, #138, #147, #152, #153, #154, #156).
 
 **Skriv her:**
+Vi startet hver for oss og hadde egentlig ikke blitt enige om noe særlig oppgavefordeling. Vi brukte Teams til å chatte og under et møte fikk vi KI til å lage en arbeidsfordeling. Fordelingen la vi inn i GitHub-issues der de fikk eier og frist og ble fordelt mellom oss. Etter at den var satt, ble vi egentlig bare enige om å gjøre det sånn den foreslo. Vi har oppdatert arbeidsplanen underveis, men har egentlig holdt oss til forslaget vi har fått fra Claude hele tiden. Samtidig har vi vært flinke til å bruke Teams til å si fra når vi jobber, når vi trenger review og til å hjelpe hverandre. Vi har også hatt flere "fysiske" Teams-møter for å bli enige hvis det har vært beslutninger som har krevd enighet mellom oss.
 
+Vi har jobbet i GitHub på egne brancher der alle endringene har gått inn i main gjennom en pull request som en annen i gruppa har gått gjennom. Vi har vært nøye på at branchene får review av et gruppemedlem som ikke har laget den før den kan godkjennes og merges. Dette har fungert som et sikkerhetsnett, men har også til tider ført til litt venting da man ikke kommer så langt på egen hånd uten at noen andre er inne og godkjenner jobben så man kan gå videre.
+
+Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet med product brief, PRD, UX, arkitektur, stories og sprint-status. Det har hjulpet veldig, og vi har brukt f.eks. PRD flere ganger senere i byggingen da det har kommet opp spørsmål om hvordan vi vil ha det for å ta avgjørelser. 
 
 
 ### 2.3 Teknologi og verktøy
