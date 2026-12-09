@@ -181,3 +181,4 @@
 - [ ] 2026-12-09 [review-pr151](960-2026-12-09-08-53-50-review-pr151.md) — PR #151: følg opp om Miranda tar de fem små forslagene (lenke i PRD §8, én kilde for tallene, `brief.md` viser til notatet, fjerde gruppemedlem, tom linje)
 - [ ] 2026-12-09 [review-pr151](960-2026-12-09-08-53-50-review-pr151.md) — #38/#138: 36 × 366 øre = 131,76 kr er over 100-kronersrammen; avgjør om ekte modelltesting blir gjort før fristen og hvordan suksesskravet om tre serier behandles
 - [ ] 2026-12-09 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — A2, M1 og M2 fra runde 2: rett README (PDF-ene med full sti og lenke, setningen om T-8/T-9 i punkt 2, `.env` i «Installasjon og oppstart») med issue og PR, og lukk #40 etterpå
+- [ ] 2026-12-09 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #157 (runde 2 av installasjonstesten) trenger review før merge
