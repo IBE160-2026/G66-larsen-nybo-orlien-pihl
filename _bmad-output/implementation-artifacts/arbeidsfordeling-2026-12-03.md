@@ -12,7 +12,7 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 | Ekte modell (#38) | Gruppa kjører mot ekte modell. Kuttlinjen i `epics.md` er oppfylt: budsjettsperren (story 4.4) er verifisert med simulert leverandør i #78 og #82. |
 | OpenAI-konto | Miranda oppretter kontoen og er eneste som har nøkkelen. Høyst 100 kr forhåndsbetalt, automatisk påfylling av. Kostnaden deles på tre. |
 | Refleksjonsrapport | #86 er grunnlaget. #85 er lukket. 400–500 ord per person i 7.4. |
-| Fordeling | Helle tar story 5.3, Elisabeth tar story 5.2. Stopp for ny funksjonalitet 11.12 kl. 18. |
+| Fordeling | Helle tar story 5.3, Elisabeth tar story 5.2. Oppdatert 3.12: Elisabeth tar også 5.3, etter avtale med Helle. Stopp for ny funksjonalitet 11.12 kl. 18. |
 | Review | Én gjennomgang holder: ett annet gruppemedlem (med sin KI) går gjennom PR-en før merge. Det trengs ikke review fra begge de andre. Logg-PR-er (bare `.logs/`) er unntatt. |
 
 ## Tidsplan
@@ -56,7 +56,6 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 | #77: merge `main`, rett `ventLenke`, merge | #34, story 3.3 | På `main`. #35 kan da lukkes |
 | Story 3.4: endre svar eller teksttype (dialogen før en egenredigert tekst erstattes) | #34 | Merget med tester |
 | Story 3.5: endre CV eller annonse etter analysen (låsen med dialog) | #34 | Merget med tester. #34 er lukket |
-| Story 5.3: manuell kontroll med tastatur, skjermleser og bredder 1024 og 1440 px (Helle, som leder #37) | #37 | Sjekklisten med funn og rettinger står i `testrapport.md` under «Manuelle kontroller». Ta med Helles tre JS-sjekker fra reviewen av #75 (ekstern lenke, `<a>` uten `href`, stegindikator under pågående lagring), og at stegbytte venter på lagring i steg 2 og 3 |
 | Installasjonstest på en annen PC, bare etter README | #40, story 5.5 | Gjort 8.12 på versjonen fra 7.12. Dato, OS, versjoner, commit, kommandoer, tid, avvik og resultat står i `testrapport.md` |
 
 ### Elisabeth
@@ -67,6 +66,7 @@ Oppdatert etter gruppemøtet 3.12.2026. Erstatter fristene i issuene #21–#42 (
 | Føre Helles fire småpunkter fra reviewen av #75 inn i `deferred-work.md` | #35 | Ført inn |
 | Review av koden for #38 (terminaloppstart og transport) | #38 | Godkjent eller funn levert innen 8.12 |
 | Story 5.2: nettlesertest av kjerneflyten med kopiering (Elisabeth, som skrev 5.1) | #37 | Egen kommando i README. `uv run pytest` virker fortsatt uten nettleser |
+| Story 5.3: manuell kontroll med tastatur, skjermleser og bredder 1024 og 1440 px (Elisabeth, overtatt fra Helle 3.12) | #37 | Sjekklisten med funn og rettinger står i `testrapport.md` under «Manuelle kontroller». Ta med Helles tre JS-sjekker fra reviewen av #75 (ekstern lenke, `<a>` uten `href`, stegindikator under pågående lagring), og at stegbytte venter på lagring i steg 2 og 3 |
 | README del 2: status, kjente begrensninger, skjermbilde og ekte modell | #39, story 5.4 | Alle punkter i #39 er avkrysset. #39 er lukket |
 | Refleksjonsrapporten: egen 7.4 kortet til avtalt lengde, og hullene i #86 (2.2, fase 3, 3.1/3.3, 3.2) | #41 | PR mot `main` oppå #86 |
 

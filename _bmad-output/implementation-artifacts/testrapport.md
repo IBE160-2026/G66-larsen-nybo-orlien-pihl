@@ -78,7 +78,61 @@ Journalen følger PRD §8 med fire fiktive testpar × tre runder × én analyse 
 
 ## Manuelle kontroller
 
-Ikke gjennomført ennå (story 5.3, #37).
+Story 5.3 (#37) kontrollerer NFR-1–3, UX-DR18, UX-DR20 og UX-DR21 (T-7). Elisabeth overtok storyen fra Helle 3.12 etter avtale med henne.
+
+### Automatisk forhåndssjekk
+
+2026-12-03, `main` på `4094246`, Windows 11, Playwright 1.65.3 med headless Chromium, mock-modus. Engangsskriptet er ikke en del av repoet. Det starter appen med en midlertidig database og gjør kravtitlene, et CV-sitat, stillingstittelen, arbeidsgiveren og et filnavn ekstra lange. Deretter måler det innlogging, steg 1 (tom, med feil, med filfeil og med stillingsfelt), steg 2 (også med svar over grensen) og steg 3 ved 900, 1024 og 1440 px, både øverst og nederst på siden.
+
+| Kontroll | Resultat |
+|---|---|
+| Sidelengs rulling | Ingen ved 1024 og 1440 px. Ved 900 px ruller alle sider 124 px sidelengs, slik UX-DR21 sier. |
+| Overlapp | Ingen nederst på siden. Øverst ligger innhold bak den faste handlingslinjen, som er `position: sticky`. Det er ventet: innholdet kan rulles fram, og `scroll-padding-bottom` gjør at et felt med fokus ikke havner bak linjen. |
+| Avklipt innhold | Bare lange verdier i ett-linjes felt (stillingstittel og arbeidsgiver), som ruller i feltet slik tekstfelt gjør. Lange kravtitler, sitater og filnavn brytes og vises helt. |
+| Kontrast (WCAG 2.1 AA) | Ingen tekst under 4,5:1, eller under 3:1 for stor tekst, i noen av tilstandene. |
+| Etiketter og ARIA | Alle felt har etikett. Ingen `aria-describedby` peker på ID-er som mangler. Ugyldige felt har `aria-invalid` og peker på feilmeldingen. Feil står i `role="alert"` og status i `role="status"`. `lang="nb"`. |
+| Synlig fokus | Hver tabulatorstopp på innlogging, steg 1, 2 og 3 har synlig fokusmarkering. |
+| Fokus ved feil og stegbytte | Fokus står på feilmeldingen ved feil innlogging og filfeil, på første ugyldige felt ved tomme felt, og på `h1` i steg 2 og 3. |
+| Meldinger mot meldingstabellen | Alle meldinger i tabellen i EXPERIENCE.md finnes ordrett i koden. Mange er satt sammen av tittel og tekst eller av to strenger. Unntaket var budsjettmeldingene fra #78 (F-1, rettet i #118). Kontrollert på nytt 2026-12-04 etter #78, #82 og #84. Leverandørvarselet stemmer ordrett. |
+
+Forhåndssjekken kan ikke vise hva en skjermleser faktisk leser opp, om rekkefølgen er logisk, eller om meldingene er forståelige. Det kontrolleres manuelt nedenfor.
+
+### Manuell sjekkliste
+
+Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under «Funn og rettinger») eller Ikke relevant.
+
+**Miljø:** 2026-12-06, Elisabeth, `main` på `6b8d0b3`, Windows 11 Home, Microsoft Edge 157.0.4341.60, Skjermleser (Narrator) i Windows 11, skjerm 1536 × 864, mock-modus. M-1–M-4 ble først gjort 04.12 i nettleserpanelet i Claude-appen, og så på nytt i Edge. M-16–M-19 er kontrollert med et engangsskript i Playwright og Chromium, med lagringen holdt igjen slik som i nettlesertestene.
+
+| Nr | Kontroll | Forventet | Resultat |
+|---|---|---|---|
+| M-1 | Hele flyten bare med tastatur: innlogging, «Last inn eksempel», «Analyser kravene» to ganger, svar i steg 2, tekstvalg, «Lag tekst», redigering og «Kopier tekst» | Alt kan nås og brukes, og fokus er alltid synlig | OK |
+| M-2 | «Hopp til innhold» med Tab rett etter at siden er lastet | Lenken vises og flytter fokus til innholdet | OK |
+| M-3 | Stegindikatoren og «← Endre …»-lenkene med tastatur | Lenkene virker, og fokus står på `h1` etter stegbytte | OK |
+| M-4 | Dialogene «Erstatt teksten» og «Endre CV eller annonse» | Fokus går inn i dialogen, Tab blir i dialogen, Escape lukker, og fokus går tilbake til knappen | OK for begge dialogene. Med Tab kan fokus gå til nettleserens adressefelt, men aldri til siden bak dialogen. I nettleserpanelet i Claude-appen gikk ikke fokus tilbake etter Escape, fordi panelet selv bruker Escape |
+| M-5 | Valgkortene for teksttype med piltaster og mellomrom | Valget kan endres, og valgt kort er synlig uten farge («Valgt») | OK |
+| M-6 | Skjermleser: feil innlogging og tomme felt i steg 1 | Feilen leses opp, og feltet med fokus leser etikett, hjelpetekst og feil | Funn F-2: verken feil innlogging eller tomme felt i steg 1 leses opp. Skjermleser leser siden fra toppen. Rettet i #134, og kontrollert på nytt 09.12: «Feil» leses opp i begge tilfellene |
+| M-7 | Skjermleser: «Analyserer …» og «Lager tekst …» | Statusen leses opp én gang | Kan ikke vurderes manuelt i mock, fordi svaret kommer for fort til å høre statusen |
+| M-8 | Skjermleser: tegntelleren i steg 2 | Leses bare opp ved 90 % (900 tegn) og over grensen | OK. Leses opp ved 950 tegn og over grensen, ikke for hvert tegn |
+| M-9 | Skjermleser: lagringsstatus i steg 2 og 3 | Leses bare opp ved feil, ikke ved hver vellykkede lagring | OK. Vellykket lagring er stille. Med appen stoppet leses «Endringen er ikke lagret …» opp |
+| M-10 | Skjermleser: «Kopier tekst» i steg 3 | «Kopiert …» leses opp. «Kopiering sperret» er vanskelig å fremkalle manuelt, og testes i nettlesertesten fra #100 | OK |
+| M-11 | Skjermleser: symboler (✓, ?, !) ved siden av ord | Symbolet leses ikke, bare ordet | OK med Skjermleser. Statussymbolene er `aria-hidden`. Pilene i fire knappenavn er det ikke (F-3, rettet i #134) |
+| M-12 | 1024 og 1440 px med lange kravtitler og sitater | Ingenting overlapper eller forsvinner (forhåndssjekken over) | OK i enhetsmodus i Edge |
+| M-13 | Under 1024 px (for eksempel 900 px) | Siden kan rulles sidelengs, og knappene kan nås | OK med halv skjerm (ca. 768 px) og Shift + musehjul. I enhetsmodus virket ikke sidelengs rulling med musehjul (emulert berøring). Med skript ved 900 px ruller siden 124 px, og knappene får plass |
+| M-14 | Status uten farge: krav som mangler eller er dokumentert, lagringsstatus, feil | Hver status har tekst eller symbol i tillegg til farge | OK |
+| M-15 | Meldinger og tomtilstander: «Ingen krav», «Alt dokumentert», «Bare vilkår» og «Uendret ny analyse» | Bokmål, ordrett som i meldingstabellen, og sier hva brukeren kan gjøre | Tekstene står ordrett som i tabellen (hentet med skript, vurdert av Elisabeth). Funn F-4: «Bare vilkår» og «Alt dokumentert» sier ikke hva brukeren kan gjøre videre. Rettet i #135 |
+| M-16 | Steg 2: ekstern lenke (fra #75). Legg den inn i utviklerverktøyene (F12), for eksempel `<a href="https://example.com/">` | Lenken venter ikke på lagring og telles ikke som stegbytte | OK, kontrollert med skript i Chromium: lenken er lagt inn med JavaScript mens lagringen holdes igjen, og den venter ikke |
+| M-17 | Steg 2: `<a>` uten `href` (fra #75), lagt inn på samme måte | Ingen feil i konsollen (F12) når den klikkes | OK, kontrollert med skript: ingen JavaScript-feil |
+| M-18 | Steg 2: stegindikatoren mens en lagring pågår (fra #75) | Stegbyttet venter til lagringen er ferdig, og svaret er med i steg 3 | OK, kontrollert med skript: stegbyttet venter til lagringen er sluppet, og svaret er beholdt |
+| M-19 | Steg 3: «← Endre svar eller tekstvalg» mens en redigering lagres | Stegbyttet venter, og redigeringen er beholdt når du kommer tilbake | OK, kontrollert med skript: stegbyttet venter på `/tekst/lagre`, og redigeringen er beholdt |
+
+### Funn og rettinger
+
+| Nr | Funn | Kilde | Status |
+|---|---|---|---|
+| F-1 | Budsjettmeldingene i API-modus avviker fra meldingstabellen (UX-DR18). Tabellen har «Kostnadsgrensen er nådd. Den som kjører appen, må åpne for nye kall. Inndataene dine er beholdt.». Koden (`app/application.py`, fra #78) viser i stedet «Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt.» og «API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt.». Den siste står ikke i tabellen. Bare komponentsiden i `tests/maler/` bruker tabellteksten. Meldingene vises bare i API-modus. | Forhåndssjekken, sammenligning av tabell og kode | Rettet i #118 (`df6957c`, 09.12): tabellen har nå de tre meldingene fra koden, og hver melding sier hva brukeren kan gjøre («Be den som kjører appen om å …, eller starte i mock-modus»). Story 4.4 og komponentsiden viser til de nye tekstene, og en test krever handlingsråd i alle tre |
+| F-2 | Feil som vises etter at skjemaet er sendt, leses ikke opp av skjermleseren (M-6). Siden lastes på nytt, og `role="alert"` leses bare opp når meldingen settes inn i en side som allerede er lastet. Skjermleser leser tittelen og toppen av siden i stedet for feilen som har fokus. Gjelder innlogging og steg 1, og sannsynligvis alle skjemaer som viser feil etter innsending. Bryter NFR-1 og UX-DR20. | M-6, Edge og Skjermleser | Rettet i #134 (`cf932c1`, 09.12): sidetittelen starter med «Feil: » på innlogging, opprett konto, CSRF-siden og steg 1–3. Testene kontrollerer tittelen. Kontrollert på nytt av Elisabeth 09.12 i Edge med Skjermleser, på `7512489` med #134: «Feil» leses opp både ved feil innlogging og ved tomme felt i steg 1 |
+| F-3 | Pilene i «Analyser kravene →», «← Endre CV eller annonse», «Lag tekst →» og «← Endre svar eller tekstvalg» er ikke skjult for skjermleser (UX-DR20). Skjermleser leste dem ikke opp, men andre skjermlesere kan si «høyrepil». | M-11, skript og Skjermleser | Rettet i #134 (`cf932c1`, 09.12): pilene ligger i `<span aria-hidden="true">`, og en nettlesertest kontrollerer knappenavnet |
+| F-4 | Tomtilstandene «Bare vilkår» («Vi fant ingen tydelige kompetansekrav i annonsen.») og «Alt dokumentert» sier ikke hva brukeren kan gjøre videre (NFR-3). Tekstene står ordrett i PRD-en. | M-15, vurdert av Elisabeth | Rettet i #135 (`e98fc90`, 06.12) med vedtak 18 i PRD-en: begge tekstene sier nå hva brukeren kan gjøre, og en test sammenligner dem med meldingstabellen |
 
 ## Installasjonstest
 
