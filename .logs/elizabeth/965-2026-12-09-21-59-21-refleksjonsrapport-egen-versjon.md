@@ -20,8 +20,8 @@ Gruppa har avtalt at alle skriver alle punktene i refleksjonsrapporten med egne 
 - Arbeidsfordelingen fra 23.11. (foreslått av Claude, godtatt av gruppa, issues #21–#42) er kontrollert mot loggen `989-…-arbeidsfordeling.md`.
 
 - Avslutning av kvelden: #156 godkjent etter at Miranda fjernet dagsstatusen (`966cf51`). #114 (story 5.3), godkjent av Miranda, merget av Elisabeth (`3c49943`). Miranda valgte alternativ A i #38 og laget #160 (sperret lokal CLI for ett kontrollert modellkall, 434 linjer). Review er bedt fra Elisabeth.
+- Review av #160 tatt samme kveld: godkjent med krav om `uv run ruff format .` før merge. Slått sammen med `main` (`3c49943`): de nye testene 6 bestått og 1 hoppet over (symlenke på Windows), hele suiten 1005 bestått og 9 hoppet over, `ruff check` uten feil, `ruff format --check` feiler på én linje i `tests/test_ett_ekte_kall_cli.py`. Små kommentarer: dobbel `kontroller_forste_kall`, miljøvariabler for modus og modell kan overstyre `.env`, utskrift av analysen i strid med testjournalen, og README-lenke. Godkjenningen gjelder koden, ikke autorisasjon av kallet. (uv-installasjonen i midlertidig arbeidstre krevde `UV_LINK_MODE=copy`.)
 
 ### Åpne punkter
 - Fortsett med 2.3 Teknologi og verktøy. Deretter 2.4, 3, 4, 5, 6, 7.1–7.3, og til slutt oppdatering av 7.4.
-- Review av #160 (inngang for ett ekte modellkall), helst 10.12. om morgenen. Stoppdato for A er torsdag 11.12. kl. 20.
 - Commit `3bc6cac` på `refleksjon-7-4-elisabeth` (nedkorting av 2.2–3.3 og funnene fra 6.12.) er ikke pushet.

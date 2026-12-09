@@ -106,4 +106,4 @@
 - [ ] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — gruppa svarer A eller B i #38 innen 10.12.; deretter `bmad-correct-course` for story 4.5 (nytt vedtak som endrer vedtak 4 og FR-29) (A valgt av Miranda 9.12.; `bmad-correct-course` gjenstår)
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — skriv resten av egen versjon av refleksjonsrapporten i `docs/refleksjonsrapport/elisabeth.md` (neste: 2.3)
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — push eller forkast `3bc6cac` på `refleksjon-7-4-elisabeth` (ikke pushet)
-- [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — review av #160 (inngang for ett ekte modellkall, 434 linjer) 10.12.; stoppdato for A er 11.12. kl. 20
+- [x] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — review av #160 (inngang for ett ekte modellkall, 434 linjer) 10.12.; stoppdato for A er 11.12. kl. 20 (løst 2026-12-09: godkjent med krav om ruff format før merge)
