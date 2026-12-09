@@ -12,10 +12,10 @@ from pathlib import Path
 
 from app.config import Settings
 from app.forste_kall_kontroll import (
+    kontroller_forste_kall,
     ForsteKallPlan,
     ManuelleKontrollpunkter,
     VEDTATT_MODELL,
-    kontroller_forste_kall,
 )
 from app.manuell_avstemming import ManuellAvstemming
 from app.models.api import ApiAdapter, Transport
