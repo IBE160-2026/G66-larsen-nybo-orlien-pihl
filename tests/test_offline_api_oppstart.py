@@ -9,8 +9,8 @@ from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 
-from fastapi import FastAPI
 import pytest
+from fastapi import FastAPI
 
 from app.config import Settings
 from app.main import create_app
@@ -23,7 +23,6 @@ from app.models import https_prosess
 from app.models.api import INNDATABYTES, UTDATA_TOKENS, ApiAdapter
 from app.models.budget import Kostnadssperre, Kostnadstak, prosesslas
 from app.models.contracts import Modellgrunnlag
-
 
 _FIKTIV_NOKKEL = "fiktiv-offline-nokkel"
 _FIKTIV_MODELL = "fiktiv-offline-modell"
