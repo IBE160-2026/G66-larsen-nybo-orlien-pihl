@@ -63,6 +63,7 @@ Kjente fakta fra Helle:
 - Runde 1 er flyttet under «### Runde 1 (08.12.2026)» uten endrede verdier; «Resultat» heter nå «#### Resultat runde 1». «Etter testen» er egen `###`-overskrift og gjelder begge runder.
 - Kommandokolonnen i del 1 viser README-kommandoene, med en setning om at de ikke ble skrevet ned hver for seg.
 - Sjekkpunktet om laveste versjoner står åpent: runde 2 viser at nyere versjoner virker, ikke hvilke som er lavest.
+- Etter gjennomgangen (Helles avgjørelse 09.12): konfigurasjonsraden vurdert i ettertid mot README og ført som merknad M2, ikke avvik. Funn 11 i triageloggen er dermed løst.
 
 ## Spec Change Log
 

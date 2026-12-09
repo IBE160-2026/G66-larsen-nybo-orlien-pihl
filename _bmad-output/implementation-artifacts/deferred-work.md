@@ -170,8 +170,5 @@ Fra gjennomgangen av PR #124. Alle punktene finnes også på `main` og er ikke i
   status: Beslutningsgrunnlag dokumentert i review og spec per 08.12; formaliseres ved endelig PRD-/arkitekturgjennomgang.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-5-installasjonstest-runde-2.md`
-  summary: Rett README for A2 (PDF-ene til testparene i `tests/testgrunnlag/pdf/` med full sti og lenke) og M1 (uklar setning om T-8/T-9 i punkt 2 under «Testdata i mock-modus»), på egen gren med issue og PR.
-  evidence: Installasjonstest runde 2 (09.12.2026, `bebdbb9`): testansvarlig fant ikke PDF-ene, og punkt 2 var uklart. Se testrapport.md, Runde 2.
-- source_spec: `_bmad-output/implementation-artifacts/spec-5-5-installasjonstest-runde-2.md`
-  summary: Sjekk om README sier før oppstart at mock-modus ikke trenger `.env` (konfigurasjonsraden i del 1 er «Ikke registrert» i begge runder).
-  evidence: Testansvarlig kunne ikke svare i ettertid; NFR-7-feltet er bare delvis fylt ut.
+  summary: Rett README for A2 (PDF-ene til testparene i `tests/testgrunnlag/pdf/` med full sti og lenke), M1 (uklar setning om T-8/T-9 i punkt 2 under «Testdata i mock-modus») og M2 (si i «Installasjon og oppstart» at mock-modus ikke trenger `.env`), på egen gren med issue og PR.
+  evidence: Installasjonstest runde 2 (09.12.2026, `bebdbb9`): testansvarlig fant ikke PDF-ene, punkt 2 var uklart, og `.env` nevnes først i «Konfigurasjon», etter oppstarten. Se testrapport.md, Runde 2.

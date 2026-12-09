@@ -82,7 +82,7 @@ Ikke gjennomført ennå (story 5.3, #37).
 
 ## Installasjonstest
 
-Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og én merknad (M1) (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
+Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
 
 ### Testplan
 
@@ -189,7 +189,7 @@ Samme plan og regler som runde 1, på commit `bebdbb9`. Det var `main` da testen
 | Start appen | 12:57 | 12:57 | `uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000` | Ja | – |
 | Åpne adressen: mock-stripen vises | 12:57 | 12:57 | – | Ja | – |
 | Stopp appen med Ctrl+C | 12:58 | 12:58 | `Ctrl+C` | Ja | – |
-| Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`? | – | – | – | Ikke registrert. Testansvarlig kunne ikke svare på det i ettertid. | – |
+| Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`? | – | – | – | Nei. Ikke registrert under testen; vurdert i ettertid mot README sammen med testansvarlig. Hun fant opplysningen i «Konfigurasjon» og ble ikke stoppet. | M2 |
 
 **2. Kjerneflyten med testbrukeren og testpar 1**
 
@@ -224,6 +224,8 @@ Ingen feil i appen ble funnet.
 
 **M1 – merknad, ikke avvik.** Punkt 2 sier «For andre testpar bruker du CV og annonse fra samme nummererte mappe; T-8/T-9 finnes på stiene over.» Punkt 2 handler om annonsen, men setningen nevner også CV-en. T-8/T-9-mappene er ikke nummererte, og «stiene over» sier ikke hvilke stier det gjelder. Det var uklart, men testansvarlig måtte ikke gjette. Foreslås rettet sammen med A2.
 
+**M2 – merknad, ikke avvik.** «Installasjon og oppstart» sier ikke at mock-modus starter uten `.env` og API-nøkkel. Det står først i «Konfigurasjon», over 100 linjer etter oppstartskommandoene. En som leser ovenfra, kan lure på om en `.env` må lages før oppstart. Opplysningen finnes, og testansvarlig ble ikke stoppet. Forslag: én setning i «Installasjon og oppstart», for eksempel «Appen starter i mock-modus uten `.env` og uten API-nøkkel. Konfigurasjon er bare nødvendig for API-modus, se «Konfigurasjon».» Foreslås rettet sammen med A2 og M1.
+
 **4. Nettlesertestene (valgfritt)**
 
 | Fra README | Kjørt? | Resultat eller grunn til «ikke kjørt» | Tid | Avvik |
@@ -243,15 +245,15 @@ Ingen feil i appen ble funnet.
 | Commit | `bebdbb9` (merge av PR #144, 09.12.2026 12:17) |
 | Kommandoer | Se tabellene over. I del 1 er det README-kommandoene, fordi kommandoene ikke ble skrevet ned hver for seg. Del 3 og 4 er notert av testansvarlig. |
 | Tidsbruk (totalt, og til appen kjørte) | Til appen kjørte: ca. 3 min (12:54–12:57), med installasjon av uv. Totalt 12:54–13:20, ca. 26 min, med full testkjøring og de valgfrie nettlesertestene. |
-| Avvik | A1 lukket. A2: README viser ikke tydelig hvor PDF-ene til testparene ligger. M1: uklar setning om T-8/T-9 i punkt 2 (merknad). |
-| Begrensninger | Ikke en annen PC, men en ny Windows-bruker på samme PC, som i runde 1. Programmer installert for hele PC-en og nettverket var felles. Testansvarlig kjenner appen. Konfigurasjonsspørsmålet i del 1, Python-versjonen og nettleseren i kjerneflyten ble ikke registrert, så disse NFR-7-feltene er bare delvis fylt ut. |
-| Resultat (også nettlesertestene) | Bestått med ett mindre avvik (A2). Installasjon, oppstart og kjerneflyten med testbrukeren og testpar 1 virket ved å følge README. `uv run pytest` ga 999 bestått, 8 hoppet over og 0 feilet. Ruff besto. Nettlesertestene: 9 av 9 bestått. A2 og M1 hindret ikke testen, siden kjerneflyten kan testes med innlimt tekst. A1 i runde 1 stoppet testen, og derfor ble den runden ikke bestått. |
+| Avvik | A1 lukket. A2: README viser ikke tydelig hvor PDF-ene til testparene ligger. M1: uklar setning om T-8/T-9 i punkt 2 (merknad). M2: «Installasjon og oppstart» sier ikke at `.env` ikke trengs i mock-modus (merknad). |
+| Begrensninger | Ikke en annen PC, men en ny Windows-bruker på samme PC, som i runde 1. Programmer installert for hele PC-en og nettverket var felles. Testansvarlig kjenner appen. Konfigurasjonsspørsmålet i del 1 ble vurdert i ettertid (M2). Python-versjonen og nettleseren i kjerneflyten ble ikke registrert, så disse NFR-7-feltene er bare delvis fylt ut. |
+| Resultat (også nettlesertestene) | Bestått med ett mindre avvik (A2). Installasjon, oppstart og kjerneflyten med testbrukeren og testpar 1 virket ved å følge README. `uv run pytest` ga 999 bestått, 8 hoppet over og 0 feilet. Ruff besto. Nettlesertestene: 9 av 9 bestått. A2, M1 og M2 hindret ikke testen, siden kjerneflyten kan testes med innlimt tekst. A1 i runde 1 stoppet testen, og derfor ble den runden ikke bestått. |
 
 ### Etter testen
 
 - [x] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter. Runde 1: tidene ble ikke notert. Runde 2: appen kjørte etter ca. 3 min, med installasjon av uv. Grensen gjelder tiden til appen kjører. De valgfrie testene kommer i tillegg.
 - [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
-- [ ] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2 og M1: ikke rettet ennå.
+- [ ] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: ikke rettet ennå.
 - [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
 - [ ] Sjekklisten i #40 er krysset av, og #40 er lukket
 
@@ -259,7 +261,7 @@ Ingen feil i appen ble funnet.
 
 | Dato | Commit | Steg som ble gjentatt | Resultat |
 |---|---|---|---|
-| 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2 og M1 nye (se Runde 2) |
+| 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2, M1 og M2 nye (se Runde 2) |
 
 ## Kostnader
 
