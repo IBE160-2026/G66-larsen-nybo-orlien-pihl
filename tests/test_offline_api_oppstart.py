@@ -9,8 +9,8 @@ from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 
-import pytest
 from fastapi import FastAPI
+import pytest
 
 from app.config import Settings
 from app.main import create_app
