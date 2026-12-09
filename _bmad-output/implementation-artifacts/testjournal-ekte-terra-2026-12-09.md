@@ -24,7 +24,7 @@ De fleste tekniske sikkerhetstestene er utført **offline**. Ingen av følgende 
 
 **Kontostatus fra brukerens visuelle kontroll 8.12:** Organisasjon **Himolde**, prosjekt **Supersøker**, forhåndsbetalt kreditt **5,00 USD**, registrert modellforbruk i desember **0,00 USD** og **0 prosjekt-API-nøkler**. Modellvelgeren viste Terra. Kontovisningen alene autoriserer ikke modellkall.
 
-**Oppgitt utlegg:** **6,25 USD** innbetalt (inkl. avgift), rapportert kortbelastning **63,40 NOK**. Bank-/Teams-avstemming for disse beløpene er ikke bekreftet i denne journalen. De **36,60 NOK** som eventuelt gjenstår opp til 100 NOK gjelder bare **nye kontantutlegg**, forutsatt at dette er det eneste kjøpet. Allerede betalt API-kreditt skal ikke bokføres en gang til som nytt innkjøp når den brukes; modellforbruk og uavklart eksponering må likevel måles separat for å hindre overskridelse og uautoriserte kall.
+**API-utlegg:** **6,25 USD** innbetalt (inkl. avgift), med **63,40 NOK** kortbelastning visuelt kontrollert 9.12 mot Nordea-skjermbildet (transaksjon 4.12, bokført 7.12), som dokumentert i [kontrollisten](preflight-ekte-modell-2026-12-07.md). Dette er **ikke** en direkte bankintegrasjon. Teams-kopien av utleggsoversikten, oppdatert OpenAI-forbruk og eventuell uavklart eksponering er **fortsatt ikke ferdig avstemt**. De **36,60 NOK** som eventuelt gjenstår opp til 100 NOK gjelder bare **nye kontantutlegg**, forutsatt at dette er det eneste kjøpet. Allerede betalt API-kreditt skal ikke bokføres en gang til som nytt innkjøp når den brukes; modellforbruk og uavklart eksponering må likevel måles separat for å hindre overskridelse og uautoriserte kall.
 
 ## 2. Testserie og regler
 
@@ -144,7 +144,7 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 
 | Dato / operasjons-ID | Utlegg betalt NOK totalt | Tilgjengelig forhåndsbetalt USD-kreditt | Verifisert faktisk modellforbruk / USD eller øre | Uavklart belastning (øre) | Nye kjøp innen 100 NOK? | Kontrollert av |
 |---|---|---|---|---|---|---|
-| Før første pilot (8.12-observasjon; ikke avstemt) | 63,40 NOK oppgitt | 5,00 USD vist | 0,00 USD vist i desember | Ukjent før aktuell avstemming | Ikke besluttet | — |
+| Før første pilot (bankbelastning kontrollert 9.12; Teams/API ikke avstemt) | 63,40 NOK visuelt bankkontrollert | 5,00 USD vist 8.12 | 0,00 USD vist i desember 8.12 | Ukjent før aktuell avstemming | Ikke besluttet | — |
 | Etter pilot | — | — | — | — | — | — |
 | Etter R1 | — | — | — | — | — | — |
 | Etter R2 | — | — | — | — | — | — |
