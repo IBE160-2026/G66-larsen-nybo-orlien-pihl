@@ -7,6 +7,7 @@ Denne modulen må uavhengig sikkerhetsreviewes FØR noen velger --send.
 
 import argparse
 import json
+import os
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -119,6 +120,9 @@ def les_lokal_kontroll(
 def _lokale_settings() -> Settings:
     """Les nøkkel kun fra en lokal .env, aldri kommandolinjen eller kontrollfilen."""
     env_fil = _ROTMAPPE / ".env"
+    if "OPENAI_API_KEY" in os.environ:
+        # Må ikke overstyre den dokumenterte lokale .env med shell-variabler.
+        raise Kostnadssperre
     if env_fil.is_symlink() or not env_fil.is_file():
         raise Kostnadssperre
     # .env skal være Git-ignorert. Nøkkelen leses aldri inn i logg/utskrift.
@@ -172,6 +176,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Ett svar mottatt. Avstem leverandørforbruk FØR flere kall.")
         print(json.dumps(resultat.analyse.innhold, ensure_ascii=False, indent=2))
         return 0
+    except KeyboardInterrupt:
+        # Ctrl+C etter et eventuelt forsøk kan ikke brukes som betalingsbevis.
+        print("AVBRUTT: kontroller mulig uavklart leverandørkostnad.", file=sys.stderr)
     except UavklartLeverandorkall as feil:
         print(
             f"STOPP: mulig belastning, avstem inntil {feil.maks_reservasjon_ore} øre i Teams.",
