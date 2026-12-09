@@ -46,6 +46,16 @@ ANALYSE = {
 }
 
 
+@pytest.mark.parametrize(
+    "melding",
+    [application.API_DEAKTIVERT, application.BUDSJETT_OPPBRUKT, application.KOSTNADSFEIL],
+)
+def test_sperremeldinger_gir_handlingsrad_uten_nytt_modellkall(melding):
+    assert "Be den som kjører appen om å" in melding
+    assert "mock-modus" in melding
+    assert "Inndataene dine er beholdt." in melding
+
+
 def pakk(data):
     return json.dumps(
         {
