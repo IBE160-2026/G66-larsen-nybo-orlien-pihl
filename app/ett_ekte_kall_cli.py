@@ -68,7 +68,9 @@ def _desimal(verdi: object) -> Decimal:
     return tall
 
 
-def les_lokal_kontroll(fil: Path) -> tuple[ManuellAvstemming, ModellprisForTest, ManuelleKontrollpunkter]:
+def les_lokal_kontroll(
+    fil: Path,
+) -> tuple[ManuellAvstemming, ModellprisForTest, ManuelleKontrollpunkter]:
     """Les bare manuelle, ikke-hemmelige tall og attestasjoner fra privat JSON."""
     try:
         data = json.loads(_privat_fil(fil).read_text(encoding="utf-8"))
@@ -125,7 +127,9 @@ def _lokale_settings() -> Settings:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Manuell, sperret første modelltest (#38).")
-    parser.add_argument("--kontrollfil", type=Path, required=True, help="Privat JSON UTENFOR repoet")
+    parser.add_argument(
+        "--kontrollfil", type=Path, required=True, help="Privat JSON UTENFOR repoet"
+    )
     valg = parser.add_mutually_exclusive_group(required=True)
     valg.add_argument("--sjekk", action="store_true", help="Kontroller kostnad, ingen nettverk")
     valg.add_argument("--send", action="store_true", help="Ett ekte kall, krever ekstra bekreftelse")
@@ -147,8 +151,11 @@ def main(argv: list[str] | None = None) -> int:
         # Ingen automatiske/ikke-interaktive kall (for eksempel CI).
         if not sys.stdin.isatty():
             raise Kostnadssperre
-        print("Krever separat review og uttrykkelig gruppevedtak. Kontrollfilens avkrysninger er ikke bevis.")
-        print("Et mislykket/avbrutt leverandørforsøk kan fortsatt belastes og må avstemmes.")
+        print(
+            "Krever separat review og uttrykkelig gruppevedtak. "
+            "Kontrollfilens avkrysninger er ikke bevis."
+        )
+        print("Et mislykket/avbrutt leverandørforsøk kan belastes og må avstemmes.")
         if input(f"Skriv nøyaktig '{_BEKREFTELSE}' for å fortsette: ") != _BEKREFTELSE:
             raise Kostnadssperre
         settings = _lokale_settings()
@@ -172,7 +179,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     except Exception:
         # Aldri skriv unntaksinnhold: det kan røpe miljødata eller leverandørsvar.
-        print("SPERRET/FEIL: ingen nytt kall. Kontroller kravene og avstem eventuell eksponering.", file=sys.stderr)
+        print(
+            "SPERRET/FEIL: ingen nytt kall. Kontroller krav og avstem eksponering.",
+            file=sys.stderr,
+        )
     return 1
 
 
