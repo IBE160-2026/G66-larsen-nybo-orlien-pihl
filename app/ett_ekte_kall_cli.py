@@ -139,7 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     valg = parser.add_mutually_exclusive_group(required=True)
     valg.add_argument("--sjekk", action="store_true", help="Kontroller kostnad, ingen nettverk")
-    valg.add_argument("--send", action="store_true", help="Ett ekte kall, krever ekstra bekreftelse")
+    valg.add_argument(
+        "--send", action="store_true", help="Ett ekte kall, krever ekstra bekreftelse"
+    )
     args = parser.parse_args(argv)
 
     try:
