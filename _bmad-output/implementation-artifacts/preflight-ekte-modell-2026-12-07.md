@@ -1,4 +1,4 @@
-# #38 – kontroll før første ekte modellkall (oppdatert 8. desember 2026)
+# #38 – kontroll før første ekte modellkall (oppdatert 9. desember 2026)
 
 **Status: SPERRET. Dette dokumentet er ingen godkjenning av API-trafikk.**
 
@@ -15,15 +15,18 @@ Formålet er å samle manuelle beslutninger og testbevis før en eventuell kjør
 | CV-personvern | PR #124 ble godkjent av Helle, endret etter review og merget. Integrert head `55c5d9a` fikk 946 bestått, 8 Unix-skip, og Ruff grønn. Tvetydige adresseopplysninger fjernes konservativt; smal unntaksregel for eksplisitt teknologierfaring | PR #124, merge 8.12, `1b01311` |
 | Testdata | Fire testpar med fiktiv CV, stillingsannonse og fasit; ingen reelle CV-er | `tests/fixtures/job-applications/README.md` |
 | Manuell avstemming | PR #139 er godkjent av Helle og merget. Den legger til **kun offline** tallkontroll og fiktiv serverlevetid; kan tildele et reelt `Budsjett` med fiktive øre, men er **ikke** autorisasjon for live HTTPS-kall. Før live kreves én manuelt autorisert vei uten konkurrerende simuleringer | PR #139, merge 8.12, `3e70b38` |
+| Offline fullintegrasjon | PR #147 bruker falsk transport, fiktiv nøkkel og OS-lås; **973 passed / 8 Unix-hopp**, Ruff grønn på egen gren. PR-en venter på Elisabeths review. PR #148 gir bare konservativ beregningsplan og er godkjent av Helle, **merget 9.12** (`3152bed`) | PR #147, PR #148 |
 | Foreløpig API-utlegg | 5,00 USD forhåndsbetalt, 6,25 USD betalt inkl. 1,25 USD avgift. Kortbelastning **63,40 kr oppgitt av Miranda** (ikke uavhengig kontrollert her); automatisk påfylling av. Ingen registrerte ekte modellkall. Forutsatt ingen andre utgifter gjenstår **36,60 kr** av 100-kronersrammen til *nye utlegg*; allerede betalt API-kreditt er ikke ekstra innkjøp når den brukes | Faktura/kvittering og Excel-ark med fanen `Utlegg`; verifiser gjeldende Teams-kopi, kortutskrift og leverandørforbruk før autorisering |
 
 ## Modell- og priskontroll (må avklares)
 
-- **Gruppas tidligere modellvedtak (Teams, 27.11.2026):** Miranda foreslo **`gpt-6.1-terra`**, og både Helle og Elisabeth støttet valget. `gpt-5-mini` (nåværende `main` per 08.12) avvikles **11.12.2026**; offisiell deprecation-side anbefaler Terra. **PR #146** foreslår kun konfigurasjons-/README-bytte til Terra, ikke levende modelltilgang. **15/15 målrettede**, **968/968 gjennomførte fulltester**, 8 Unix-hopp og Ruff grønn på PR #146; uavhengig review fra Helle avventes. Kilder: https://developers.openai.com/api/docs/deprecations og https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/146
+- **Gruppas tidligere modellvedtak (Teams, 27.11.2026):** Miranda foreslo **`gpt-6.1-terra`**, og både Helle og Elisabeth støttet valget. `gpt-5-mini` avvikles **11.12.2026**; offisiell deprecation-side anbefaler Terra. **PR #146 ble godkjent av Helle og merget 9.12** (merge `d77b8f4`): standardmodell er nå Terra, men **mock er fortsatt standard**, og ingen ekte transport er aktivert. 15 målrettede tester, 968 fulltester, 8 forventede Unix-hopp og Ruff var grønne på PR #146. Kilder: https://developers.openai.com/api/docs/deprecations og https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/146
 - **Terra standardpris kontrollert 08.12.2026:** **1,00 USD / 1 million inputtokens**, **5,00 USD / 1 million outputtokens** og **0,05 USD / 1 million cached inputtokens** på Standard-tjenesten. Dette er **ikke** bevis for at Terra er aktiv i Supersøker-prosjektets konto, eller at riktig pris gjelder alle fakturerbare kategorier. Prosjektets faktiske tilgang og modell-ID må verifiseres før prisgodkjenning og ny modellserie. Kilde: https://developers.openai.com/api/docs/pricing
 - Verifiser maksimal pris for alle aktuelle token-/tjenestekategorier, faktisk tillatt tokenbudsjett (inkludert resonnering/output), oppdaterte priser og eventuelle regionale pristillegg. Verifiser at `Kostnadstak.input_tokens` dekker adapterens konservative byte-/tokentak; ingen fiktive prisverdier kan brukes i produksjon.
 - Dokumenter konservativ NOK/USD-kurs, faktisk avgift, avstemt utgift og uavklart eksponering i Teams. At 5 USD er forhåndsbetalt, betyr **ikke** at 5 USD er forbrukt i modellkall.
 - Kortbelastningen **63,40 kr** er rapportert av Miranda og lagt inn i en oppdatert Excel-kopi; **det er ikke verifisert** at denne versjonen er lastet opp og avstemt i Teams. Betalt 6,25 USD og tilgjengelig kreditt 5,00 USD er andre størrelser enn modellforbruk (0 registrerte betalte kall). Før videre kjøp må total utgift fortsatt være innen 100 kr.
+- **Modell- og kontokontroll 8.12:** OpenAI Platform viste organisasjonen Himolde, prosjektet Supersøker, 5,00 USD kreditt, 0,00 USD registrert modellforbruk i desember, Terra i Playground-modellvelgeren og 0 prosjekt-API-nøkler. Dette verifiserer kontovisningen, **ikke** en vellykket API-forespørsel eller gjeldende full pris-/tokenautorisasjon.
+- **Prisgrense:** PRD §8-oppfølging #151 forklarer at eksempelprisen 6,34 kr per 36-kallsserie **før eventuell avgift** ikke er en maksgrense. Konservativ testet øretildelingsplan i #148 regner **366 øre per kall** med testforutsetningene 256 000 inndatatokens, 2 000 utdatatokens, 11 kr/USD og avgiftsfaktor 1,25. 36 uavklarte reservasjoner er **131,76 kr** – over hele 100-kronersrammen. Derfor kan ingen automatisk fullserie godkjennes basert på forventet forbruk.
 - **Reviewbeslutning for #139 (Helle, 8.12):** eksisterende `simulert_tildeling` i `budget.py` tester interaktiv terminalbekreftelse; `kontroller_avstemming` validerer fiktive øre uten sideeffekter, og `simulert_avstemt_serverlevetid` øver OS-låst prosess. Disse må ikke gjenbrukes som betalingsautorisasjon. Den ekte kjøreveien er ikke implementert.
 - Dagens håndfaste beløp og faktisk saldo skal hentes fra leverandørens prosjektregnskap og Teams på testdagen, ikke fra denne teksten.
 
@@ -39,7 +42,7 @@ Formålet er å samle manuelle beslutninger og testbevis før en eventuell kjør
 - [ ] Personvernkontroll med bare fiktive data er dokumentert. Fritekstfelter og signatur kontrolleres før utsending.
 - [ ] Manuell tillatelse til første betalte kall er gitt etter komplett tørrkjøring. Ingen kildekode eller test skal kunne autorisere seg selv ved å passere.
 
-## Gjenstående konkrete sperrer per 8. desember
+## Gjenstående konkrete sperrer per 9. desember
 
 1. Det er **ikke** implementert en kontrollert inngang som knytter ekte `send_https`, autorisert modell-ID, gjeldende priser og avstemt budsjett til **samme** serverprosess. Gjør ikke enhets- eller integrasjonstester til live-tildeling.
 2. Bekreft faktisk modelltilgang i prosjektet, gjeldende dokumenterte makspriser og alle tokenkategorier, kurs/avgift og fakturering – samt at konservativ maksimal eksponering holder seg innen **restbudsjettet**.
