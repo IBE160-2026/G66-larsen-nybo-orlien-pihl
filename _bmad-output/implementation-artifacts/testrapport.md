@@ -72,7 +72,9 @@ PR #84 kobler de to T-8-scenarioene og T-9 med seks annonsevarianter til lokal m
 
 ## Runder mot ekte modell
 
-Ikke gjennomført ennå (story 4.5, #38).
+**Status 9.12.2026: Ikke gjennomført ennå** (story 4.5, #38). Ingen vellykkede eller feilede, betalte modellforsøk er registrert. Den aktuelle testplanen og 36 radene for én serie ligger i [Terra-testjournalen](testjournal-ekte-terra-2026-12-09.md). **Alle rader er «Ikke kjørt»**.
+
+Journalen følger PRD §8 med fire fiktive testpar × tre runder × én analyse og begge tekstvalg, vurdering mot fasit, manuell brevsjekkliste, prompt-/app-/testparversjon, stopp ved ukjent kostnad og separat før-/etter-avstemming av faktisk leverandørforbruk. Den skiller mellom estimerte tokenkostnader, konservative reserverte øre og dokumenterte kontantutlegg. Det er **ikke** gitt klarsignal til første ekte kall; en gjennomgått live-kjørevei, eksplisitt gruppeautorisasjon og oppdatert Teams-/leverandøravstemming gjenstår.
 
 ## Manuelle kontroller
 
