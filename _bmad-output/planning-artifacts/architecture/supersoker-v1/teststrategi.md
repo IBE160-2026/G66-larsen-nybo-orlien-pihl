@@ -1,6 +1,8 @@
 # Teststrategi for Supersøker V1
 
-Testplanen følger [PRD §7–8](../../prds/prd-supersoker-2026-11-03/prd.md#8-suksessmål) og [arkitekturreglene](ARCHITECTURE-SPINE.md). Alle kontroller nedenfor har status **planlagt**.
+Testplanen følger [PRD §7–8](../../prds/prd-supersoker-2026-11-03/prd.md#8-suksessmål) og [arkitekturreglene](ARCHITECTURE-SPINE.md). Tabellen beskriver **kontrollene og forventet resultat**, ikke oppdatert gjennomføringsstatus. Faktiske resultater og avvik dokumenteres i [testrapporten](../../../implementation-artifacts/testrapport.md).
+
+**Status per 9. desember 2026:** Automatiserte mock-/HTTP- og nettlesertester er gjennomført og dokumentert. Manuelle tilgjengelighetskontroller (T-7) og ekte modellkjøringer (T-2 og den ekte delen av T-3) er fortsatt ikke gjennomført. Installasjonstest runde 1 stoppet på avvik A1; runde 2 etter README-rettelsen gjenstår. Enkelte kontrollpunkter under T-1–T-10 kan fortsatt mangle selv om tilhørende automatiske tester består; se testrapporten for hva som faktisk er verifisert.
 
 | Test | PRD-krav | Kontroll og forventet resultat |
 | --- | --- | --- |
