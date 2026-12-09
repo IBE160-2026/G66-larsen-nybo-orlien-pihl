@@ -69,9 +69,10 @@
 #   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
 #   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: forhåndssjekk og sjekkliste i PR #114 (utkast)
 #   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103 (merget 06.12.2026)
+#   5-5-installasjonstest-på-en-annen-pc: runde 1 i PR #150 (avvik A1, rettet i #154); runde 2 09.12.2026 på bebdbb9, bestått med avvik A2 og merknadene M1 og M2 (ikke rettet)
 
 generated: 12-03-2026 11:49
-last_updated: 12-08-2026 18:19
+last_updated: 12-09-2026 14:46
 project: Supersøker
 project_key: NOKEY
 tracking_system: file-system
@@ -121,6 +122,6 @@ development_status:
   5-2-nettlesertest-av-kjerneflyten: done
   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: in-progress
   5-4-komplett-readme: done
-  5-5-installasjonstest-på-en-annen-pc: backlog
+  5-5-installasjonstest-på-en-annen-pc: in-progress
   5-6-sluttsjekk-mot-sensorveiledningen: backlog
   epic-5-retrospective: optional

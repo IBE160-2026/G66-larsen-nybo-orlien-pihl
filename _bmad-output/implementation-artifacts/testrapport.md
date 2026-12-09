@@ -82,7 +82,7 @@ Ikke gjennomført ennå (story 5.3, #37).
 
 ## Installasjonstest
 
-Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 tas etter rettingen av README (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Resultatet føres i tabellene under hver del.
+Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
 
 ### Testplan
 
@@ -99,9 +99,11 @@ Planen har ingen installasjonskommandoer. Alt som gjøres på test-PC-en, skal k
 
 - [x] PR #103 (README del 2, #39) er merget til `main`
 - [ ] Resten av 7.12-versjonen er merget til `main`
-- [ ] Commit-hashen er notert, og commit byttes ikke underveis
-- [x] Test-PC-en har ikke prosjektet, uv, `.env` eller API-nøkkel fra før. Runde 1: ny Windows-bruker på Helles PC, uten prosjektmappe og `.env`. Programmer som er installert for hele PC-en, var tilgjengelige (se Resultat).
-- [x] Det som alt er installert (Git, uv, Node, Python), er notert
+- [x] Commit-hashen er notert, og commit byttes ikke underveis. Gjelder runde 2: `bebdbb9`. Runde 1: ikke notert.
+- [x] Test-PC-en har ikke prosjektet, uv, `.env` eller API-nøkkel fra før. Runde 1: ny Windows-bruker på Helles PC, uten prosjektmappe og `.env`. Programmer som er installert for hele PC-en, var tilgjengelige (se Resultat runde 1). Runde 2: igjen en ny Windows-bruker, og uv ble installert i den brukeren under testen.
+- [x] Det som alt er installert (Git, uv, Node, Python), er notert. Runde 2: Git og Node var installert for hele PC-en, uv ble installert under testen, og Python ble ikke notert.
+
+### Runde 1 (08.12.2026)
 
 **1. Installasjon og oppstart.** README følges ovenfra. Én rad per steg, fylt inn underveis. «Kommando» er det som faktisk ble kjørt.
 
@@ -153,7 +155,7 @@ Feil i selve appen er ikke README-avvik, men føres som funn i en issue eller i 
 | Installer Chromium | Nei | Ikke kjørt: valgfritt, og testen stoppet på A1 | – | – |
 | Kjør nettlesertestene | Nei | Ikke kjørt: valgfritt, og testen stoppet på A1 | – | – |
 
-### Resultat
+#### Resultat runde 1
 
 Feltene er de som story 5.5 og NFR-7 krever.
 
@@ -170,19 +172,96 @@ Feltene er de som story 5.5 og NFR-7 krever.
 | Avvik | A1: «Testdata i mock-modus» kan ikke følges, fordi README ikke sier hvor scenariomappen, `cv.txt`, `annonse.txt` og `varianter/` ligger (se del 3, #149) |
 | Resultat (også nettlesertestene) | Ikke bestått. Kjerneflyten med testbrukeren og testpar 1 virket, men «Testdata i mock-modus» kunne ikke følges (A1). `uv run pytest`, Ruff og nettlesertestene ble ikke kjørt. Kloning, `uv sync` og oppstart virket i en ny Windows-bruker. |
 
-Etter testen:
+### Runde 2 (09.12.2026)
 
-- [ ] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter
-- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103)
-- [ ] Hvert avvik er rettet i README på egen branch med PR
-- [ ] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
+Samme plan og regler som runde 1, på commit `bebdbb9`. Det var `main` da testen ble tatt, og README-en der har med rettingen for A1 (PR #154) og forklaringen av testene som hoppes over på Windows (PR #155). Klokkeslettene er Helles egne notater. Kommandoene ble ikke skrevet ned hver for seg. Helle fulgte README, så kolonnen viser kommandoen derfra.
+
+**1. Installasjon og oppstart**
+
+| Steg i README | Start | Slutt | Kommando | Virket? | Avvik |
+|---|---|---|---|---|---|
+| Introen: går det fram hva appen gjør? | Ikke notert | Ikke notert | – | Ja | – |
+| Forutsetninger: Git | Ikke notert | Ikke notert | – (installert for hele PC-en) | Ja | – |
+| Forutsetninger: installer uv, åpne ny terminal | 12:54 | 12:54 | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | Ja | – |
+| Forutsetninger: Node.js (valgfritt) | Ikke notert | Ikke notert | – (installert for hele PC-en) | Ja | – |
+| Klon repoet | 12:54 | 12:54 | `git clone https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl.git` og `cd G66-larsen-nybo-orlien-pihl` | Ja | – |
+| `uv sync` | 12:55 | 12:56 | `uv sync` | Ja | – |
+| Start appen | 12:57 | 12:57 | `uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000` | Ja | – |
+| Åpne adressen: mock-stripen vises | 12:57 | 12:57 | – | Ja | – |
+| Stopp appen med Ctrl+C | 12:58 | 12:58 | `Ctrl+C` | Ja | – |
+| Konfigurasjon: går det fram før oppstart at mock-modus ikke trenger `.env`? | – | – | – | Nei. Ikke registrert under testen; vurdert i ettertid mot README sammen med testansvarlig. Hun fant opplysningen i «Konfigurasjon» og ble ikke stoppet. | M2 |
+
+**2. Kjerneflyten med testbrukeren og testpar 1**
+
+- [x] Logg inn med testbrukeren fra README
+- [x] Steg 1: CV og annonse for testpar 1, «Analyser kravene», kontroller stilling og arbeidsgiver, send igjen
+- [x] Steg 2: gap-analysen viser krav som mangler og krav med sitat fra CV-en
+- [x] Steg 2: svar på kravet som mangler, velg teksttype, «Lag tekst»
+- [x] Steg 3: teksten kan redigeres og lagres i økten, og «Kopier tekst» virker
+- [x] Logg ut
+- [x] Feil passord og én tom eller ugyldig verdi i steg 1 gir forståelige feilmeldinger
+- [x] Sideoppdatering i steg 2 eller 3 beholder dataene
+
+Ingen feil i appen ble funnet.
+
+**3. Tester og kodestil**
+
+| Fra README | Kjørt? | Resultat (bestått / hoppet over / feilet) | Tid | Avvik |
+|---|---|---|---|---|
+| `uv run pytest` | Ja | 999 / 8 / 0. De 8 er testene i `tests/test_api.py` som README sier hoppes over på Windows. | 250,36 s, klokkeslett ikke notert | – |
+| `uv run ruff check .` | Ja | «All checks passed» | 13:14 | – |
+| `uv run ruff format --check .` | Ja | «63 files already formatted» | Ikke notert | – |
+| `uv run pytest tests/test_kjerneflyt.py` («Testdata i mock-modus») | Ja | 24 / 0 / 0 | 13:14, 23,49 s | – |
+| `uv run pytest tests/test_steg_3.py -k "test_t8 or test_t9"` («Testdata i mock-modus») | Ja | 26 / 0 / 0, 71 valgt bort av `-k` | 13:15, 18,35 s | – |
+| Testdataene i «Testdata i mock-modus» kan følges | Ja, for TXT | TXT-filene til testparene ble funnet etter stiene i README. PDF-ene ble ikke funnet. | – | A2, M1 |
+
+- [x] `uv run pytest` kjører uten feil, uten nøkkel og uten nettleser
+- [x] Hoppes tester over, står grunnen i README (8 tester på Windows)
+
+**A1 er lukket.** Stiene i README (PR #154, #149) førte fram til `cv.txt` og `annonse.txt` uten gjetting.
+
+**A2 – PDF-ene til testparene ble ikke funnet.** README nevner `tests/testgrunnlag/pdf/` bare i en bisetning i punkt 1 under «Testdata i mock-modus», uten lenke og uten filnavn. Tabellen over testparene har bare TXT-filene. Filene finnes (`tests/testgrunnlag/pdf/01-mangler-sertifikat.pdf` til `04-alle-krav-dekket.pdf`). Testen stoppet ikke, siden innlimt tekst er nok for kjerneflyten. Retting: legg PDF-ene inn i tabellen med full sti og lenke.
+
+**M1 – merknad, ikke avvik.** Punkt 2 sier «For andre testpar bruker du CV og annonse fra samme nummererte mappe; T-8/T-9 finnes på stiene over.» Punkt 2 handler om annonsen, men setningen nevner også CV-en. T-8/T-9-mappene er ikke nummererte, og «stiene over» sier ikke hvilke stier det gjelder. Det var uklart, men testansvarlig måtte ikke gjette. Foreslås rettet sammen med A2.
+
+**M2 – merknad, ikke avvik.** «Installasjon og oppstart» sier ikke at mock-modus starter uten `.env` og API-nøkkel. Det står først i «Konfigurasjon», over 100 linjer etter oppstartskommandoene. En som leser ovenfra, kan lure på om en `.env` må lages før oppstart. Opplysningen finnes, og testansvarlig ble ikke stoppet. Forslag: én setning i «Installasjon og oppstart», for eksempel «Appen starter i mock-modus uten `.env` og uten API-nøkkel. Konfigurasjon er bare nødvendig for API-modus, se «Konfigurasjon».» Foreslås rettet sammen med A2 og M1.
+
+**4. Nettlesertestene (valgfritt)**
+
+| Fra README | Kjørt? | Resultat eller grunn til «ikke kjørt» | Tid | Avvik |
+|---|---|---|---|---|
+| `uv run --group nettleser playwright install chromium` | Ja | Lastet ned uten feil: Chrome for Testing 159.0.8154.6 (chromium v1255), Chrome Headless Shell v1255, FFmpeg v1013, Winldd v1007 | 13:19 | – |
+| `uv run --group nettleser pytest tests_nettleser` | Ja | 9 bestått, 0 feilet | 13:19–13:20, 18,16 s | – |
+
+#### Resultat runde 2
+
+| Felt | Verdi |
+|---|---|
+| Dato | 09.12.2026 (runde 2) |
+| Testansvarlig | Helle. Hun kjenner appen fra før og har vært med på README (se reglene over). |
+| Operativsystem | Windows 11 Home. En ny Windows-bruker på PC-en Helle utvikler på, uten prosjektmappe og `.env`. Git og Node var installert for hele PC-en. uv installeres per bruker og ble installert i testbrukeren under testen. |
+| Terminal (PowerShell, Git Bash, Terminal på macOS) | PowerShell |
+| Versjoner (Git, uv, Python, Node, nettleser) | Git 2.55.0.windows.3, uv 0.13.13, Node.js v26.7.0, Chromium for nettlesertestene: Chrome for Testing 159.0.8154.6. Python og nettleseren brukt i kjerneflyten: ikke notert. |
+| Commit | `bebdbb9` (merge av PR #144, 09.12.2026 12:17) |
+| Kommandoer | Se tabellene over. I del 1 er det README-kommandoene, fordi kommandoene ikke ble skrevet ned hver for seg. Del 3 og 4 er notert av testansvarlig. |
+| Tidsbruk (totalt, og til appen kjørte) | Til appen kjørte: ca. 3 min (12:54–12:57), med installasjon av uv. Totalt 12:54–13:20, ca. 26 min, med full testkjøring og de valgfrie nettlesertestene. |
+| Avvik | A1 lukket. A2: README viser ikke tydelig hvor PDF-ene til testparene ligger. M1: uklar setning om T-8/T-9 i punkt 2 (merknad). M2: «Installasjon og oppstart» sier ikke at `.env` ikke trengs i mock-modus (merknad). |
+| Begrensninger | Ikke en annen PC, men en ny Windows-bruker på samme PC, som i runde 1. Programmer installert for hele PC-en og nettverket var felles. Testansvarlig kjenner appen. Konfigurasjonsspørsmålet i del 1 ble vurdert i ettertid (M2). Python-versjonen og nettleseren i kjerneflyten ble ikke registrert, så disse NFR-7-feltene er bare delvis fylt ut. |
+| Resultat (også nettlesertestene) | Bestått med ett mindre avvik (A2). Installasjon, oppstart og kjerneflyten med testbrukeren og testpar 1 virket ved å følge README. `uv run pytest` ga 999 bestått, 8 hoppet over og 0 feilet. Ruff besto. Nettlesertestene: 9 av 9 bestått. A2, M1 og M2 hindret ikke testen, siden kjerneflyten kan testes med innlimt tekst. A1 i runde 1 stoppet testen, og derfor ble den runden ikke bestått. |
+
+### Etter testen
+
+- [x] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter. Runde 1: tidene ble ikke notert. Runde 2: appen kjørte etter ca. 3 min, med installasjon av uv. Grensen gjelder tiden til appen kjører. De valgfrie testene kommer i tillegg.
+- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
+- [ ] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: ikke rettet ennå.
+- [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
 - [ ] Sjekklisten i #40 er krysset av, og #40 er lukket
 
 **Gjentak etter retting**
 
 | Dato | Commit | Steg som ble gjentatt | Resultat |
 |---|---|---|---|
-| | | | |
+| 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2, M1 og M2 nye (se Runde 2) |
 
 ## Kostnader
 
