@@ -103,3 +103,4 @@
 - [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — review av #138, #147, #152 og #153 (#38) før `gpt-5-mini` stenges 11.12.; kan fordeles med Helle (løst 2026-12-09: #147 endringer bedt om; #138, #152 og #153 godkjent)
 - [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — gruppa bestemmer om #38 kjøres før 11.12.; hvis ikke, må PRD §8 (vedtak 4) få et dokumentert avvik, og PRD og README må si at modulene for ekte kjøring er forberedelse til senere (ellers død kode, kriterium 5)
 - [ ] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — kontroller F-2 på nytt med Skjermleser etter #134 (feil innlogging og tomme felt i steg 1)
+- [ ] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — gruppa svarer A eller B i #38 innen 10.12.; deretter `bmad-correct-course` for story 4.5 (nytt vedtak som endrer vedtak 4 og FR-29)
