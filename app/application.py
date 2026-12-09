@@ -184,11 +184,21 @@ def _kall_modellen[T](kall: Callable[[], Modellresultat[T]]) -> Modellresultat[T
         raise RuntimeError("Modelladapteren feilet.") from None
 
 
-API_DEAKTIVERT = "API-modus er ikke åpnet for betalte kall ennå. Inndataene dine er beholdt."
-BUDSJETT_OPPBRUKT = (
-    "Det gjenstår ikke nok av budsjettet til dette kallet. Inndataene dine er beholdt."
+API_DEAKTIVERT = (
+    "API-modus er ikke åpnet for betalte kall ennå. "
+    "Be den som kjører appen om å kontrollere oppsettet, eller starte i mock-modus. "
+    "Inndataene dine er beholdt."
 )
-KOSTNADSFEIL = "Kostnaden kunne ikke dekkes av en verifisert tildeling. Inndataene dine er beholdt."
+BUDSJETT_OPPBRUKT = (
+    "Det gjenstår ikke nok av budsjettet til dette kallet. "
+    "Be den som kjører appen om å kontrollere budsjettet, eller starte i mock-modus. "
+    "Inndataene dine er beholdt."
+)
+KOSTNADSFEIL = (
+    "Kostnaden kunne ikke dekkes av en verifisert tildeling. "
+    "Be den som kjører appen om å avstemme kostnadene, eller starte i mock-modus. "
+    "Inndataene dine er beholdt."
+)
 MODELLINNDATAFEIL = (
     "Grunnlaget er for stort for språkmodellen. Kort ned CV-en, annonsen eller svarene."
 )
