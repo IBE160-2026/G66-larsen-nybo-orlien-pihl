@@ -67,3 +67,13 @@ Gruppas godkjenning er opplyst av Miranda og dokumentert 2026-11-07. Datoen er d
 7. **Inaktivitet – V1 (FR-22–FR-23).** Tilgjengelig varsel etter 25 minutter uten aktivitet og «Fortsett økten» før utløp nullstiller tiden. Serverhåndhevet utlogging/sletting etter 30 minutter gjelder også ved lukket fane og pågående modellkall. Etter utløp kreves ny innlogging uten gjenoppretting. Varsel og bakgrunnskall er ikke brukeraktivitet; arkitekturen definerer øvrig aktivitet. *(Varselet er gjort til «bør» i vedtak 10, 2026-11-12.)*
 8. **Sideoppdatering – V1 (FR-20/FR-22).** Egenredigert tekst beholdes ved oppdatering i aktiv økt uten permanent dokumentlagring. Utlogging/utløp sletter fortsatt data. Tester skiller aktiv økt fra utløpt økt og ny innlogging.
 9. **Forslag til CV-en – trinn 2 (FR-13/FR-19).** En enkel anbefaling om CV-oppdatering kan vises utenfor søknadsteksten når et svar bekrefter manglende opplysninger. Negativt/usikkert svar er ikke bekreftet kompetanse. Ingen automatisk CV-redigering. Funksjonen er ikke del av V1.
+
+
+## Oppdatert modellvedtak og prisgrunnlag (9. desember 2026)
+
+De eldre avsnittene over er bevart som **historikk**. De beskriver første modellforslag (`gpt-5-mini`) og en kostnadsantakelse på ca. 2 kr per serie, **ikke** det gjeldende modellvalget eller en bindende maksimumspris.
+
+- I Teams **27. november 2026** foreslo Miranda **`gpt-6.1-terra`**. Helle og Elisabeth støttet det. Se [eget beslutningsnotat](../../../implementation-artifacts/modellvalg-terra-2026-11-27.md). `gpt-5-mini` stenges 11. desember 2026, og Terra er leverandørens anbefalte erstatning.
+- PR **#146** oppdaterte standardmodell, ble godkjent av Helle og merget 9. desember. `mock` er fortsatt standard, og vanlig API-modus har ingen transport eller godkjent kostnadstak.
+- Ved **6 000 inndata- og 2 000 utdatatokens per kall**, Terra Standard 1/5 USD per million tokens og 11 kr/USD blir eksemplet **6,34 kr per 36-kallsserie før eventuell avgift**, eller **19,01 kr for tre serier**. Dette er et anslag, ikke en kostnadsgaranti. Konservativ testet reservering kan nå 366 øre/kall, som ved 36 uavklarte reservasjoner blir **131,76 kr** og overstiger 100-kronersrammen.
+- Ekte modellserie kan ikke startes før autorisert live-oppstart, konkret pris-/modelltilgang, Teams-/leverandøravstemming og manuell godkjenning. Ved ukjent eller uavklart kostnad beholdes sperren. Den opprinnelige reserveregelen i PRD §8 er fortsatt gjeldende; det er **prisforutsetningene** som er oppdatert.
