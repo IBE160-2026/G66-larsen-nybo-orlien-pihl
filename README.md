@@ -136,7 +136,9 @@ Copy-Item .env.example .env       # Windows PowerShell
 | `SUPERSOKER_MODE` | `mock` | `mock` bruker ferdiglagde svar. `api` velger OpenAI-adapteren. Brukeren må bekrefte leverandørvarselet. Ordinær oppstart har ingen betalt transport. |
 | `SUPERSOKER_DATABASE` | `data/supersoker.db` | Hvor kontodatabasen ligger. Mappen opprettes automatisk. |
 | `OPENAI_API_KEY` | tom | Nøkkel til språkmodellen. Kreves i `api`-modus, og appen stopper ved oppstart hvis den mangler. |
-| `SUPERSOKER_OPENAI_MODELL` | `gpt-5-mini` | Modell-ID ved API-modus. Må kontrolleres mot faktisk tilgjengelighet, priser og den godkjente testplanen før ekte kall. |
+| `SUPERSOKER_OPENAI_MODELL` | `gpt-6.1-terra` | Gruppen støttet Terra i Teams 27.11.2026 som erstatning for `gpt-5-mini`, som stenges 11.12.2026. Modell-ID og priser må fortsatt kontrolleres mot prosjektets API-tilgang før ekte kall. Vanlig API-oppstart er sperret. |
+
+**Modellstatus per 8. desember 2026:** Gruppen vedtok i Teams **27. november** å velge `gpt-6.1-terra` som erstatning for `gpt-5-mini`, og både Helle og Elisabeth støttet forslaget. OpenAI oppgir at `gpt-5-mini` stenges **11.12.2026**, med `gpt-6.1-terra` som anbefalt erstatning. Standard tekstpriser oppgitt 08.12 er **1,00 USD/1M inputtokens** og **5,00 USD/1M outputtokens**. [Offisiell modellside](https://developers.openai.com/api/docs/models/gpt-6.1-terra) og [stengingsoversikt](https://developers.openai.com/api/docs/deprecations). Modellen støtter Responses API og strukturerte svar. Gruppas vedtak er **valg av modell**, ikke tillatelse til betalt trafikk. Prosjektets faktiske tilgang, alle kostnadskategorier, tokens, valuta, avgift og resterende budsjett må bekreftes separat; ordinær oppstart forblir sperret.
 
 ### Simulert budsjettsperre
 

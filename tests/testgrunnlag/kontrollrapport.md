@@ -25,6 +25,8 @@ Gjennomlesing av de nye scenarioenes CV-er, annonser og fasiter er utført: kund
 
 Ved oppfølgingen av PR #14 den 2026-11-26 besto `uv run --no-cache tests/testgrunnlag/kontroller.py` med SHA-256-kontroll av de 13 originalfilene, JSON-, PDF- og scenariokontroll. `uv run ruff check tests/testgrunnlag/kontroller.py` besto også.
 
+2026-12-06 (Elisabeth): Kontrollen feilet på `main` fordi README-en til testparene ble endret med vilje i #27 og #56. Den er dokumentasjon, så den er tatt ut av SHA-256-kontrollen, som nå gjelder de 12 datafilene (CV, annonse og fasit i fire testpar). Etter endringen besto `uv run --no-cache tests/testgrunnlag/kontroller.py`. En endring i en CV-fil ble fortsatt avvist med «Endret kilde».
+
 Kontrollskriptet kontrollerer testdataenes struktur og konsistens. Det tester ikke at appen viser riktige meldinger, avviser blanke felt, teller krav riktig eller genererer ærlig tekst. Beskrevne forventninger og `teststatus` i fasitene er ikke observerte appresultater.
 
 - T-1s 24 kombinasjoner i app/mock: **Ikke kjørt**.

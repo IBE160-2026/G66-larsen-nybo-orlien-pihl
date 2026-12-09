@@ -62,10 +62,10 @@
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — kjør `git worktree prune` for rest i .git/worktrees/pr78
 - [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — #80 (story 5.1) trenger review fra Helle og merge
 - [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.2 (nettlesertest med kopiering) venter på #77
-- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle
+- [x] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle (løst 2026-12-06: M-1–M-19 i #114, rettinger i #134 og #135)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #77: ventLenke i steg_3.js og steg_2-lagring.js må sammenligne stien (?via=steg fra #75), og tilbakelenken i steg 3 kolliderer med #75; review postet 2026-12-02, venter på Helle
-- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3
-- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98)
+- [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3 (løst 2026-12-06: M-18 og M-19 OK)
+- [x] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98) (løst 2026-12-06: gjennomgått i #86, liste i 973-loggen)
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot main
 - [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom hele 7.4 (ca. 1350 ord), stryk gjentakelser og fjern UTKAST-merket; avklar sidegrensen (#41)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — lukk #35 når #75 og #77 er merget
@@ -82,9 +82,15 @@
 - [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README (rettet i #103, 14335b9)
 - [x] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig (gjort 2026-12-03: Elisabethkorlien er slettet, og stikkprøver fra 18.10 til 3.12 er koblet til Eli1409)
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
-- [ ] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast
-- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114
+- [x] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast (løst 2026-12-06: f27ee7e i #114)
+- [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114 (løst 2026-12-06: OK i Edge 157)
 - [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge
 - [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — ny review av #99 når testene sjekker vert, TLS og frist (godkjent 2026-12-06)
 - [x] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — sett 5.4 til done i sprint-status.yaml (#39 er lukket) (i PR #131)
 - [ ] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — få gruppa til å bekrefte personvernvalget for #124 (tre [Decision]-punkter i #125), og før det inn som beslutning
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — før F-2/F-3 (etter #134), F-4 (etter #135) og F-1 (etter #118) som rettet i testrapporten, og ta #114 ut av utkast
+- [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — løs konflikten i deferred-work.md mellom #134 og #135 (løst 2026-12-06)
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — refleksjonsrapporten: eget designbidrag i 2.2, ny 3.2 (samarbeid), og eksemplene F-2–F-4 i 3.3/4.2 (etter merge av #86)
+- [ ] 2026-12-08 [review-pr137](971-2026-12-08-18-14-56-review-pr137.md) — #134 og #136 har ventet på Miranda siden 6.12; vurder å be Helle ta #134

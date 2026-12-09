@@ -2,7 +2,7 @@
 title: 'API-modus med leverandørvarsel og kostnadssperre'
 type: 'feature'
 created: '2026-12-02'
-status: 'done'
+status: 'in-progress'
 baseline_commit: '588893d8a3e219c79937244de8c94e578f64fb87'
 route: 'dispatch'
 ---
@@ -83,3 +83,43 @@ Brevet får en normalisert avslutning. Tomme linjer, enkel tegnsetting og uthevi
 3. Implementer en eksplisitt terminaloppstart som holder OS-låsen i hele serverens levetid, tildeler midler én gang og injiserer samme budsjett og prisgrunnlag i modellen. Håndhev én godkjent serverprosess uten flere workers eller reload. Koble HTTPS-transport først i denne inngangen. Krev fast TLS-vert, ingen omdirigeringer eller automatiske nye forsøk, avgrenset svar og en håndhevet frist også for DNS og ressursopprydding.
 4. Kjør hele oppstarts- og faktureringsforløpet med fiktiv transport, inkludert to prosesser, omstart, nøkkeltilbakekalling, tidsavbrudd, uavklart faktura og manuell retry. Verifiser samtykke og personvern for godkjent testdata. Dokumenter resultatet og få uttrykkelig godkjenning før en ekte nøkkel gis til den ene prosessen.
 5. Bruk bare fiktive testpar i godkjent serie. Avstem etter kjøring og publiser dato, modell-/testversjon, antall kall, resultat og avstemt kostnad i #38. Trekk tilbake nøkkel ved avslutning. Hold reell tildeling og kostnadsmetadata i Teams.
+
+### Review Findings
+
+Kodegjennomgang av PR #124 (`miranda-38-cv-personvern`, e26ff4d), 2026-12-05. Fire uavhengige reviewere. Alle regresjoner er reprodusert ved å kjøre samme fiktive CV mot `origin/main` og PR-grenen.
+
+- [x] [Review][Decision] **B1 avklart: personvern først** (Elisabeth i #125, støttet av Helle i #124, 7.12). En postadresselignende linje fjernes i hele CV-en uansett overskrift og postnummer (også 1900–2099). Smalt unntak gjelder tydelig datert teknologierfaring som `Python 3, 2020 Oslo kommune`. Noen legitime erfaringslinjer forsvinner; dette er en kjent begrensning, ikke grunnlag for å slippe gjennom adresser.
+- [x] [Review][Decision] **B2 rettet:** `_cv_navn` kan finne kontaktbekreftelse etter seksjonsoverskrifter innenfor avgrenset kontaktvindu. Nye tester dekker kontakt 4–5 linjer under navnet og to overskrifter før kontaktfelt; kontroller på ny branch gjenstår.
+- [x] [Review][Decision] **B3 rettet:** telefon alene kan føre til at en kandidat fjernes fra modellgrunnlaget dersom CV-tittelen finnes, men brevet bruker `[ditt navn]`. I oppfølgingen 08.12 utelukkes datert teknologierfaring som kontaktbekreftelse, så `Senior Utvikler\nErfaring\nJava 17, 2021 Bekk AS` ikke lenger skal bli signatur (test lagt til, ikke kjørt ennå).
+- [x] [Review][Patch] «vei», «veien», «allé»/«alle» og tilsvarende adresselinjer dekkes av konservativt `_POSTADRESSE`-mønster og tester. Den senere redundante `_GATEADRESSE`-substitusjonen ble fjernet 08.12.
+- [x] [Review][Patch] NBSP i telefonetikett og adresse støttes og er dekket i tester.
+- [x] [Review][Patch] Telefonetikett uten kolon krever et gjenkjennelig nummer; erfaringslinjene `Mobil 2019 apputvikling` og `Telefon 2 år support` bevares. Ny test for nummer med etterfølgende parentes ble lagt til 08.12.
+- [x] [Review][Patch] Testsuite dekker postnummergrensene 1899/1900/2099/2100/5003, adresser med/uten overskrift, `Tlf/Mobil +47` og ny parentesvariant. 08.12-endringer avventer ny lokal testkjøring.
+- [x] [Review][Patch] Loggsetningen i `.logs/miranda-larsen/990-2026-12-02-08-06-08-api-budsjettsperre.md` presiseres som en KI-assistert gjennomgang, uten å tillegge det opprinnelige funnet en udokumentert person.
+- [x] [Review][Defer] CV uten blanklinje og uten overskrift mister erfaringslinjer med årstall [app/models/api.py:147] — deferred: finnes også på main. PR-teksten om at erfaringslinjen «bevares» gjelder bare når den står etter en blanklinje eller en overskrift.
+- [x] [Review][Defer] Navn med bare telefonlinje og uten CV-tittel blir ikke gjenkjent, og navnet sendes [app/models/api.py:124] — deferred: finnes også på main
+- [x] [Review][Defer] Kontaktformater som ikke fanges: telefonnummer uten etikett, adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn skrevet med annen kasus i brødteksten [app/models/api.py:47] — deferred: finnes også på main
+- [x] [Review][Defer] Kvadratisk backtracking i `_POSTADRESSE`: omtrent 3,4 s for 10 000 sifre [app/models/api.py:52] — deferred: finnes også på main (målt 3,45 s mot 3,44 s)
+- [x] [Review][Defer] Den tidligere manglende beslutningsbegrunnelsen er nå ført under B1 ovenfor, med referanse til Elisabeths forslag i #125 og Helles review av #124. Følg opp i endelig arkitektur/PRD dersom gruppa krever oppdatert beslutningslogg.
+
+### Oppfølging av Helles review 7. desember – nye funn (PR #124)
+
+- [ ] [Review][Patch] **Funn 1 – feil signatur:** «Senior Utvikler» skal ikke gjenkjennes som navn på grunn av datert erfaringslinje uten blanklinje. Rettet 8.12 med eksklusjon av `_TYDELIG_ERFARING` i kontaktgrunnlaget; ny regresjonstest lagt til. Avventer pytest.
+- [ ] [Review][Patch] **Funn 2 – telefon med parentes:** «Tlf 912 34 567 (privat)» skal ikke sendes til modell. Rettet mønsteret og lagt til tre nye varianter. Avventer pytest og kontroll av at legitime tekstlinjer fortsatt bevares.
+- [ ] [Review][Patch] **Funn 3 – død kode:** `_GATEADRESSE` og ekstra substitusjon fjernet; `_POSTADRESSE` gjør konservativ fjerning. Avventer pytest.
+- [ ] [Review][Patch] **Funn 4 – svake navnetester:** kontaktvinduet kan hoppe over overskrifter og erfaring uten å bruke dem som kontaktbevis. To nye tester dekker femte linje og to mellomliggende overskrifter. Avventer pytest.
+- [ ] [Review][Docs] **Funn 5–6:** Oppdatert PR-beskrivelse, beslutning og restanseliste, inkludert kjent tap av tvetydige erfaringslinjer og uavklarte betalte API-sperrer. Resultattall fra tidligere commits skal ikke brukes som dokumentasjon for endringene 8.12.
+
+Ingen endring her er autorisasjon til ekte API-kall, og ingen ekte persondata eller nøkler er brukt i testgrunnlaget.
+
+**Rejected**
+
+- `low`: Utsagnene i denne spec-en om at testene ikke er kjørt er utdaterte, og en oppføring for PR #124 mangler. Forkastet fordi rettingen ville endre selve spec-en under gjennomgang. Kriterium 1 i CLAUDE.md taler likevel for å oppdatere den.
+- `false`: CRLF er ikke testet. Det har ingen betydning, fordi `app/application.py:124` normaliserer linjeskift før CV-en når adapteren.
+- `low`: U+2028 og form feed som linjeskille. Lite sannsynlig i limt CV-tekst.
+- `low`: Magiske tall og manglende docstring i `_fjern_postadresser`. Ingen konkret skade er påvist.
+- `low`: Testen kaller den private metoden `ApiAdapter._grunnlag`. Det følger eksisterende mønster i testfila.
+- `low`: Loggen gjentar teststatistikk, Plan-avsnittet beskriver hva som ble gjort, og filnavnet heter `api-budsjettsperre`. Kosmetisk.
+- `low`: Unix-låstestene hoppes over på Windows. Det skyldes ikke PR-en og er opplyst i PR-teksten.
+- `low`: Overskriftsvarianter som `Work Experience` og `## Erfaring` gjenkjennes ikke. Koden faller da tilbake på blanklinjeregelen, som dekkes av første beslutningspunkt og første utsatte punkt.
+- `low`: Stillingstittel fulgt av e-post blir tatt som navn. Oppførselen er uendret fra main, og oppsettet er lite sannsynlig.
