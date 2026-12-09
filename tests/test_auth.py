@@ -73,6 +73,8 @@ def test_ugyldig_registrering_viser_melding_ved_feltet(klient, epost, passord, f
     assert melding in svar.text
     assert f'id="{felt}"' in svar.text
     assert 'aria-invalid="true"' in svar.text
+    # Skjermleseren leser tittelen når siden lastes på nytt (F-2 i story 5.3)
+    assert "<title>Feil: Opprett konto – Supersøker</title>" in svar.text
     assert not klient.app.state.kontoer.finnes(epost)
 
 
@@ -126,6 +128,7 @@ def test_feil_innlogging_gir_samme_melding_for_ukjent_epost_og_feil_passord(klie
     assert "Sjekk skrivemåten og prøv igjen." in svar.text
     assert 'role="alert"' in svar.text
     assert re.search(r'id="innloggingsfeil"[^>]*autofocus', svar.text)
+    assert "<title>Feil: Logg inn – Supersøker</title>" in svar.text
     assert f'value="{epost}"' in svar.text
     assert passord not in svar.text
     assert "okt=" not in svar.headers.get("set-cookie", "")
@@ -218,6 +221,7 @@ def test_post_uten_csrf_avvises_uten_endring(klient, sti):
     assert "Gå til" in svar.text
     assert 'href="/"' in svar.text
     assert "autofocus" in svar.text
+    assert "<title>Feil: Forespørselen kunne ikke godkjennes – Supersøker</title>" in svar.text
     assert not klient.app.state.kontoer.finnes("ida@eksempel.no")
 
 

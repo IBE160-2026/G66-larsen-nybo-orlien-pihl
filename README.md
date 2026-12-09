@@ -256,14 +256,14 @@ Utseende og oppførsel står i [DESIGN.md](_bmad-output/planning-artifacts/ux-de
 {% endblock %}
 
 {% block handlingslinje %}
-<button class="knapp-primar" type="submit" form="grunnlag">Analyser kravene →</button>
+<button class="knapp-primar" type="submit" form="grunnlag">Analyser kravene <span aria-hidden="true">→</span></button>
 {% endblock %}
 ```
 
 | Del | Bruk |
 |---|---|
-| Blokker | `title` (alltid: «&lt;Stegets navn&gt; – Supersøker»), `bruker` (e-postadresse og «Logg ut»), `content`, `sidekolonne`, `modellfeil` (nederst i hovedkolonnen), `handlingslinje` og `skript`. En tom blokk gir ingen tom beholder. |
-| `aktivt_steg`, `steg_lenker` | `aktivt_steg` (1–3) viser stegindikatoren. `steg_lenker` er `{nummer: url}`, og et annet steg med lenke vises som fullført. Settes i malen eller sendes fra ruten. Nøklene er tall. |
+| Blokker | `title` (alltid: «&lt;Stegets navn&gt; – Supersøker». Med `feil_i_tittel` sann settes «Feil: » foran, så skjermleseren sier fra om feilen når siden lastes), `bruker` (e-postadresse og «Logg ut»), `content`, `sidekolonne`, `modellfeil` (nederst i hovedkolonnen), `handlingslinje` og `skript`. En tom blokk gir ingen tom beholder. |
+| `aktivt_steg`, `steg_lenker` | `aktivt_steg` (1–3) viser stegindikatoren. `steg_lenker` er `{nummer: url}`, og et annet steg med lenke vises som fullført. Settes i malen eller sendes fra ruten. Nøklene er tall. Piler i knapper og lenker legges i `<span aria-hidden="true">`, så de ikke leses opp. |
 | `sideoverskrift` | Sidens ene `h1`. Valg: `aksent`, `overtittel`, `ingress` og `autofokus`. |
 | `tekstfelt` | `id`, `etikett` og `navn`, og ved behov `type` eller `flerlinje`, `verdi`, `hjelpetekst`, `feil`, `teller` (tegngrensen), `readonly`, `autofokus` og `attributter` (f.eks. `autocomplete`, `rows`, `data-*`). Passord skrives aldri tilbake, og feltet får aldri `maxlength`. Attributter som makroen selv styrer (bl.a. `type`, `value`, `id` og `class`), hoppes over i `attributter`. |
 | `melding` | `"feil"`, `"info"` eller `"bekreftelse"`, med innhold via `call`. Valg: `tittel` (uthevet første setning), `id`, `rolle` og `autofokus`. |

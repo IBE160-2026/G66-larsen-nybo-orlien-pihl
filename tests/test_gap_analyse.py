@@ -459,3 +459,8 @@ def test_steg_2_overskriftsfokus_ved_stegbytte_har_lavere_prioritet_enn_feil(tes
         fokusert.tag
         == {"ingen": "h1", "felt": "textarea", "skjema": "div", "langt": "textarea"}[feiltype]
     )
+    # Alle feiltypene, også et lagret svar over grensen, gir «Feil: » i tittelen (F-2 i story 5.3)
+    forventet = (
+        "Gap-analyse – Supersøker" if feiltype == "ingen" else "Feil: Gap-analyse – Supersøker"
+    )
+    assert dokument.en("title").tekst == forventet

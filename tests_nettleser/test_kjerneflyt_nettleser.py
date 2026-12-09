@@ -105,15 +105,22 @@ def test_fokus_pa_forste_ugyldige_felt_i_steg_1(side):
     expect(page.locator("#annonse")).to_be_focused()
     expect(page.locator("#annonse")).to_have_attribute("aria-invalid", "true")
     expect(page.locator("#cv")).not_to_have_attribute("aria-invalid", "true")
+    # Skjermleseren leser tittelen når siden lastes på nytt (F-2 i story 5.3)
+    expect(page).to_have_title("Feil: CV og annonse – Supersøker")
+    # Skriptet setter knappeteksten tilbake ved pageshow uten å gjøre pila lesbar (F-3)
+    expect(page.get_by_role("button", name="Analyser kravene", exact=True)).to_be_visible()
     assert side.server.kall == (0, 0)
 
 
 def apne_erstatt_dialogen(page: Page):
     """«Lag tekst» over egen tekst med endret grunnlag gir steg 2 med dialogen åpen."""
+    # Skriptet setter knappeteksten tilbake ved pageshow uten å gjøre pila lesbar (F-3)
+    expect(page.get_by_role("button", name="Lag tekst", exact=True)).to_be_visible()
     page.locator("#lag-tekst").click()
     dialog = page.locator("dialog#erstatt")
     expect(dialog).to_be_visible()
-    assert dialog.evaluate("dialog => dialog.matches(':modal')")
+    # Serveren viser dialogen åpen før dialog.js har gjort den modal, så testen venter på det
+    page.wait_for_function("() => document.querySelector('dialog#erstatt').matches(':modal')")
     return dialog
 
 
@@ -125,7 +132,8 @@ def test_dialogen_erstatt_teksten(side):
     lag_tekst(page)
     page.locator("#brev").fill("Redigert av meg")
     expect(page.locator("#brev-lagring")).to_have_text("Lagret i økten")
-    page.get_by_role("link", name="← Endre svar eller tekstvalg").click()
+    # Pila er skjult for skjermleser, så navnet er uten pil (F-3 i story 5.3)
+    page.get_by_role("link", name="Endre svar eller tekstvalg", exact=True).click()
     expect(page.locator("h1")).to_contain_text("Steg 2 av 3")
     page.get_by_role("radio", name="Forslag til formuleringer").check()
 
@@ -216,7 +224,7 @@ def test_dialogen_endre_cv_eller_annonse(side):
     def apne_fra(lenke):
         lenke.click()
         expect(dialog).to_be_visible()
-        assert dialog.evaluate("dialog => dialog.matches(':modal')")
+        page.wait_for_function("() => document.querySelector('dialog#endre').matches(':modal')")
         expect(dialog.get_by_role("button", name="Avbryt")).to_be_focused()
 
     apne_fra(endre)

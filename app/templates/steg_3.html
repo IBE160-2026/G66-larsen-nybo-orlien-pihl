@@ -4,6 +4,7 @@
 
 {% set aktivt_steg = 3 %}
 {% set steg_lenker = {1: "/", 2: "/gap-analyse"} %}
+{% set feil_i_tittel = utdatert or brevfeil or lagringsfeil %}
 {% set grunnlag = resultat.kildegrunnlag %}
 {% set merknad = resultat.scenario.merknad if resultat.scenario else none %}
 {% set etikett = "Søknadsbrev" if resultat.resultattype == "helt_soknadsutkast" else "Forslag til formuleringer" %}
@@ -95,7 +96,7 @@
 {% endblock %}
 
 {% block handlingslinje %}
-<a class="knapp-sekundar" href="{{ steglenke('/gap-analyse') }}">← Endre svar eller tekstvalg</a>
+<a class="knapp-sekundar" href="{{ steglenke('/gap-analyse') }}"><span aria-hidden="true">←</span> Endre svar eller tekstvalg</a>
 {# Uten JavaScript lagres teksten med denne knappen, og «Kopier tekst» finnes ikke #}
 <noscript><button class="knapp-sekundar" type="submit" form="brev-skjema">Lagre teksten</button></noscript>
 <button class="knapp-primar" type="button" id="kopier" hidden>Kopier tekst</button>

@@ -185,6 +185,7 @@ def test_sen_eller_utdatert_lagring_endrer_ingenting(flyt, monkeypatch, sende, e
         side = les(respons.text)
         assert brevtekst(side) == "Nyeste tekst"
         assert UTDATERT_SIDE in side.tekst
+        assert side.en("title").tekst == "Feil: Teksten – Supersøker"
         assert [e.tag for e in side.alle() if "autofocus" in e.attributter] == ["div"]
     else:
         assert respons.json() == {
@@ -234,6 +235,7 @@ def test_for_lang_tekst_lagres_ikke_men_blir_stående_i_feltet(flyt, monkeypatch
         assert side.med_id("brev").attributter["aria-invalid"] == "true"
         assert side.med_id("brev-feil").tekst == GRENSE
         assert fokusert(side) == ["brev"]
+        assert side.en("title").tekst == "Feil: Teksten – Supersøker"
         assert side.med_id("brev-teller").tekst == "10 001 / 10 000 tegn"
     # Den ugyldige lagringen tok sekvensen, så en eldre innsending kommer ikke etter den
     assert lagre(klient, innsending(klient, "Eldre", "1")).status_code == 409
@@ -471,6 +473,7 @@ def test_omlasting_etter_fristen_viser_lagret_tekst_og_lagringsfeilen_med_fokus(
     assert feil.tekst == lagring.LAGRINGSFEIL
     assert feil.attributter["role"] == "alert"
     assert fokusert(side) == ["brev-lagringsfeil"]
+    assert side.en("title").tekst == "Feil: Teksten – Supersøker"
     assert side.med_id("brev-lagring").tekst == "Lagret i økten"
 
 

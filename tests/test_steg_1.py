@@ -246,6 +246,8 @@ def test_skjemaet_virker_uten_javascript(klient):
     assert "hidden" in forste.attributter
     linje = side.en("div", "handlingslinje").finn("button")
     assert [k.tekst for k in linje] == ["Last inn eksempel (testpar 1)", "Analyser kravene →"]
+    # Pila er pynt og skal ikke leses opp (F-3 i story 5.3)
+    assert linje[-1].en("span").attributter["aria-hidden"] == "true"
     assert all(k.attributter["form"] == "steg-1" for k in linje)
     assert "knapp-primar" in linje[-1].klasser and "disabled" not in linje[-1].attributter
 
@@ -318,6 +320,7 @@ def test_avvist_fil_gir_melding_i_cv_kortet_og_beholder_teksten(klient, filnavn,
     assert boks.en(klasse="melding-tekst").tekst == melding
     assert boks.attributter["role"] == "alert"
     assert fokusert(side) == [boks.tekst]
+    assert side.en("title").tekst == "Feil: CV og annonse – Supersøker"
     assert feltverdi(side, "cv") == arbeid(klient).cv == "Gammel CV-tekst"
     valgt = [i for i in side.en("fieldset", "veksler").finn("input") if "checked" in i.attributter]
     assert [i.attributter["value"] for i in valgt] == ["fil"]
@@ -589,6 +592,8 @@ def test_ugyldige_felt_stopper_med_feltfeil_og_beholder_innholdet(klient, felter
     svar = analyser(klient, **sendt)
     assert svar.status_code == 422
     side = les(svar.text)
+    # Skjermleseren leser tittelen når siden lastes på nytt (F-2 i story 5.3)
+    assert side.en("title").tekst == "Feil: CV og annonse – Supersøker"
     for navn, verdi in sendt.items():
         felt = side.med_id(navn)
         assert feltverdi(side, navn) == verdi.replace("\r\n", "\n")  # aldri kuttet
@@ -1086,11 +1091,13 @@ def test_bekreftet_grunnlag_gir_steg_2_med_overskriftsfokus_en_gang(klient, mode
     # Med svarfelt: teksten om lagringen og tilbakelenken til dialogen, som venter på lagringen
     assert linje.en("a").tekst == "← Endre CV eller annonse"
     assert linje.en("a").attributter["href"] == "/gap-analyse?endre"
+    assert linje.en("a").en("span").attributter["aria-hidden"] == "true"
     assert "Svarene lagres bare i denne økten og slettes ved utlogging eller utløp." in [
         p.tekst for p in side.finn("p", "hjelpetekst")
     ]
     knapper = {knapp.tekst: knapp for knapp in linje.finn("button")}
     assert "disabled" not in knapper["Lag tekst →"].attributter
+    assert knapper["Lag tekst →"].en("span").attributter["aria-hidden"] == "true"
     assert "disabled" not in knapper["Lagre svar"].attributter
     assert "«Jeg har førerkort klasse B»" in side.med_id("svar-1-demo").tekst
     assert_viser_testpar(klient, "01-mangler-sertifikat")
@@ -1169,6 +1176,7 @@ def test_ugyldig_analyse_vises_over_handlingslinjen_uten_delresultat(klient, res
         assert boks.en(klasse="melding-tekst").tekst == ANALYSEFEIL
         assert boks.attributter["role"] == "alert"
         assert fokusert(side) == [boks.tekst]
+        assert side.en("title").tekst == "Feil: CV og annonse – Supersøker"
         assert {navn: feltverdi(side, navn) for navn in felter} == felter
         assert "Førstekravet" not in svar.text and "Andrekravet" not in svar.text
         assert "Prøv igjen" in knapper(side)
