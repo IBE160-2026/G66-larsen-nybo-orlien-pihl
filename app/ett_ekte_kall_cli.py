@@ -95,6 +95,9 @@ def les_lokal_kontroll(
         dokumentert_brukt_ore=_heltall(data["dokumentert_brukt_ore"]),
         uavklart_ore=_heltall(data["uavklart_ore"]),
     )
+    # Tidligere uavklarte leverandørkostnader må avstemmes før første kall.
+    if avstemming.uavklart_ore != 0:
+        raise Kostnadssperre
     priser = ModellprisForTest(
         modell=VEDTATT_MODELL,
         tak=Kostnadstak(
