@@ -30,7 +30,7 @@
 - Status ved levering: se beslutningen om ekte modell i #38.
 
 **Skriv her:**
-
+Vi har utviklet supersøker for studenter og unge jobbsøkere med lite jobberfaring. Den skal hjelpe brukeren med å sammenligne egen erfaring med stillingsannonse og skrive søknadstekst. Det som skiller denne appen fra å spørre ChatGPT er at den peker ut hvilke krav CV-en ikke dokumenterer, og gir søkeren mulighet til å fylle inn manuelt hvis hun likevel har erfaringen. Det var også viktig for oss i utviklingen at appen plukker opp hva som faktisk mangler, sånn at det ikke står at et krav er dekket når det egentlig ikke er det.
 
 
 ### 2.2 Arbeidsmetodikk
