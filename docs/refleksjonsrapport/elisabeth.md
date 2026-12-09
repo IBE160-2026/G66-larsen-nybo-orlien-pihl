@@ -324,10 +324,22 @@
 > **Malen:** Personlig refleksjon over egen læring og utvikling.
 > **Budsjett:** ca. 500 ord
 
-**Stikkord (slettes):** du har allerede en 7.4 med egne ord (ca. 500 ord) på branchen `refleksjon-7-4-elisabeth` (commit `9ef899f`). Den kan brukes her og oppdateres med det som har skjedd siden.
+**Stikkord (slettes):** teksten under er kopiert fra din 7.4 på branchen `refleksjon-7-4-elisabeth` (siste versjon, `3bc6cac`). Oppdater den med det som har skjedd siden, for eksempel story 5.3 og skjermleseren, reviewene i desember og beslutningen om ekte modell.
 
 **Skriv her:**
+Fra starten valgte jeg å bruke KI som coach. Jeg ville forstå hva som skjedde og ta flere av avgjørelsene selv, i stedet for å la KI-en velge for meg.
 
+Det mest utfordrende var at jeg i starten ikke forsto noe av det. Jeg fulgte med på videoene og all undervisningen, men det var mye å ta inn, så jeg måtte begynne å prøve meg fram. Jeg spurte KI-en om det jeg ikke forsto, og så etter hvert hvor godt den kunne hjelpe meg, ikke bare med oppgaven, men også med å forstå. Det var også stressende at KI-en tidlig prøvde å pushe og merge uten at jeg hadde bedt om det. Det virket så endelig og litt skummelt. Å jobbe slik tok lengre tid til å begynne med, men det har absolutt vært verdt det.
+
+Det tydeligste eksempelet var ATS. Jeg ville først ha det med i versjon 1, men da jeg lærte hvordan en gap-analyse virker, forstod jeg at ATS ikke ga nok til å ta tid fra kjernen. Jeg gikk motsatt vei da KI-en foreslo å utsette tone og stil, fordi det kan gi stor effekt i et søknadsbrev uten mye ekstra arbeid.
+
+Det som har fungert godt i samarbeidet, er at vi stort sett jobber til forskjellige tider. Jeg har 100 % jobb og tre små barn, og de andre har vært veldig fleksible, så vi har fått til møter når det trengs. Det har også gjort det litt tregt til tider, fordi jeg bare kan jobbe på faste tidspunkter. Jeg tror det er en fordel at vi bruker forskjellige KI-verktøy, fordi de da kan gjennomgå hverandres arbeid. Fordi jeg aldri har skrevet kode med høy selvtillit og tenkt at alt var bra, har jeg ikke slitt med tilbakemeldingene fra de andre. Jeg har satt pris på dem.
+
+Jeg har også lært å mistro testene mine. Da jeg endret koden med vilje, viste det seg at noen av testene ga grønt uten å teste det de sa.
+
+To ting ville jeg gjort annerledes. Jeg la mappestrukturen før arkitekturen var ferdig. Og jeg bygde økten som tre PR-er som måtte merges i rekkefølge, noe som gjorde gjennomgangen tyngre for de andre. Det viktigste jeg tar med meg, er å gå kritisk gjennom rettingene. Hadde jeg vært enda flinkere med det, hadde vi kanskje sluppet å vente så mye på hverandre.
+
+Jeg har vært i arbeidslivet i mange år, og jeg ser store muligheter med KI, samtidig som det gjør meg litt bekymret. Når man er usikker, er det lett å gjemme seg bak det KI-en foreslår og håpe at det stemmer. Ofte går det bra, og da kan KI være et kjempefortrinn. Men i en jobb der det ikke er rom for feil, kan det være skummelt hvis ingen egentlig har forstått og kontrollert det KI-en har foreslått. Det opplevde jeg selv i prosjektet, da både jeg og KI-en mente en feil var rettet, og det var de andre som fant at rettingen var feil.
 
 
 ---
