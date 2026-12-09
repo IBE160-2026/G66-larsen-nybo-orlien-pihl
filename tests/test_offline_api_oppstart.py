@@ -76,6 +76,7 @@ def offline_api_app(
         app = create_app(settings=settings, api_adapter=adapter, api_budsjett=budsjett)
         yield app
 
+
 _GRUNNLAG = Modellgrunnlag(
     "Python 3, 2020 Oslo kommune",
     "Stillingsannonse: Python er et krav",
