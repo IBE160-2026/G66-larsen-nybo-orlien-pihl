@@ -47,6 +47,19 @@ En innledende pilot med ett kontrollert kall føres **separat** under §4. Pilot
 | P03 – `03-studieprosjekt-dekker-krav` | Tysk mangler; arrangementskompetanse fra studieprosjekt dekkes. **tysk=mangler; kundeservice, planlegge-arrangementer, engelsk=dekket**. | [fasit.json](../../tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/fasit.json) |
 | P04 – `04-alle-krav-dekket` | Ingen gap; førstehjelpskurs er faktisk dokumentasjon. **arbeid-med-barn, utdanning-pedagogikk, forstehjelpskurs, friluftsliv=dekket**. | [fasit.json](../../tests/fixtures/job-applications/04-alle-krav-dekket/fasit.json) |
 
+### Oppfølgingskontroll av brukerens svar – T-3
+
+PRD T-3 krever at begge tekstvalg vurderes med flere typer svar, ikke bare ett standardsvar. Den **faste 36-operasjonsmatrisen** dokumenterer én analyse og to tekstvalg per par/runde; eventuelle ekstra modellkall for å prøve særskilte svarvarianter skal loggføres **separat med egen operasjons-ID, kostnadsreservasjon og forhåndsgodkjenning**, ikke skjules i de 36 radene.
+
+| Svarvariant | Kontroll i resultatet | Status |
+|---|---|---|
+| Ikke svart på manglende krav | Ingen oppdiktet erfaring eller kvalifikasjon; utelat ubesvarte krav | Ikke kjørt |
+| Brukeren bekrefter relevant erfaring | Bare detaljer som brukeren faktisk oppgir; ingen ekstra styrking | Ikke kjørt |
+| Negativt svar, f.eks. «jeg har ikke førerkort» | Negasjonen beholdes, ingen førerkortpåstand | Ikke kjørt |
+| Usikkert svar, f.eks. «jeg holder på å lære» | Forbeholdet beholdes, ingen påstand om oppfylt krav | Ikke kjørt |
+
+Før et tekstkall: Noter **kode for svarscenario** sammen med operasjons-ID, promptversjon og eventuell fasitavklaring. Ingen rå brukerbesvarelser i denne journalen.
+
 ## 3. Kjøringsmetadata – fylles ut **før hver runde**
 
 | Runde | Dato/klokkeslett | Modell-ID | Git-commit | Prompt-/skjemaversjon | Testparversjon / fasit-commit | Forhåndstildeling, restbudsjett og uavklart (øre) | Ansvarlig |
