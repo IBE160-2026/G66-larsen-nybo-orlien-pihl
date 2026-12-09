@@ -16,7 +16,10 @@ Finne ut hva som venter på Elisabeth og stopper de andre, og merge de godkjente
 - Review bedt fra Elisabeth, ingen review ennå: #138 (61 linjer, bare dokumentasjon), #147 (211), #152 (343) og #153 (169), alle for #38 (ekte modell).
 - Punktet fra 8.12. om at #134 og #136 ventet på Miranda er lukket i issues.md.
 - Ny review av #118: godkjent på GitHub. Alle fire punktene fra 4.12. er fulgt opp. Ingen rester av de gamle meldingene (`git grep`). #118 slått sammen med `main` (`cf932c1`) i et midlertidig arbeidstre: 989 bestått, 8 hoppet over, ruff uten feil, ingen konflikt. To små kommentarer: testnavnet lover «uten nytt modellkall» uten å sjekke det, og «eller starte i mock-modus» er tvetydig.
+- Review av #147 og #152 (#38): begge slått sammen med `main` (`cf932c1`) gir 144 bestått og 8 hoppet over i de berørte testfilene, ruff uten feil. #147 fikk «be om endringer»: `app/offline_api_oppstart.py` er en test-hjelper med fiktiv nøkkel, modell og priser og bør ligge under `tests/`. #152 er godkjent med tre små kommentarer (sen import, privat `_tildel`, kode i `app/` som leser `tests/fixtures/`).
+- Felles funn: ingenting i appen bruker `terminaloppstart`, `manuell_avstemming`, `forste_kall_kontroll`, `offline_api_oppstart` eller `enkeltkall` (ca. 800 linjer). #147 og #152 lager to ulike veier mot samme mål.
 
 ### Åpne punkter
 - Når #118 er merget: før F-1 som rettet i testrapporten og ta #114 ut av utkast.
-- Review av #138, #147, #152 og #153 (#38), helst før `gpt-5-mini` stenges 11.12. Kan fordeles med Helle.
+- Review av #138 og #153 (#38), helst før `gpt-5-mini` stenges 11.12. Kan fordeles med Helle.
+- Gruppa må bestemme om #38 kjøres før 11.12. Hvis ikke, må PRD og README si at modulene for ekte kjøring er forberedelse til senere, så de ikke leses som død kode.
