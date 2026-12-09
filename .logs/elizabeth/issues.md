@@ -104,3 +104,5 @@
 - [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — gruppa bestemmer om #38 kjøres før 11.12.; hvis ikke, må PRD §8 (vedtak 4) få et dokumentert avvik, og PRD og README må si at modulene for ekte kjøring er forberedelse til senere (ellers død kode, kriterium 5)
 - [x] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — kontroller F-2 på nytt med Skjermleser etter #134 (feil innlogging og tomme felt i steg 1) (løst 2026-12-09: «Feil» leses opp i begge, a9c64cc)
 - [ ] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — gruppa svarer A eller B i #38 innen 10.12.; deretter `bmad-correct-course` for story 4.5 (nytt vedtak som endrer vedtak 4 og FR-29)
+- [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — skriv resten av egen versjon av refleksjonsrapporten i `docs/refleksjonsrapport/elisabeth.md` (neste: 2.3)
+- [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — push eller forkast `3bc6cac` på `refleksjon-7-4-elisabeth` (ikke pushet)
