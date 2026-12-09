@@ -156,7 +156,7 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes. På Windows hoppes 8 tester i `tests/test_api.py` over, fordi de bare gjelder låsfila som prosesslåsen bruker på Linux og macOS. Det er forventet og ingen feil.
 
 ### Nettlesertester
 
