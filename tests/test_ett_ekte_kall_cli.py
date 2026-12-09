@@ -10,9 +10,7 @@ from app.forste_kall_kontroll import VEDTATT_MODELL
 from app.models.api import INNDATABYTES, UTDATA_TOKENS
 from app.models.budget import Kostnadssperre
 
-_FLAGG = {
-    navn: True for navn in cli.ManuelleKontrollpunkter.__dataclass_fields__
-}
+_FLAGG = {navn: True for navn in cli.ManuelleKontrollpunkter.__dataclass_fields__}
 
 
 def _data():
