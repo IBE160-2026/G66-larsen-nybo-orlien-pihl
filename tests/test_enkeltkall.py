@@ -126,7 +126,10 @@ def test_ingen_transport_er_trygg_standard():
 
 def test_feil_modell_eller_pris_binding_avvises_for_send():
     sent = []
-    transport = lambda *_args: sent.append(1)
+
+    def transport(*_args):
+        sent.append(1)
+
     with pytest.raises(Kostnadssperre):
         _kjor(settings=_settings("gpt-6-luna"), transport=transport)
     with pytest.raises(Kostnadssperre):
