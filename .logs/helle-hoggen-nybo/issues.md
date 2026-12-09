@@ -172,9 +172,11 @@
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — #149: rett «Testdata i mock-modus» i README med full sti, helst av en annen enn testansvarlig
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — runde 2 av installasjonstesten etter #149: ny Windows-bruker eller annen PC, noter klokkeslett, commit og versjoner, kjør `uv run pytest` og Ruff, før i «Gjentak etter retting»
 - [ ] 2026-12-08 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #150 (resultatet av runde 1) trenger én review før merge
-- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — PRD §8 og addendum: oppdatere kostnadsoverslaget fra `gpt-5-mini` til Terra-priser (ca. 6 kr per testserie)
-- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — beslutningsnotat i repoet for modellvedtaket 27.11 (`gpt-6.1-terra`, begrunnelse: `gpt-5-mini` stenges 11.12)
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — PRD §8 og addendum: oppdatere kostnadsoverslaget fra `gpt-5-mini` til Terra-priser (ca. 6 kr per testserie) (dekket av PR #151, godkjent 2026-12-09, ikke merget ennå)
+- [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — beslutningsnotat i repoet for modellvedtaket 27.11 (`gpt-6.1-terra`, begrunnelse: `gpt-5-mini` stenges 11.12) (dekket av PR #151, godkjent 2026-12-09, ikke merget ennå)
 - [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — valgfritt: rydde testnavn og `gpt-6-luna` i `tests/test_config.py`
 - [ ] 2026-12-08 [review-pr146](962-2026-12-08-22-17-17-review-pr146.md) — UX-konsept skjerm 14 nevner `gpt-5-mini`; oppdatere før leverandørvarselet implementeres
 - [ ] 2026-12-08 [review-pr148](961-2026-12-08-22-33-27-review-pr148.md) — #38: live-veien må sammenligne `settings.openai_modell` med `VEDTATT_MODELL`, og prisene må bindes til modell-ID eller dokumenteres som manuelt kontrollert
 - [ ] 2026-12-08 [review-pr148](961-2026-12-08-22-33-27-review-pr148.md) — PR #148: følg opp om Miranda tar forslagene (`uavklart_ore > 0`, grensetester for 366 øre/underklasser/`input_tokens`, nytt navn på `test_fiktiv_plan_...`)
+- [ ] 2026-12-09 [review-pr151](960-2026-12-09-08-53-50-review-pr151.md) — PR #151: følg opp om Miranda tar de fem små forslagene (lenke i PRD §8, én kilde for tallene, `brief.md` viser til notatet, fjerde gruppemedlem, tom linje)
+- [ ] 2026-12-09 [review-pr151](960-2026-12-09-08-53-50-review-pr151.md) — #38/#138: 36 × 366 øre = 131,76 kr er over 100-kronersrammen; avgjør om ekte modelltesting blir gjort før fristen og hvordan suksesskravet om tre serier behandles
