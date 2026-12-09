@@ -96,12 +96,24 @@ I mock-modus bruker teksten bare demosvarene som står ved hvert svarfelt, for e
 
 ## Testdata i mock-modus
 
-Mock-modus har fire fiktive testpar, `01-mangler-sertifikat` til `04-alle-krav-dekket`, i [`tests/fixtures/job-applications/`](tests/fixtures/job-applications/README.md). [Testgrunnlaget](tests/testgrunnlag/README.md) har også to T-8-scenarioer med ansettelsesvilkår og T-9 med tom kravliste. T-9 bruker samme CV for grunnannonsen og alle variantene i `varianter/`.
+Mock-modus har fire fiktive testpar. **Testfilene ligger i prosjektmappen du klonet**. Hvert testpar har en egen mappe med `cv.txt` og `annonse.txt`:
 
-Slik bruker du ett av scenarioene:
+| Testpar | CV | Annonse |
+|---|---|---|
+| 1 – mangler sertifikat | [`tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt) |
+| 2 – mangler verktøy | [`tests/fixtures/job-applications/02-mangler-verktoy/cv.txt`](tests/fixtures/job-applications/02-mangler-verktoy/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/02-mangler-verktoy/annonse.txt) |
+| 3 – studieprosjekt dekker krav | [`tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/03-studieprosjekt-dekker-krav/annonse.txt) |
+| 4 – alle krav dekket | [`tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/cv.txt) | [`annonse.txt`](tests/fixtures/job-applications/04-alle-krav-dekket/annonse.txt) |
 
-1. Lim inn `cv.txt` fra scenariomappen. For de fire originalparene kan du også laste opp den tilsvarende PDF-en i `tests/testgrunnlag/pdf/`.
-2. Lim inn `annonse.txt` fra samme mappe. For T-9 kan du velge en annonse fra `varianter/` for å prøve manglende eller tvetydig tittel og arbeidsgiver.
+De øvrige [testscenarioene](tests/testgrunnlag/README.md) ligger i **`tests/testgrunnlag/scenarioer/`**:
+
+- **T-8:** `tests/testgrunnlag/scenarioer/t8-bare-vilkar/` og `tests/testgrunnlag/scenarioer/t8-kompetanse-og-vilkar/`. Begge har `cv.txt` og `annonse.txt`.
+- **T-9:** `tests/testgrunnlag/scenarioer/t9-uten-krav/`, med [CV](tests/testgrunnlag/scenarioer/t9-uten-krav/cv.txt) og [grunnannonse](tests/testgrunnlag/scenarioer/t9-uten-krav/annonse.txt). Annonsevariantene ligger i **[`tests/testgrunnlag/scenarioer/t9-uten-krav/varianter/`](tests/testgrunnlag/scenarioer/t9-uten-krav/varianter/)**. Bruk samme T-9-CV når du prøver en variant med manglende eller tvetydig tittel/arbeidsgiver.
+
+Slik bruker du et testpar i appen:
+
+1. Åpne for eksempel `tests/fixtures/job-applications/01-mangler-sertifikat/cv.txt` (via lenken over eller i prosjektmappen på PC-en). **Kopier hele teksten** og lim den inn i CV-feltet i steg 1. For de fire originalparene kan du alternativt laste opp tilsvarende PDF fra `tests/testgrunnlag/pdf/`.
+2. Åpne `tests/fixtures/job-applications/01-mangler-sertifikat/annonse.txt`, **kopier hele teksten** og lim den inn i annonsefeltet. For andre testpar bruker du CV og annonse fra samme nummererte mappe; T-8/T-9 finnes på stiene over.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
 Mock-adapteren velger testparets scenario når CV og annonse har de samme ordene i samme rekkefølge som testparet, **og** hvert CV-sitat i fasiten står ordrett i CV-teksten. I annonsen gjør ulike mellomrom og linjeskift derfor ingenting. I CV-en gjør de det bare utenfor sitatene: et ekstra mellomrom eller linjeskift inne i et sitat gir det faste eksempelet. All annen tekst får et fast eksempel fra testpar 1, merket «Teksten din er ikke analysert. Dette er et fast eksempel med fiktivt innhold.» Overskriften viser da stillingen og arbeidsgiveren fra eksempelet, ikke dine. Test hele kjerneflyten med de fire originalparene som innlimt tekst, TXT og PDF og begge teksttypene (24 kombinasjoner); denne testen teller også modellkallene. Den andre kommandoen kjører T-8/T-9-scenarioene med begge teksttypene:
