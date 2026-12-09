@@ -84,11 +84,11 @@
 - [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
 - [x] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast (løst 2026-12-06: f27ee7e i #114)
 - [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114 (løst 2026-12-06: OK i Edge 157)
-- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge
+- [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge (løst 2026-12-09: F-1–F-4 ført som rettet i 33a2665, #114 ute av utkast)
 - [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — ny review av #99 når testene sjekker vert, TLS og frist (godkjent 2026-12-06)
 - [x] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — sett 5.4 til done i sprint-status.yaml (#39 er lukket) (i PR #131)
 - [ ] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — få gruppa til å bekrefte personvernvalget for #124 (tre [Decision]-punkter i #125), og før det inn som beslutning
-- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — før F-2/F-3 (etter #134), F-4 (etter #135) og F-1 (etter #118) som rettet i testrapporten, og ta #114 ut av utkast
+- [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — før F-2/F-3 (etter #134), F-4 (etter #135) og F-1 (etter #118) som rettet i testrapporten, og ta #114 ut av utkast (løst 2026-12-09: F-1–F-4 ført som rettet i 33a2665, #114 ute av utkast)
 - [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — løs konflikten i deferred-work.md mellom #134 og #135 (løst 2026-12-06)
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
 - [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
@@ -99,6 +99,7 @@
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — sett Elisabeths deler inn i fellesfilen etter sammenligningen når #86 er merget
 - [ ] 2026-12-09 [review-pr154](969-2026-12-09-10-26-24-review-pr154.md) — Helles installasjonstest runde 2 (#40) må bekrefte at README holder etter #154
 - [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — ny review av #118 (F-1) (løst 2026-12-09: godkjent)
-- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — når #118 er merget: før F-1 som rettet i testrapporten og ta #114 ut av utkast
+- [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — når #118 er merget: før F-1 som rettet i testrapporten og ta #114 ut av utkast (løst 2026-12-09: F-1–F-4 ført som rettet i 33a2665, #114 ute av utkast)
 - [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — review av #138, #147, #152 og #153 (#38) før `gpt-5-mini` stenges 11.12.; kan fordeles med Helle (løst 2026-12-09: #147 endringer bedt om; #138, #152 og #153 godkjent)
 - [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — gruppa bestemmer om #38 kjøres før 11.12.; hvis ikke, må PRD §8 (vedtak 4) få et dokumentert avvik, og PRD og README må si at modulene for ekte kjøring er forberedelse til senere (ellers død kode, kriterium 5)
+- [ ] 2026-12-09 [story-5-3-ferdig](966-2026-12-09-20-22-05-story-5-3-ferdig.md) — kontroller F-2 på nytt med Skjermleser etter #134 (feil innlogging og tomme felt i steg 1)
