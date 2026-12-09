@@ -98,5 +98,6 @@
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — skriv 2–3 setninger i 3.2 (arbeidsfordeling, review-regelen og ventetid på review)
 - [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — sett Elisabeths deler inn i fellesfilen etter sammenligningen når #86 er merget
 - [ ] 2026-12-09 [review-pr154](969-2026-12-09-10-26-24-review-pr154.md) — Helles installasjonstest runde 2 (#40) må bekrefte at README holder etter #154
-- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — ny review av #118 (F-1); etter merge føres F-1 som rettet og #114 tas ut av utkast
+- [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — ny review av #118 (F-1) (løst 2026-12-09: godkjent)
+- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — når #118 er merget: før F-1 som rettet i testrapporten og ta #114 ut av utkast
 - [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — review av #138, #147, #152 og #153 (#38) før `gpt-5-mini` stenges 11.12.; kan fordeles med Helle
