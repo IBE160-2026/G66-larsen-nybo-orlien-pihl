@@ -2,8 +2,6 @@
 
 Testplanen følger [PRD §7–8](../../prds/prd-supersoker-2026-11-03/prd.md#8-suksessmål) og [arkitekturreglene](ARCHITECTURE-SPINE.md). Tabellen beskriver **kontrollene og forventet resultat**, ikke oppdatert gjennomføringsstatus. Faktiske resultater og avvik dokumenteres i [testrapporten](../../../implementation-artifacts/testrapport.md).
 
-**Status per 9. desember 2026:** Automatiserte mock-/HTTP- og nettlesertester er gjennomført og dokumentert. Manuelle tilgjengelighetskontroller (T-7) og ekte modellkjøringer (T-2 og den ekte delen av T-3) er fortsatt ikke gjennomført. Installasjonstest runde 1 stoppet på avvik A1; runde 2 etter README-rettelsen gjenstår. Enkelte kontrollpunkter under T-1–T-10 kan fortsatt mangle selv om tilhørende automatiske tester består; se testrapporten for hva som faktisk er verifisert.
-
 | Test | PRD-krav | Kontroll og forventet resultat |
 | --- | --- | --- |
 | T-1 | FR-4, FR-5, FR-6, FR-7, FR-8, FR-14, FR-15, FR-16, FR-17, FR-20, FR-26, FR-27, FR-28, NFR-8 | Kjør fire testpar via innliming, TXT og tekstbasert PDF, med begge tekstvalg i mock (24 kombinasjoner). Sjekk uttrekk og retting, riktig scenario, melding og fravær av svarfelt når alle krav i testpar 4 er dokumentert, standardvalg, navigasjon, redigering og kopiering, inkludert Ctrl+C ved avvist clipboard. Test knapp for testpar 1, mock-merking, null utgående trafikk og merket eksempel med egen tekst. |
