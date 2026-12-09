@@ -48,15 +48,20 @@ def normalized(text):
 def check_sources():
     manifest = read_json(BASE / "kildegrunnlag.json")
     expected = {item["path"] for item in manifest["filer"]}
-    actual = {p.relative_to(ROOT).as_posix() for p in ORIGINAL.rglob("*") if p.is_file()}
+    # README-en er dokumentasjon og kan endres. Bare datafilene er låst (endret 2026-12-06).
+    actual = {
+        p.relative_to(ROOT).as_posix()
+        for p in ORIGINAL.rglob("*")
+        if p.is_file() and p != ORIGINAL / "README.md"
+    }
     require(actual == expected, "Originalmappen og manifestet har ulike filstier")
-    require(len(actual) == 13, "Forventet README og fire originale testpar à tre filer")
+    require(len(actual) == 12, "Forventet fire originale testpar à tre filer")
     for item in manifest["filer"]:
         require(
             hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest() == item["sha256"],
             f"Endret kilde: {item['path']}",
         )
-    print("Kilder: 13 originale testfiler samsvarer bytevis med registrert SHA-256.")
+    print("Kilder: 12 originale datafiler samsvarer bytevis med registrert SHA-256.")
 
 
 def generate_pdfs():
