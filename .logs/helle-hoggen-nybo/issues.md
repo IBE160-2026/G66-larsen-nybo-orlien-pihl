@@ -199,3 +199,5 @@
 - [ ] 2026-12-10 [review-pr167](946-2026-12-10-19-11-34-review-pr167.md) — `sprint-status.yaml`: story 4.5 tilbake til `in-progress` til kostnaden er avstemt mot OpenAI og Teams
 - [ ] 2026-12-10 [review-pr167](946-2026-12-10-19-11-34-review-pr167.md) — README: skriv om det ekte kallet i fortid, og oppdater «Modellstatus per 8. desember» og «før ekte kall» i tabellraden for `SUPERSOKER_OPENAI_MODELL`
 - [ ] 2026-12-10 [review-pr167](946-2026-12-10-19-11-34-review-pr167.md) — `sprint-change-proposal-2026-12-10.md`: fyll inn eller fjern de tomme malene, og si hvilken variant som ble valgt
+- [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169: godkjenn etter at #167 er merget og #169 er rebaset (4-5-endringen tatt ut, `last_updated` oppdatert, uv/Node-merknaden i #42 eller egen issue, PR-beskrivelse og commit-melding rettet)
+- [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169 og #170 setter begge story 5.3 til `done`: avklar med Miranda hvilken PR som skal ha endringen
