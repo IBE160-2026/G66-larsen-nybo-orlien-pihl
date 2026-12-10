@@ -115,4 +115,4 @@
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 4.5 til `done` i sprint-status.yaml i #167 når #162 er merget (løst 2026-12-10)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — merg #167 når Helle har sett over Mirandas oppfølging og rettingene i `04aee6b` (resultatet er ført inn 10.12.); løs konflikten med #169 i sprint-status og behold linja for 4.5 fra #167
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta opp fakturanummer og bank i testrapporten i #167 med Miranda (betalingsdetaljer i repoet) (tatt opp i #167 10.12., venter på Miranda) (løst 2026-12-10, fjernet av Miranda)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — refleksjonsrapporten: skriv 3.3 og videre (2.1–3.2 og 7.4 er skrevet)
+- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — refleksjonsrapporten: skriv 4.1–4.4, 5, 6 og 7.1–7.3 (2.1–3.3 og 7.4 er skrevet, 3.3 ferdig 10.12.)
