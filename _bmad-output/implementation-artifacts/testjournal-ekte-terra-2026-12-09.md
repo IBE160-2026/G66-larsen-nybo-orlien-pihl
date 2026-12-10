@@ -133,9 +133,9 @@ Før et tekstkall: Noter **kode for svarscenario** sammen med operasjons-ID, pro
 | Antall transportforsøk | Én registrert forespørsel i OpenAI Analytics, for perioden 4.–10.12; ingen gjentakelse rapportert |
 | Respons/status og T-2/T-3-vurdering | JSON-analyse mottatt; **T-2 4/4 riktig**: K1 førerkort B mangler, K2 norsk dekket, K3 menneskearbeid dekket, K4 samarbeid dekket; kildene for K2–K4 er relevante og finnes i fiktiv CV. T-3 og tekstvalg ikke kjørt |
 | Registrert leverandørforbruk | OpenAI Analytics viste **987 tokens, 0,0021 USD** etter kallet; ved budsjettkurs 11 NOK/USD er dette 0,0231 NOK (ca. 2,31 øre). Dette er ikke endelig avstemt NOK-belastning |
-| Sluttkostnad avstemt med Teams | **Avstemt i lokal oppdatert Excel-kopi 10.12**: `PILOT-38-1` satt `Avstemt`, H10=0,03 NOK (0,0021 USD × budsjettkurs 11, avrundet opp), G10=3,66 NOK. Siste fil er ennå ikke bekreftet lastet opp til Teams. 63,40 NOK gjelder kredittkjøpet, ikke ny betaling |
-| Eventuell uavklart eksponering | **0 NOK åpen binding i den oppdaterte lokale Excel-kopien** etter matching av 1 forespørsel/987 tokens/0,0021 USD. Endelig Teams-versjon ikke verifisert |
-| Beslutning | **STOPP for flere kall.** Piloten er fullført; lokal kostnadsavstemming utført. Publisering av oppdatert Teams-ark, eksakt klokkeslett og uavhengig sluttgjennomgang gjenstår før #38 avsluttes |
+| Sluttkostnad avstemt med Teams | **Avstemt i lokal oppdatert Excel-kopi 10.12**: `PILOT-38-1` satt `Avstemt`, H10=0,03 NOK (0,0021 USD × budsjettkurs 11, avrundet opp), G10=3,66 NOK. Miranda bekreftet opplasting av siste avstemte fil til Teams 10.12.2026; direkte tilbake-lesing fra Teams ikke utført. 63,40 NOK gjelder kredittkjøpet, ikke ny betaling |
+| Eventuell uavklart eksponering | **0 NOK åpen binding i den oppdaterte lokale Excel-kopien** etter matching av 1 forespørsel/987 tokens/0,0021 USD. Opplasting til Teams bekreftet av Miranda; innholdet i Teams ikke lest tilbake |
+| Beslutning | **STOPP for flere kall.** Piloten er fullført; lokal kostnadsavstemming utført. Publisering av oppdatert Teams-ark er bekreftet av Miranda. Eksakt klokkeslett og uavhengig sluttgjennomgang gjenstår før #38 avsluttes |
 
 ## 5. Kostnadsoversikt – før/etter hver operasjon
 
@@ -144,7 +144,7 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 | Dato / operasjons-ID | Utlegg betalt NOK totalt | Tilgjengelig forhåndsbetalt USD-kreditt | Verifisert faktisk modellforbruk / USD eller øre | Uavklart belastning (øre) | Nye kjøp innen 100 NOK? | Kontrollert av |
 |---|---|---|---|---|---|---|
 | Før første pilot (bankbelastning kontrollert 9.12; Teams/API ikke avstemt) | 63,40 NOK visuelt bankkontrollert | 5,00 USD vist 8.12 | 0,00 USD vist i desember 8.12 | Ukjent før aktuell avstemming | Ikke besluttet | — |
-| 10.12.2026 / PILOT-38-1 | 63,40 NOK (tidligere forhåndskjøp, ikke ny betaling) | Ikke kontrollert etter kallet | 0,0021 USD i Analytics / 987 tokens; 0,03 NOK ført i lokal kjøringslogg (avrundet opp med budsjettkurs 11) | 0 NOK etter lokal avstemming; sist oppdatert Excel-kopi må til Teams | Ingen nytt kjøp rapportert | Miranda (OpenAI-skjermbilde), lokal avstemmingsfil |
+| 10.12.2026 / PILOT-38-1 | 63,40 NOK (tidligere forhåndskjøp, ikke ny betaling) | Ikke kontrollert etter kallet | 0,0021 USD i Analytics / 987 tokens; 0,03 NOK ført i lokal kjøringslogg (avrundet opp med budsjettkurs 11) | 0 NOK etter lokal avstemming; oppdatert Excel-kopi lastet opp til Teams (brukerbekreftet) | Ingen nytt kjøp rapportert | Miranda (OpenAI-skjermbilde), lokal avstemmingsfil |
 | Etter R1 | — | — | — | — | — | — |
 | Etter R2 | — | — | — | — | — | — |
 | Etter R3 | — | — | — | — | — | — |
@@ -159,8 +159,8 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 | Antall faktisk utførte operasjoner | **1 pilot / 0 av 36 opprinnelige serieoperasjoner** |
 | Analyse opp mot fasit | **T-2 for P01 bestått, 4/4**, ingen påvist oppdiktet kvalifikasjon; relevante CV-kilder, ansettelsesvilkår separat |
 | Antall beståtte fulle runder | **0 – ingen 36-operasjonsserie startet** |
-| Modellkostnad registrert hos OpenAI | **0,0021 USD og 987 tokens** fra én forespørsel på Analytics 10.12.2026; 0,03 NOK omregnet og satt `Avstemt` i lokal Excel-kopi; siste versjon må lastes opp til Teams |
-| Restoppgaver | Last opp sist avstemte Excel-kopi av `PILOT-38-1` til Teams og dokumenter eksakt tidspunkt (lokal kjøre-commit `c1bace5` er bekreftet); gruppa vurderer endelig leveranse |
+| Modellkostnad registrert hos OpenAI | **0,0021 USD og 987 tokens** fra én forespørsel på Analytics 10.12.2026; 0,03 NOK omregnet og satt `Avstemt` i lokal Excel-kopi; siste versjon er bekreftet lastet opp til Teams |
+| Restoppgaver | Dokumenter eksakt klokkeslett for live-kallet dersom kjent, og gjennomfør uavhengig sluttgjennomgang (lokal kjøre-commit `c1bace5` er bekreftet); gruppa vurderer endelig leveranse |
 | Kravavvik ved levering | Det opprinnelige 36-kallkravet og vanlig live-API-modus er **ikke oppfylt**, dokumentert i PRD-vedtak 20; mock-kjerneflyten beholdes |
 
 **Bruk:** Denne journalen dokumenterer én faktisk pilot uten å påstå at hele §8-serien ble gjennomført. Se [testrapport.md](testrapport.md) og [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38). Ikke utfør flere kall for å fylle dokumentasjonshull.
