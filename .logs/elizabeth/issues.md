@@ -107,3 +107,5 @@
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — skriv resten av egen versjon av refleksjonsrapporten i `docs/refleksjonsrapport/elisabeth.md` (neste: 2.3)
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — push eller forkast `3bc6cac` på `refleksjon-7-4-elisabeth` (ikke pushet)
 - [x] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — review av #160 (inngang for ett ekte modellkall, 434 linjer) 10.12.; stoppdato for A er 11.12. kl. 20 (løst 2026-12-09: godkjent med krav om ruff format før merge)
+- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett story 5.3 til `done` i sprint-status.yaml hvis Helle ikke tar det med i #162
+- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — oppdater «Status 2026-12-04» øverst i README når #38 er avklart
