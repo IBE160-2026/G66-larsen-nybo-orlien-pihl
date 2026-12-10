@@ -309,7 +309,7 @@ Ingen feil i appen ble funnet.
 - [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
 - [x] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: rettet i PR #159 (#158).
 - [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
-- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket. Lukkes når PR-en med denne oppdateringen er merget.
+- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026. Begge lukkes når PR-en med denne oppdateringen er merget.
 
 **Gjentak etter retting**
 
