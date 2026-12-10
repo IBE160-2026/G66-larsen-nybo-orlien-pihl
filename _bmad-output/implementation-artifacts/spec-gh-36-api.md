@@ -2,7 +2,7 @@
 title: 'API-modus med leverandørvarsel og kostnadssperre'
 type: 'feature'
 created: '2026-12-02'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '588893d8a3e219c79937244de8c94e578f64fb87'
 route: 'dispatch'
 ---
@@ -14,6 +14,10 @@ route: 'dispatch'
 Implementer story 4.1–4.4. API-modus krever servernøkkel og øktbekreftelse. Mock forblir standard. Ekte transport forblir sperret under utvikling og verifisering. Bruk fiktive priser og data og falsk transport i budsjettøvelsen. Teams føres manuelt av gruppa.
 
 </frozen-after-approval>
+
+## Oppdatert status ved sluttsjekk 10.12.2026 (#42)
+
+Story 4.1–4.4 / #36 er implementert, gjennomgått og testet med **simulert leverandør**. Leverandørvarsel, API-adapter og kostnadssperre er ferdig i den avgrensede mock-/offline-leveransen. Ordinær app har fortsatt **ingen aktiv betalt HTTPS-transport**. Den isolerte transporten er levert separat i #99, og #160 opprettet en egen, sperret CLI for en mulig godkjent analyse i #38. `done` betyr her ferdig **#36/offline-omfang**, ikke at ekte modelltest eller leverandøravstemming er gjennomført. Eldre «gjenstår»-punkter nedenfor er en historisk logg og beskriver ikke nødvendigvis gjeldende status; faktisk resultat av #38 føres i testrapporten.
 
 ## Code Map
 

@@ -2,9 +2,13 @@
 title: 'Isolert HTTPS-transport med tidsbegrenset DNS for #38'
 type: 'feature'
 created: '2026-12-03'
-status: 'draft'
+status: 'done'
 baseline_commit: '42415ecfd5449b4644408027d42033c7434620e1'
 ---
+
+## Oppdatert status ved sluttsjekk 10.12.2026 (#42)
+
+Den isolerte HTTPS-underprosessen er implementert, testet og gjennomgått i #99, som er merget. `done` gjelder **transportkomponenten** i denne spesifikasjonen – ikke generell aktivering av betalt API-modus i Supersøker. #160 gir en separat, sperret CLI for høyst ett autorisert analysekall i #38; vanlig appoppstart har fortsatt ingen aktiv betalt transport. De daterte oppfølgingspunktene nedenfor er historisk del-PR-status. Ekte modellutfall må dokumenteres separat i #38 og testrapporten.
 
 ## Hensikt
 

@@ -31,14 +31,14 @@ class ManuellAvstemming:
 
     @property
     def gjenstaende_fellesramme_ore(self) -> int:
-        """Resten av gruppens ramme etter bruk, uavklart og tildeling."""
+        """Testet rapporteringsberegning; brukes ikke til å autorisere live-kall."""
         return GRUPPE_GRENSE - (self.tildeling_ore + self.dokumentert_brukt_ore + self.uavklart_ore)
 
 
 def kontroller_avstemming(
     tildeling_ore: int, dokumentert_brukt_ore: int, uavklart_ore: int
 ) -> ManuellAvstemming:
-    """Valider tall – ikke tildel et budsjett og ikke start en server."""
+    """Offline-testhjelper for validering av hele øre; ingen live-tildeling."""
     return ManuellAvstemming(tildeling_ore, dokumentert_brukt_ore, uavklart_ore)
 
 
@@ -46,6 +46,7 @@ def kontroller_avstemming(
 def simulert_avstemt_serverlevetid(avstemming: ManuellAvstemming) -> Iterator[Budsjett]:
     """Kun offline-øvelse: bind testtildelingen til levetid og OS-lås.
 
+    Beholdt som kontrollert testhjelper for #147 og budsjettregresjoner.
     Starter ingen app eller nettverk. Skal ikke brukes som live-autorisering.
     """
     if type(avstemming) is not ManuellAvstemming:
