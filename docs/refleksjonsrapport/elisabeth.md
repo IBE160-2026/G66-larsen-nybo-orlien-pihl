@@ -191,6 +191,8 @@ Alt i alt synes jeg samarbeidet har gått veldig bra. Vi har hatt en god arbeids
 
 En av de KI-spesifikke utfordringene jeg har tenkt mest på, er at spørsmålene jeg stiller, ser ut til å styre svaret jeg får når jeg ber KI-en om hjelp til å ta et valg jeg er usikker på. Et eksempel er da KI-en skiftet anbefaling i #38. Først anbefalte den B, som var minst arbeid. Men da jeg spurte hva den anbefalte hvis jeg ville ha best mulig karakter, svarte den A, som absolutt ga mest arbeid. Jeg er litt redd for at den alltid vil anbefale det alternativet som krever mest arbeid når spørsmålet handler om karakter, fordi den tenker at mer arbeid gir bedre resultat. Derfor spurte jeg også hva som var i tråd med PRD-en, men etter den sjekken anbefalte den fortsatt A. Vi valgte A, og testen med ekte språkmodell ga det resultatet vi håpet på. Likevel har jeg lært å stille flere spørsmål fra ulike vinkler før jeg stoler på en anbefaling, og å la gruppa ta den endelige beslutningen.
 
+En annen KI-spesifikk utfordring oppdaget jeg under den manuelle kontrollen. Før kontrollen hadde KI-en laget mange automatiske tester, og alle var grønne. Likevel fant jeg fire feil som KI-en ikke hadde fanget opp, da jeg testet med tastatur og Skjermleser. I ettertid har jeg lært at det kommer av at det er KI-en selv som bestemmer hva den skal teste. Har den for eksempel ikke tenkt på hvordan en skjermleser faktisk oppfører seg, klarer den ikke å teste det ordentlig. KI-en sjekker altså bare det den selv tror er riktig.
+
 
 
 ---
