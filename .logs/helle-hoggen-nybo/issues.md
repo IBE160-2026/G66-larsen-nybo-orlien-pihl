@@ -193,3 +193,4 @@
 - [x] 2026-12-10 [lukking-av-5-5](955-2026-12-10-12-17-09-lukking-av-5-5.md) — story 5.3 står i `review`: kjør bmad-code-review eller sett til `done` hvis F-1–F-4 alt er gjennomgått (løst 2026-12-10: settes til `done` i Mirandas PR #169)
 - [ ] 2026-12-10 [tidsfrist-i-story-4-3](950-2026-12-10-16-04-15-tidsfrist-i-story-4-3.md) — Miranda bekrefter i PR-en for `fix/review-smating` at 20 s er endelig, og at mock skal beholde «Vi fikk ikke svar …».
 - [ ] 2026-12-10 [tidsfrist-i-story-4-3](950-2026-12-10-16-04-15-tidsfrist-i-story-4-3.md) — Avklare om 20/30 s skal inn i arkitekturen (`ARCHITECTURE-SPINE.md:191` sier 30 s per kall) som beslutning med begrunnelse. Mock bruker 60 s (`app/operasjoner.py:20`).
+- [ ] 2026-12-10 [avkrysning-40-og-5-3](945-2026-12-10-19-25-24-avkrysning-40-og-5-3.md) — PR #169 (Miranda): `last_updated` i `sprint-status.yaml` er ikke oppdatert (står på 12-10-2026 12:30). Nevn det for Miranda
