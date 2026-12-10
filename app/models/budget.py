@@ -91,7 +91,12 @@ class Budsjett:
             return referanse
 
     def avstem_dokumentert(self, referanse: object, kostnad: int) -> None:
-        """Bare dokumentert sluttkostnad, aldri statuskode eller anslått tokenbruk."""
+        """Frigi ubrukt reservasjon bare mot dokumentert leverandørkostnad.
+
+        Foreløpig prøvd i enhetstester; appen har ikke automatisk
+        leverandøravstemming. Verken HTTP-status eller estimerte tokens
+        er dokumentasjon som tillater frigivelse.
+        """
         with self._las:
             reservert = self._reservert.get(referanse)
             if (

@@ -76,6 +76,9 @@ class Operasjoner:
         Samme handling to ganger mens den første pågår gir ett modellkall. Uendret inndata etter et
         gyldig resultat gir resultatet på nytt uten nytt kall. En feilet operasjon startes ikke på
         nytt her, men bare med `proev_igjen`.
+
+        Synkron variant beholdt for regresjonstest av reservasjonsreglene;
+        webappen bruker `kjor_asynkront` for ikke-blokkerende operasjoner.
         """
         operasjon, ny = self._reserver(okt, handling, noekkel, forventet_revisjon)
         return self._utfor(okt, operasjon, kall) if ny else self._vent(operasjon)
