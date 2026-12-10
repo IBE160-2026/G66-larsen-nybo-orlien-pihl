@@ -193,3 +193,4 @@
 - [ ] 2026-12-10 [lukking-av-5-5](955-2026-12-10-12-17-09-lukking-av-5-5.md) — story 5.3 står i `review`: kjør bmad-code-review eller sett til `done` hvis F-1–F-4 alt er gjennomgått
 - [ ] 2026-12-10 [tidsfrist-i-story-4-3](950-2026-12-10-16-04-15-tidsfrist-i-story-4-3.md) — Miranda bekrefter i PR-en for `fix/review-smating` at 20 s er endelig, og at mock skal beholde «Vi fikk ikke svar …».
 - [ ] 2026-12-10 [tidsfrist-i-story-4-3](950-2026-12-10-16-04-15-tidsfrist-i-story-4-3.md) — Avklare om 20/30 s skal inn i arkitekturen (`ARCHITECTURE-SPINE.md:191` sier 30 s per kall) som beslutning med begrunnelse. Mock bruker 60 s (`app/operasjoner.py:20`).
+- [ ] 2026-12-10 [review-pr166](947-2026-12-10-18-24-57-review-pr166.md) — PR #166: følg opp om Eli tar de tre småtingene, eller om de skal bli egne saker (felles hjelper for `LESEFEIL` i `lagring.py`, overlappende UTF-8-test, egen melding for for stort skjema i steg 2 og 3)
