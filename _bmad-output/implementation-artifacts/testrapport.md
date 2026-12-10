@@ -322,7 +322,10 @@ Ingen feil i appen ble funnet.
 
 Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekall av testpar 1 mot `gpt-6.1-terra`, via `app/ett_ekte_kall_cli.py` utenom appen. Fristen er 11.12.2026 kl. 20.
 
-**Foreløpig resultat, 10.12.2026: ett ekte analysekall er gjennomført og har returnert JSON i terminalen.** Miranda rapporterte etter bestått lokal `--sjekk` («Modell: gpt-6.1-terra; maks reservasjon: 366 øre») at den godkjente `--send`-kjøringen ga et analyssvar og returnerte til PowerShell-ledeteksten uten synlig feilmelding i det delte utdraget. Helle og Elisabeth har skriftlig godkjent høyst ett kall i #38. Dette er **ett** live-forsøk, ikke gjennomført 36-kallsserie og heller ikke aktivert API-modus i vanlig app.
+**Foreløpig resultat, 10.12.2026: ett ekte analysekall er gjennomført og har returnert JSON i terminalen.**
+
+**Kjøreversjon (bekreftet av Miranda med `git rev-parse --short HEAD`):** `c1bace5`, lokal worktree `G66-pr160-offline-1012`. Nøyaktig klokkeslett er ikke dokumentert.
+ Miranda rapporterte etter bestått lokal `--sjekk` («Modell: gpt-6.1-terra; maks reservasjon: 366 øre») at den godkjente `--send`-kjøringen ga et analyssvar og returnerte til PowerShell-ledeteksten uten synlig feilmelding i det delte utdraget. Helle og Elisabeth har skriftlig godkjent høyst ett kall i #38. Dette er **ett** live-forsøk, ikke gjennomført 36-kallsserie og heller ikke aktivert API-modus i vanlig app.
 
 **T-2 – første ekte analyse av fiktivt testpar P01 (`01-mangler-sertifikat`): BESTÅTT (4/4 kompetansekrav i denne ene analysen).** Miranda viste hele JSON-analysen fra det ene CLI-kallet. Sammenlignet med `tests/fixtures/job-applications/01-mangler-sertifikat/fasit.json` og `cv.txt`:
 
@@ -335,7 +338,7 @@ Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekal
 
 **Avvik mot T-2 i denne analysen:** ingen påviste falske kvalifikasjonspåstander; ingen irrelevante eller oppdiktede kilder for de dekkede kravene. Ansettelsesvilkår ble holdt utenfor kompetansekravene. De dekkede kravene brukte andre, men like relevante kilder enn fasitens eksempler for K3 og K4. **Avgrensning:** dette er bare én T-2-analyse av P01, ikke tre runder med fire par og begge tekstvalg slik opprinnelig PRD §8 krevde.
 
-**Mangler før endelig avstemming og merge:** nøyaktig klokkeslett, kjøre-commit i `G66-pr160-offline-1012`, prompt-/testparversjon, og avstemming av OpenAIs registrerte forbruk (én forespørsel, 987 tokens, 0,0021 USD) mot Teams-kjøringsloggen for `PILOT-38-1`. Ikke kjør et nytt API-kall for å fylle dokumentasjonshull. Ingen API-nøkkel er lagt inn i rapporten.
+**Mangler før endelig avstemming og merge:** nøyaktig klokkeslett, prompt-/testparversjon (kjøre-commit er bekreftet som `c1bace5` i Windows-worktree `G66-pr160-offline-1012`), og avstemming av OpenAIs registrerte forbruk (én forespørsel, 987 tokens, 0,0021 USD) mot Teams-kjøringsloggen for `PILOT-38-1`. Ikke kjør et nytt API-kall for å fylle dokumentasjonshull. Ingen API-nøkkel er lagt inn i rapporten.
 
 ## Kostnader
 
