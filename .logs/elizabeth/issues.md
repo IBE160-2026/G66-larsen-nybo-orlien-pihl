@@ -107,10 +107,11 @@
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — skriv resten av egen versjon av refleksjonsrapporten i `docs/refleksjonsrapport/elisabeth.md` (neste: 2.3)
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — push eller forkast `3bc6cac` på `refleksjon-7-4-elisabeth` (ikke pushet)
 - [x] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — review av #160 (inngang for ett ekte modellkall, 434 linjer) 10.12.; stoppdato for A er 11.12. kl. 20 (løst 2026-12-09: godkjent med krav om ruff format før merge)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett story 5.3 til `done` i sprint-status.yaml hvis Helle ikke tar det med i #162
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett story 5.3 til `done` i sprint-status.yaml hvis Helle ikke tar det med i #162 (løst 2026-12-10, Miranda i #169)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — oppdater «Status 2026-12-04» øverst i README når #38 er avklart
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta #164 (rå JSON i steg 2 ved lesefeil), si fra i issuen først (løst 2026-12-10, PR #166)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — lukk #37 (alle stories under er ferdige) (løst 2026-12-10)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sluttsjekk runde 2 lørdag 12.12. etter #38 (#42)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 4.5 til `done` i sprint-status.yaml i #167 når #162 er merget
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 4.5 til `done` i sprint-status.yaml i #167 når #162 er merget (løst 2026-12-10)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — merg #167 når Miranda har ført inn resultatet og gruppa har godkjent
+- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta opp fakturanummer og bank i testrapporten i #167 med Miranda (betalingsdetaljer i repoet)
