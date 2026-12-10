@@ -184,3 +184,4 @@
 - [x] 2026-12-09 [sjekkliste-installasjonstest](969-2026-12-05-12-27-12-sjekkliste-installasjonstest.md) — PR #157 (runde 2 av installasjonstesten) trenger review før merge (løst 2026-12-09: merget, `7512489`)
 - [ ] 2026-12-09 [review-pr159](959-2026-12-09-17-49-07-review-pr159.md) — etter merge av #159: gjenta de berørte README-stegene, før resultatet i `testrapport.md` (sjekkpunktet om A2/M1/M2) og lukk #40
 - [ ] 2026-12-09 [review-pr159](959-2026-12-09-17-49-07-review-pr159.md) — PR #159: følg opp om Miranda tar forslaget om «Last opp fil» i punkt 1
+- [ ] 2026-12-10 [designmerknad-base-html](957-2026-12-10-11-01-37-designmerknad-base-html.md) — avgjør om det falske `cramped-padding`-funnet for `.handlingslinje` i `base.html` skal legges som unntak i `.impeccable/config.json` (egen gren)
