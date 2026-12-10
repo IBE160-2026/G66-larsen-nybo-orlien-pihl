@@ -63,10 +63,21 @@ Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet
 - Frontend: HTML-maler med Jinja2, CSS og litt JavaScript (`app/templates`, `app/static`)
 - Backend: Python 3.12, FastAPI, Uvicorn, pypdf (PDF-innlesing)
 - Database: SQLite for kontoer, Argon2id-hash av passord (`pwdlib`)
-- KI-verktøy: Claude Code (oftest nevnt i loggene); ChatGPT og Codex er også nevnt
-- Andre: uv, pytest, Ruff, Playwright (nettlesertester), Git og GitHub, Teams, BMAD
+- Backend-avhengigheter står i `pyproject.toml`: fastapi, jinja2, pwdlib[argon2], pydantic-settings, pypdf, python-multipart, uvicorn
+- KI-verktøy i utviklingen: Claude Code (Elisabeth og Helle), ChatGPT og Codex (Miranda, f.eks. kryssgjennomgangen av #53), Impeccable til designsjekk (mest Helle)
+- Språkmodell i selve appen: OpenAI `gpt-6.1-terra` i API-modus, mock-modus som standard (skill gjerne mellom KI som verktøy og KI i produktet)
+- Prosess: BMAD (brief, PRD, UX, arkitektur, epics/stories) og sesjonslogger i `.logs/`
+- Andre: uv, pytest, Ruff, Playwright (nettlesertester), Git og GitHub (branches, PR-er, issues), Teams
 
 **Skriv her:**
+
+- **Backend:** Python med FastAPI. Miranda foreslo teknologien i arkitekturen, og vi godtok den.
+- **Frontend:** HTML-maler (Jinja2), CSS og litt JavaScript.
+- **Database:** SQLite for brukerkontoene.
+- **KI-verktøy:** Claude Code til kode og dokumenter. Miranda brukte ChatGPT og Codex.
+- **Planlegging:** BMAD, for å få ting i riktig rekkefølge.
+- **Samarbeid:** GitHub til pull requests og review. Teams til avtaler, avklaringer og møter, og til kostnadsoversikten.
+- **Testing:** pytest og Playwright til automatiske tester, og Skjermleser til den manuelle testingen av appen.
 
 
 
@@ -85,15 +96,35 @@ Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet
 - Arkitektur (PR #46) og epics med 33 stories (PR #45), 24.–26.11.
 - Sprint-status først 3.12. (PR #95), sent, og det er notert ærlig.
 - KI: BMAD-skills med Claude Code. Promptene og øktene ligger i `.logs/`. Vis til konkrete loggfiler.
+- Egne logger å vise til: product brief (`999`, `998`), testpar (`997`), PRD (`993`, `992`), UX (`991`, `990`), epics (`987`), prosjektskjelett (`988`), alle i `.logs/elizabeth/`.
 
 *Fase 2: Utvikling*
 - Prosjektskjelett 24.11., konto og innlogging (PR #53, 30.11.), økt (PR #62–#64), steg 1–3, API-adapter med kostnadssperre (#78, #82, #99, #122).
 - Intern frist for mock-versjonen 7.12.
 - Testing: story 5.1 (automatiske tester), 5.2 (nettleser), 5.3 (manuell kontroll 6.12.), installasjonstest runde 1 og 2 (8.–9.12.).
-- Ekte modell (#38): beslutning 9.–10.12.
+- Ekte modell (#38): gruppa valgte 10.12. høyst ett kontrollert analysekall av testpar 1, med stopp 11.12. kl. 20. Avviket fra PRD-en er ført inn som vedtak 20 etter `bmad-correct-course` (PR #167).
+- Sluttsjekk mot sensorveiledningen: runde 1 3.12. og 10.12. (#42), runde 2 planlagt 12.12.
 - KI: Claude Code skrev mye av koden, og en egen KI-gjennomgang fant feil før merge (se 3.3).
 
 **Skriv her:**
+
+**Fase 1: Planlegging**
+
+Det aller viktigste som skjedde i planleggingsfasen, var at vi fikk fordelt oppgavene og begynte å jobbe på en strukturert måte. Det gjorde vi på et langt møte 23.11., og fordelingen ble lagt inn som GitHub-issues med frister. Vi brukte KI til å fordele oppgavene mest mulig hensiktsmessig. Det var vanskelig for oss, som aldri har gjort en slik oppgave før, å fordele dem slik at de ga mening og alle fikk bidratt best mulig, samtidig som vi dobbeltsjekket hverandres arbeid for å få et best mulig resultat.
+
+Før vi fordelte oppgavene, lagde vi for eksempel flere utkast til PRD og fikk KI til å hjelpe oss med å sammenligne dem, så vi fikk det beste produktet vi kunne. Det ville ikke vært en hensiktsmessig måte å gjøre hele oppgaven på, fordi det hadde tatt mye mer tid. Men helt i starten var det nyttig, fordi vi alle prøvde å lære oss denne måten å jobbe på.
+
+**Fase 2: Utvikling**
+
+Det var bra og lærerikt at Mirandas KI fant feilen som både jeg og Helle hadde oversett. Jeg og Helle brukte Claude Code, mens Miranda brukte Codex. Før vi begynte på prosjektet, snakket vi om å bruke forskjellige KI-er, slik at de kunne sjekke hverandre og vi fikk et best mulig resultat. I akkurat dette eksempelet ser det ut som vi greide å dra nytte av det.
+
+Jeg ble også ganske overrasket over hvor lett det var å lage kode med Claude Code. Det vil si: jeg synes det er lett fordi KI-en på en måte drar meg gjennom det. Samtidig kan det være utfordrende å ta seg tid til å lese gjennom absolutt alt og spørre når noe er uklart, når jeg føler at KI-en har så mye bedre peiling enn meg. Et eksempel er passordregelen i kontokoden min. KI-en la inn at passord kan ha høyst 256 tegn, selv om PRD-en ikke sa noe om det. Det oppdaget vi først i kryssgjennomgangen, og vi gjorde det til et eget vedtak i PRD-en. Selve det å lage koden var lettere enn jeg hadde trodd, men det var også veldig lærerikt å følge hele prosessen.
+
+**Fase 3: Testing og ferdigstilling**
+
+Jeg ble veldig overrasket over hvor lang tid den manuelle kontrollen med tastatur og Skjermleser tok. Det ble mye knoting i starten før jeg fikk ting til å virke. Det viste seg etter hvert at jeg hadde kjørt appen inne i Claude Code i stedet for i nettleseren, slik jeg skulle. Jeg fant fire feil som ble rettet. Det synes jeg var lærerikt, fordi det ble enda tydeligere for meg at KI-en fortsatt gjør feil, selv om arbeidet er kryssjekket før testen. Det var også veldig gøy å teste appen selv og se hvor godt nesten alt fungerte.
+
+Vi hadde også en plan om å teste med ekte språkmodell, men det rakk vi ikke. Jeg la derfor fram to alternativer, og gruppa vedtok å avgrense det til ett kontrollert kall (vedtak 20).
 
 
 
@@ -114,6 +145,12 @@ Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet
 
 **Skriv her:**
 
+**Skjermleseren leste ikke opp feilmeldinger**
+
+Den første tekniske utfordringen jeg kommer på, er fra den manuelle testen med Skjermleser. Skjermleseren leste ikke opp feilmeldinger når man la inn feil informasjon. Siden ble lastet på nytt etter innsending, og skjermleseren leser bare opp varsler som dukker opp mens man er på siden, ikke varsler som står der fra start. Løsningen ble at «Feil:» ble lagt først i sidetittelen, som skjermleseren alltid leser. Det var KI-en som hjalp meg med å komme fram til forslaget. Den første rettingen virket bare i steg 2, men en egen KI-gjennomgang oppdaget det før vi merget. Da løsningen var lagt inn, testet jeg på nytt og hørte tydelig at skjermleseren sa «Feil» der den skulle.
+
+*(Budsjettgrensa for ekte modell tas fra Mirandas versjon ved sammenslåingen.)*
+
 
 
 ### 3.2 Samarbeidsutfordringer
@@ -129,6 +166,12 @@ Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet
 - Hva fungerte: issues med eier og frist, review-regelen og sesjonslogger.
 
 **Skriv her:**
+
+Den største utfordringen med samarbeidet, som jeg har vært litt inne på før, var at det kunne ta tid å vente på review fra hverandre før vi kunne gå videre. I begynnelsen trodde jeg at KI-en ville si fra om reviews som ventet på oss når vi logget på og kjørte `git pull` eller `/bmad-help`. Etter hvert lærte jeg at det var lurt å skrive i Teams-chatten til de andre hva som trengte gjennomgang. Det har vist seg å være nødvendig: jeg vet ikke hvor mange ganger KI-en har beklaget at den ikke så at noe ventet på meg.
+
+Vi gikk også fra at alle tre reviewet noen av PR-ene, til å bli enige om at det holdt at én av de andre gikk gjennom en PR. Da slapp vi å vente på alle for hvert steg, og det gikk fortere.
+
+Alt i alt synes jeg samarbeidet har gått veldig bra. Vi har hatt en god arbeidsflyt og vært fleksible alle sammen.
 
 
 
