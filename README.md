@@ -170,7 +170,7 @@ uv run ruff check .                 # sjekk kodestil
 uv run ruff format --check .        # sjekk formatering
 ```
 
-Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes. På Windows hoppes 8 tester i `tests/test_api.py` over, fordi de bare gjelder låsfila som prosesslåsen bruker på Linux og macOS. Den niende testen, symlenkekontrollen i `tests/test_ett_ekte_kall_cli.py`, hoppes over når Windows-miljøet ikke tillater opprettelse av symlenker. I Mirandas dokumenterte kjøring 10.12. var resultatet **1005 bestått og 9 forventede hopp over**, uten testfeil.
+Testene krever hverken nøkkel eller nettverk. Ruff gjelder bare Python-filene i `app/`, `tests/` og `tests_nettleser/`. `tests/test_steg_3_kopiering.py` og `tests/test_lagring_js.py` kjører `app/static/steg_3.js` og `lagring.js` i Node.js (`tests/js/`, ingen pakker å installere) og hoppes over hvis `node` ikke finnes. På Windows hoppes 8 tester i `tests/test_api.py` over, fordi de bare gjelder låsfila som prosesslåsen bruker på Linux og macOS. Den niende testen, symlenkekontrollen i `tests/test_ett_ekte_kall_cli.py`, hoppes over når Windows-miljøet ikke tillater opprettelse av symlenker. På Windows er det derfor forventet at 9 tester hoppes over.
 
 ### Nettlesertester
 
