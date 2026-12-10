@@ -188,5 +188,5 @@
 - [x] 2026-12-09 [review-pr159](959-2026-12-09-17-49-07-review-pr159.md) — PR #159: følg opp om Miranda tar forslaget om «Last opp fil» i punkt 1 (løst 2026-12-10, opprydding: #159 er merget uten forslaget; står som eget punkt)
 - [ ] 2026-12-10 [opprydding-issues](956-2026-12-10-11-52-44-opprydding-issues.md) — README punkt 1 (linje 117): «laste den opp via CV-feltet» bør bli «trykk «Last opp fil», velg fila og trykk «Les inn filen»»
 - [ ] 2026-12-10 [designmerknad-base-html](957-2026-12-10-11-01-37-designmerknad-base-html.md) — avgjør om det falske `cramped-padding`-funnet for `.handlingslinje` i `base.html` skal legges som unntak i `.impeccable/config.json` (egen gren)
-- [ ] 2026-12-10 [lukking-av-5-5](955-2026-12-10-12-17-09-lukking-av-5-5.md) — lukk #40 og #158 når PR-en for `helle-40-5-5-lukk-a2-m1-m2` er merget, og kryss av sjekkpunktet om #40 i `testrapport.md`
+- [ ] 2026-12-10 [lukking-av-5-5](955-2026-12-10-12-17-09-lukking-av-5-5.md) — PR #162: få review og merge (lukker #40 og #158), og kryss deretter av sjekkpunktet om #40 i `testrapport.md`
 - [ ] 2026-12-10 [lukking-av-5-5](955-2026-12-10-12-17-09-lukking-av-5-5.md) — story 5.3 står i `review`: kjør bmad-code-review eller sett til `done` hvis F-1–F-4 alt er gjennomgått
