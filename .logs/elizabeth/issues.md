@@ -114,4 +114,4 @@
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sluttsjekk runde 2 lørdag 12.12. etter #38 (#42)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 4.5 til `done` i sprint-status.yaml i #167 når #162 er merget (løst 2026-12-10)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — merg #167 når Miranda har ført inn resultatet og gruppa har godkjent
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta opp fakturanummer og bank i testrapporten i #167 med Miranda (betalingsdetaljer i repoet)
+- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta opp fakturanummer og bank i testrapporten i #167 med Miranda (betalingsdetaljer i repoet) (tatt opp i #167 10.12., venter på Miranda)
