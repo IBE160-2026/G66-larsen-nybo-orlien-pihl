@@ -31,7 +31,10 @@ class ManuellAvstemming:
 
     @property
     def gjenstaende_fellesramme_ore(self) -> int:
-        """Testet rapporteringsberegning; brukes ikke til å autorisere live-kall."""
+        """Resten av gruppens ramme etter bruk, uavklart og tildeling.
+
+        Testet rapporteringsberegning; brukes ikke til å autorisere live-kall.
+        """
         return GRUPPE_GRENSE - (self.tildeling_ore + self.dokumentert_brukt_ore + self.uavklart_ore)
 
 
