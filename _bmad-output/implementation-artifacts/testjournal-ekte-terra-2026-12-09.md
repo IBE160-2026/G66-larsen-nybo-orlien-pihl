@@ -127,7 +127,7 @@ Før et tekstkall: Noter **kode for svarscenario** sammen med operasjons-ID, pro
 |---|---|
 | Dato og ansvarlig | 10.12.2026, Miranda; nøyaktig klokkeslett ikke registrert |
 | Modell, prosjekt og API-/promptversjon | `gpt-6.1-terra` (Standard), Supersøker; promptversjon må verifiseres mot kjøre-commit |
-| Git-commit og gjennomgang | CLI fra merget PR #160 og tidligere dokumentert uavhengig review; eksakt `git rev-parse HEAD` fra lokal worktree gjenstår |
+| Git-commit og gjennomgang | CLI fra merget PR #160 og tidligere dokumentert uavhengig review; `c1bace5` (kort SHA, bekreftet med `git rev-parse --short HEAD` i `G66-pr160-offline-1012`); full SHA og eksakt klokkeslett ikke registrert |
 | Fiktivt testpar og operasjon | P01 `01-mangler-sertifikat`, bare gap-analyse (T-2) |
 | Tildeling / maksimal reservasjon | 366 / 366 øre ifølge lokal `--sjekk` før sending |
 | Antall transportforsøk | Én registrert forespørsel i OpenAI Analytics, for perioden 4.–10.12; ingen gjentakelse rapportert |
@@ -160,7 +160,7 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 | Analyse opp mot fasit | **T-2 for P01 bestått, 4/4**, ingen påvist oppdiktet kvalifikasjon; relevante CV-kilder, ansettelsesvilkår separat |
 | Antall beståtte fulle runder | **0 – ingen 36-operasjonsserie startet** |
 | Modellkostnad registrert hos OpenAI | **0,0021 USD og 987 tokens** fra én forespørsel på Analytics 10.12.2026; endelig Teams-oppgjør gjenstår |
-| Restoppgaver | Avstem Teams-rad `PILOT-38-1`, uavklart eksponering og eksakt lokal commit/tidspunkt; gruppa vurderer endelig leveranse |
+| Restoppgaver | Avstem Teams-rad `PILOT-38-1` og uavklart eksponering, dokumenter eksakt tidspunkt (lokal kjøre-commit `c1bace5` er bekreftet); gruppa vurderer endelig leveranse |
 | Kravavvik ved levering | Det opprinnelige 36-kallkravet og vanlig live-API-modus er **ikke oppfylt**, dokumentert i PRD-vedtak 20; mock-kjerneflyten beholdes |
 
 **Bruk:** Denne journalen dokumenterer én faktisk pilot uten å påstå at hele §8-serien ble gjennomført. Se [testrapport.md](testrapport.md) og [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38). Ikke utfør flere kall for å fylle dokumentasjonshull.
