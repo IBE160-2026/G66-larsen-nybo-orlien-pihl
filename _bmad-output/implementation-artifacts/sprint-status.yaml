@@ -64,7 +64,7 @@
 #   4-2-varsel-før-data-sendes-til-leverandøren: PR #78 + #82 (merget 03.–04.12.2026)
 #   4-3-feil-fra-språkmodellen: PR #78 + #82 (merget 03.–04.12.2026)
 #   4-4-budsjettsperre-før-hvert-betalt-kall: PR #78 + #82 (merget 03.–04.12.2026), verifisert med simulert leverandør; sperretestene utvidet i #99 og #122
-#   4-5-ekte-modell-mot-fasit-med-testrapport: #38; avgrenset ved PRD-vedtak 20 til høyst ett kontrollert analysekall av testpar 1 (sperret CLI i PR #160), resultatet i testrapporten (PR #167)
+#   4-5-ekte-modell-mot-fasit-med-testrapport: #38; vedtak 20, ett ekte P01-kall utført 10.12 (c1bace5), T-2 4/4, OpenAI 0,0021 USD og 987 tokens, lokal øreavstemming 0,03 NOK og sluttark opplastet til Teams (brukerbekreftet); #167 dokumenterer avvik fra full 36-kallsserie.
 #   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
 #   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
 #   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: M-1–M-19 i PR #114; funn F-1–F-4 rettet i #118, #134 og #135
