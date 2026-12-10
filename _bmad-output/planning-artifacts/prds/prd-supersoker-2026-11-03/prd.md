@@ -396,6 +396,7 @@ Den som kjører Supersøker, kan slå på API-modus i konfigurasjonen.
 - Grensene i FR-4, FR-7 og FR-13 håndheves før modellkallet, med oppgitt grense og forslag til retting.
 - Arkitekturen fastsetter grense for samlet forespørsel og modellens utdatalengde før betalte kall aktiveres, og kan justere startverdiene i §10.
 - Supersøker sender aldri automatiske gjentatte kall.
+- I v1 kan API-modus velges i konfigurasjonen, men den stopper før betalte kall med meldingen «API-modus er ikke åpnet for betalte kall ennå» (vedtak 20). Det kontrollerte kallet mot ekte modell kjøres utenom appen, med `app/ett_ekte_kall_cli.py`.
 
 #### FR-30: Feil fra språkmodellen
 
@@ -432,7 +433,7 @@ Når språkmodellen ikke svarer, svarer med feil, eller svaret ikke kan brukes, 
 ### 5.4 Kjørbarhet og testbarhet
 
 - **NFR-7: Kjørbar etter README.** En person som ikke kjenner prosjektet, kan installere og starte Supersøker på en ren maskin i mock-modus etter README, og prøve hele kjerneflyten med testbrukeren og testparene. *Akseptansetest:* En annen person installerer på en annen PC uten utviklerens oppsett, API-nøkkel eller udokumentert hjelp. Dato, testansvarlig, operativsystem, versjoner, commit, kommandoer, tidsbruk, avvik og resultat registreres i en testrapport. Ved avvik rettes README, og berørte steg gjentas.
-- **NFR-8: Testbar uten språkmodell.** Kjerneflyten kan testes automatisk i mock-modus. Testparene kjøres også mot ekte modell etter akseptansekravet og reserveregelen i §8, og alle forsøk og avvik beholdes.
+- **NFR-8: Testbar uten språkmodell.** Kjerneflyten kan testes automatisk i mock-modus. Testparene kjøres også mot ekte modell etter akseptansekravet og reserveregelen i §8, og alle forsøk og avvik beholdes. I v1 er kjøringen mot ekte modell avgrenset ved vedtak 20.
 
 ## 6. Ikke-mål
 
@@ -481,7 +482,7 @@ Listen beskriver hva som må være oppfylt, ikke utførte tester.
 
 - Alle FR-er er implementert; *(utsatt)*-punkter er ikke påkrevd. SM-1 til SM-8 er kontrollert med registrerte resultater. «Sekundære» i §8 betyr ikke valgfrie.
 - Alle fire testpar fungerer i mock med begge omskrivingsvalg og alle tre CV-innleggingsmåter. Automatiske tester kjøres etter README uten feil. Mock dokumenterer ikke modellkvalitet.
-- Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr.
+- Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr. *(Avgrenset i v1 ved vedtak 20: høyst ett analysekall av testpar 1. Utfallet står i testrapporten.)*
 - Feiltilfeller, kildekontroll, endrede inndata, øktdata og A/B-tilgang er testet. Ingen kjente feil som gir falske kvalifikasjonspåstander, uvedkommende tilgang eller stopper kjerneflyten står åpne.
 - Kjerneflyten er kontrollert med tastatur og i nettleservinduer på 1024 og 1440 px, med meldinger, tomtilstander og kopiering kontrollert mot NFR-1 til NFR-3.
 - Installasjonstesten på annen PC er dokumentert (NFR-7). README beskriver oppstart, testbruker, testscenarioer og testkommandoer.
@@ -514,6 +515,8 @@ T-6 har et simulert analysesvar med gyldige sitater og ett ugyldig: hele analyse
 
 **Akseptansekrav for ekte modell:** Fire av fire testpar skal bestås i tre påfølgende runder, med begge omskrivingsvalg per par. Hver runde kontrollerer gap-analysen og brevsjekklisten; ordlyden kan variere. Ingen feilaktige kvalifikasjonspåstander godtas. Alle forsøk og avvik registreres med dato, modell-ID, prompt- og appversjon og testparversjon. Endres prompten, starter en ny serie. Resultatet er avgrenset testbevis, ingen garanti for fremtidige svar, og mock erstatter ikke ekte modelltesting.
 
+**Status ved innlevering (vedtak 20):** Akseptansekravet er ikke nådd i v1. Gruppa avgrenset kjøringen til høyst ett kontrollert analysekall av testpar 1. Utfallet, kostnaden og vurderingen mot fasiten står i [testrapporten](../../../implementation-artifacts/testrapport.md#story-45-ekte-modell). Kravet står som mål for trinn 2.
+
 **Reserveregel:** Er målet ikke nådd etter tre serier, godtas to påfølgende beståtte runder. Avvikene beskrives i testrapporten. Feilaktige kvalifikasjonspåstander godtas fortsatt ikke.
 
 **Kostnadsoverslag (oppdatert 09.12.2026):** En serie er 4 testpar × 3 runder × (1 analyse + 2 genereringer) = **36 kall**. Den opprinnelige beregningen for `gpt-5-mini` er erstattet etter gruppas Terra-vedtak 27.11 og meldingen om at `gpt-5-mini` stenges 11.12. For **`gpt-6.1-terra`**, Standard tekstpris **1,00 USD/million inputtokens og 5,00 USD/million outputtokens**, gir et *eksempel* med 6 000 inndata- og 2 000 utdata-tokens per kall: **0,576 USD ≈ 6,34 kr per serie før eventuell avgift** ved 11 kr/USD. Tre slike serier gir omtrent **19,01 kr før eventuell avgift**. Dette er **ikke et makstak eller et prisgodkjent budsjett**: reell tokenbruk og eventuelle andre fakturerbare kategorier varierer. Sikkerhetssperren kan, med konservative testforutsetninger på 256 000 inndatatokens, 2 000 utdatatokens, 11 kr/USD og avgiftsfaktor 1,25, **reservere opptil 366 øre per kall** (36 × 366 øre = **131,76 kr**). Reservasjoner beholdes ved uavklart oppgjør; full serie kan derfor **ikke forhåndsgodkjennes ut fra 6,34-kronersanslaget**. Kontrollér faktisk prosjektmodell, leverandørpriser, Teams-regnskap og tilgjengelig ramme **før hvert autorisert kall**; ved usikkerhet stoppes kjøringen. Betalt API-kreditt og bankutlegg holdes adskilt fra faktisk modellforbruk. Kilder: [OpenAI-priser](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [deprecations](https://developers.openai.com/api/docs/deprecations), [modellvedtak](../../../../_bmad-output/implementation-artifacts/modellvalg-terra-2026-11-27.md).
@@ -543,7 +546,7 @@ Vedtakene er innarbeidet i kravene. Begrunnelse og hvem som besluttet står i [.
 | 1 | Ansettelsesvilkår vises separat fra kompetansekrav og opptelling | v1 | FR-10–FR-14, T-8 |
 | 2 | «Delvis dokumentert» som tredje status | utsatt | FR-11–FR-13 |
 | 3 | Ordrett-kontroll av sitater; ett ugyldig sitat avviser hele analysen | v1 | FR-11, FR-30 |
-| 4 | Akseptansekrav for ekte modell: fire av fire testpar i tre runder | v1 | NFR-8, §8 |
+| 4 | Akseptansekrav for ekte modell: fire av fire testpar i tre runder. Avgrenset i v1 ved vedtak 20 | v1 | NFR-8, §8 |
 | 5 | Tomtilstand for annonse uten tydelige krav | v1 | FR-10, FR-14, FR-18, T-9 |
 | 6 | Ny tekstversjon med uendret inndata | utsatt | FR-21, FR-29 |
 | 7 | Utlogging og sletting etter 30 minutter uten aktivitet (varselet ved 25 minutter er utsatt, jf. vedtak 16) | v1 | FR-22, FR-23 |
@@ -559,8 +562,9 @@ Vedtakene er innarbeidet i kravene. Begrunnelse og hvem som besluttet står i [.
 | 17 | Passord har minst 8 og høyst 256 tegn, og ingen andre regler. Taket hindrer at Argon2id-hashing av svært lange passord binder opp serveren. Dette presiserer FR-1, som tidligere bare satte en nedre grense | v1 | FR-1, FR-2 |
 | 18 | Meldingene for «bare vilkår» og «alle krav dokumentert» sier også hva brukeren kan gjøre videre (NFR-3). Funnet i den manuelle kontrollen i story 5.3 (F-4) | v1 | FR-10, FR-14, NFR-3, T-8 |
 | 19 | Før CV-en sendes til språkmodellen i API-modus, fjernes alle linjer som kan være en postadresse, uansett overskrift og postnummer. Bare tydelig datert teknologierfaring (som `Python 3, 2020 Oslo kommune`) beholdes. Personvern går foran å bevare alle erfaringslinjer; kjent begrensning: andre erfaringslinjer kan forsvinne fra modellgrunnlaget | v1 | FR-11, FR-16, FR-25, NFR-5 |
+| 20 | Akseptansekravet for ekte modell (vedtak 4) nås ikke innen innleveringen. I stedet kjøres høyst ett kontrollert analysekall av testpar 1 mot `gpt-6.1-terra`, med CLI-en `app/ett_ekte_kall_cli.py` utenom appen, etter skriftlig godkjenning fra hele gruppa. Kallet vurderes mot fasiten (T-2). Er det ikke kjørt og dokumentert innen 11.12.2026 kl. 20, leveres appen uten ekte modellkall, og API-modulene står som forberedelse, testet med simulert leverandør. Tekstgenerering og testpar 2–4 kjøres ikke mot ekte modell. API-modus i appen stopper fortsatt før betalte kall. Grunner: tiden til fristen, at 36 kall à 366 øre i reservert maksbeløp (131,76 kr) overstiger rammen på 100 kr, og at bare én i gruppa har nøkkelen | v1 | NFR-6, NFR-8, FR-29, §7.3, §8, T-2, T-3 |
 
-Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en. Vedtak 18 ble foreslått av Elisabeth 2026-12-06 etter funn F-4 i den manuelle kontrollen (story 5.3), og godkjennes av gruppa i pull requesten. Vedtak 19 ble foreslått av Elisabeth i [PR #125](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/125) som svar på forslag B1 i reviewen av PR #124, implementert av Miranda og støttet av Helle i [PR #124](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124) 2026-12-07.
+Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en. Vedtak 18 ble foreslått av Elisabeth 2026-12-06 etter funn F-4 i den manuelle kontrollen (story 5.3), og godkjennes av gruppa i pull requesten. Vedtak 19 ble foreslått av Elisabeth i [PR #125](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/125) som svar på forslag B1 i reviewen av PR #124, implementert av Miranda og støttet av Helle i [PR #124](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124) 2026-12-07. Vedtak 20 ble foreslått av Elisabeth og tatt av hele gruppa i [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38) 2026-12-10, med endringsforslaget i [`sprint-change-proposal-2026-12-10.md`](../../sprint-change-proposal-2026-12-10.md).
 
 ## 10. Antakelser
 

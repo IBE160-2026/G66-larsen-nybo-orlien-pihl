@@ -317,6 +317,12 @@ Ingen feil i appen ble funnet.
 |---|---|---|---|
 | 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2, M1 og M2 nye (se Runde 2) |
 
+## Story 4.5: ekte modell
+
+Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekall av testpar 1 mot `gpt-6.1-terra`, kjørt med `app/ett_ekte_kall_cli.py` utenom appen. Fristen er 11.12.2026 kl. 20.
+
+**Resultat:** fylles inn av Miranda etter kallet, eller etter fristen dersom kallet ikke er kjørt. Ved kall: dato, modell-ID, app- og testparversjon, vurdering mot fasiten (T-2) og avvik, uten CV-tekst eller modellsvar ut over det som trengs for å vise avvik.
+
 ## Kostnader
 
 Ingen betalte kall er gjort. Oppsummeringen fra Teams-oversikten føres her etter story 4.5.
