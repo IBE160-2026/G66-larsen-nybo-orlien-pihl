@@ -110,5 +110,5 @@
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett story 5.3 til `done` i sprint-status.yaml hvis Helle ikke tar det med i #162
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — oppdater «Status 2026-12-04» øverst i README når #38 er avklart
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta #164 (rå JSON i steg 2 ved lesefeil), si fra i issuen først (løst 2026-12-10, PR #166)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — lukk #37 (alle stories under er ferdige)
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — lukk #37 (alle stories under er ferdige) (løst 2026-12-10)
 - [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sluttsjekk runde 2 lørdag 12.12. etter #38 (#42)
