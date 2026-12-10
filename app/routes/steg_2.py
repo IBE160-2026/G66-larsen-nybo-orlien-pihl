@@ -238,7 +238,10 @@ async def lagre_svar(request: Request) -> Response:
     try:
         data = await lagring.les_innsending(request, som_json)
     except lagring.LESEFEIL:
-        return JSONResponse({"melding": lagring.LAGRINGSFEIL}, status_code=400)
+        if som_json:
+            return JSONResponse({"melding": lagring.LAGRINGSFEIL}, status_code=400)
+        # For stort eller uleselig, så CSRF-tokenet kan ikke kontrolleres
+        return avvis_csrf(request)
 
     with okter.las:
         if finn_okt(request) is not okt:
