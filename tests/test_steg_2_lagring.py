@@ -110,7 +110,38 @@ def test_ugyldig_utf8_i_skjemaet_lagres_ikke_som_erstatningstegn(flyt):
         content=urlencode(felter) + "&" + quote(f"svar[{krav}]") + "=a%FFb",
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
-    assert respons.status_code == 400
+    # Skjemaet uten JavaScript skal få en side, ikke rå JSON (#164)
+    assert respons.status_code == 403
+    assert respons.headers["content-type"].startswith("text/html")
+    assert "Forespørselen kunne ikke godkjennes." in respons.text
+    assert arbeid(klient).svar == {}
+
+
+@pytest.mark.parametrize(
+    ("kropp", "type_", "status", "html"),
+    [
+        pytest.param(b"\xff\xfe", "application/json", 400, False, id="ugyldig-utf8-json"),
+        pytest.param(b"x" * 200_001, "application/json", 400, False, id="for-stort-json"),
+        pytest.param(
+            b"csrf=\xff", "application/x-www-form-urlencoded", 403, True, id="ugyldig-utf8"
+        ),
+        pytest.param(
+            b"svar=" + b"x" * 200_001,
+            "application/x-www-form-urlencoded",
+            403,
+            True,
+            id="for-stort",
+        ),
+    ],
+)
+def test_uleselig_innsending_gir_json_eller_side_etter_type(flyt, kropp, type_, status, html):
+    klient, _ = flyt
+    respons = klient.post(steg_2.SVAR_URL, content=kropp, headers={"Content-Type": type_})
+    assert respons.status_code == status
+    if html:
+        assert "Forespørselen kunne ikke godkjennes." in respons.text
+    else:
+        assert respons.json() == {"melding": lagring.LAGRINGSFEIL}
     assert arbeid(klient).svar == {}
 
 
