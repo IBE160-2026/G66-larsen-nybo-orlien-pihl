@@ -56,7 +56,7 @@ Kopiering og fokus i nettleseren dekkes av story 5.2.
 
 **Funn under arbeidet:** Den første KI-genererte T-10-testen holdt ikke lagringen igjen. Siden serveren kjører i samme prosess, rakk lagringen som regel å bli kvittert før omlastingen, så testen ville bestått også uten cookie-markeringen i `steg_2-lagring.js`. Alle tre gjennomgangslagene fant dette. Testen holder nå `POST /gap-analyse/svar` på serveren til omlastingen har startet, og kontrollerer at lagringen måtte vente på omlastingen. En lagring telles bare når den faktisk venter. Mutasjonen over viser at den nå feiler uten markeringen. Gjennomgangen fant også at `Tellemodell` var duplisert og at oppsettet kunne henge uten melding. Begge er rettet.
 
-**Oppfølging 3.12 (etter #77):** tre tester til i `tests_nettleser/`, til sammen 7. `uv run --group nettleser pytest tests_nettleser`: 7 av 7 bestått. Hver mutasjon slo ut nøyaktig én test, den som står i tabellen.
+**Oppfølging 3.12 (etter #77):** tre tester til i `tests_nettleser/`, til sammen 9 (medregnet de to dialogtestene fra story 3.4, #34). `uv run --group nettleser pytest tests_nettleser`: 9 av 9 bestått. Hver mutasjon slo ut nøyaktig én test, den som står i tabellen.
 
 | Test | Kontrollerer | Mutasjon som får bare denne testen til å feile |
 |---|---|---|
