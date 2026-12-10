@@ -11,7 +11,7 @@ Rette feilmeldingen i `tests/test_steg_2_lagring.py:54`, som sa `Svarlagring` me
 ### Resultat
 - `tests/test_steg_2_lagring.py:54`: `"Svarlagring skal ikke kjøre modellen"` → `"Sekvenslagring skal ikke kjøre modellen"`.
 - `pytest tests/test_steg_2_lagring.py`: 13 passerte.
-- Kodeendringen er ukommittert på grenen `fix/review-smating`.
+- Kodeendringen er committet som `9bf8f38` på grenen `fix/review-smating`.
 - Lukket punktet fra 2026-12-03 i `issues.md`.
 
 ### Åpne punkter
