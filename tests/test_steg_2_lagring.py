@@ -51,7 +51,7 @@ def test_svar_overlever_reload_og_stegbytte_uten_modellkall(flyt, monkeypatch):
     klient, _ = flyt
 
     def uventet(*args, **kwargs):
-        pytest.fail("Svarlagring skal ikke kjøre modellen")
+        pytest.fail("Sekvenslagring skal ikke kjøre modellen")
 
     monkeypatch.setattr(MockAdapter, "analyser", uventet)
     data = skjema(klient)
