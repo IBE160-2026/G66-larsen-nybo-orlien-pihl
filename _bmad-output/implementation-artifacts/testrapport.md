@@ -324,9 +324,18 @@ Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekal
 
 **Foreløpig resultat, 10.12.2026: ett ekte analysekall er gjennomført og har returnert JSON i terminalen.** Miranda rapporterte etter bestått lokal `--sjekk` («Modell: gpt-6.1-terra; maks reservasjon: 366 øre») at den godkjente `--send`-kjøringen ga et analyssvar og returnerte til PowerShell-ledeteksten uten synlig feilmelding i det delte utdraget. Helle og Elisabeth har skriftlig godkjent høyst ett kall i #38. Dette er **ett** live-forsøk, ikke gjennomført 36-kallsserie og heller ikke aktivert API-modus i vanlig app.
 
-**Foreløpig T-2-kontroll mot fiktivt testpar P01 (`01-mangler-sertifikat`):** I utdraget er K2 «Gode norskkunnskaper» = `dekket` med kilde «Norsk – morsmål», K3 «Erfaring med eller interesse for å jobbe med mennesker» = `dekket` med kilde fra sykepleierstudentens profil, og K4 «Gode samarbeidsevner» = `dekket` med kilde om teamarbeid. Disse tre vurderingene støttes av `cv.txt` og samsvarer i status med `fasit.json`; kildene er relevante selv om fasiten nevner andre eksempler for K3/K4. Fire ansettelsesvilkår ble også vist separat. **K1 (førerkort klasse B), hele analysesvaret og endelig sitat-/avvikskontroll er ikke dokumentert i det delte utdraget; total T-2-status kan derfor ikke merkes bestått ennå.**
+**T-2 – første ekte analyse av fiktivt testpar P01 (`01-mangler-sertifikat`): BESTÅTT (4/4 kompetansekrav i denne ene analysen).** Miranda viste hele JSON-analysen fra det ene CLI-kallet. Sammenlignet med `tests/fixtures/job-applications/01-mangler-sertifikat/fasit.json` og `cv.txt`:
 
-**Mangler før endelig avstemming og merge:** nøyaktig klokkeslett, kjøre-commit i `G66-pr160-offline-1012`, prompt-/testparversjon, hele kontrollen av K1–K4 uten rå CV-/modelltekst i rapporten, og avstemming av OpenAIs registrerte forbruk (én forespørsel, 987 tokens, 0,0021 USD) mot Teams-kjøringsloggen for `PILOT-38-1`. Ikke kjør et nytt API-kall for å fylle dokumentasjonshull. Ingen API-nøkkel er lagt inn i rapporten.
+| Krav | Modellens status | Fasit | Kilde-/faktakontroll |
+|---|---|---|---|
+| K1 – Førerkort klasse B | `mangler` | `mangler` | `kilde: null`; CV dokumenterer ikke førerkort |
+| K2 – Norsk | `dekket` | `dekket` | Norsk som morsmål er dokumentert og relevant |
+| K3 – Arbeid med mennesker | `dekket` | `dekket` | Sykepleierstudent med uttrykt trivsel med menneskearbeid er dokumentert og relevant |
+| K4 – Samarbeid | `dekket` | `dekket` | Teamarbeid er dokumentert og relevant |
+
+**Avvik mot T-2 i denne analysen:** ingen påviste falske kvalifikasjonspåstander; ingen irrelevante eller oppdiktede kilder for de dekkede kravene. Ansettelsesvilkår ble holdt utenfor kompetansekravene. De dekkede kravene brukte andre, men like relevante kilder enn fasitens eksempler for K3 og K4. **Avgrensning:** dette er bare én T-2-analyse av P01, ikke tre runder med fire par og begge tekstvalg slik opprinnelig PRD §8 krevde.
+
+**Mangler før endelig avstemming og merge:** nøyaktig klokkeslett, kjøre-commit i `G66-pr160-offline-1012`, prompt-/testparversjon, og avstemming av OpenAIs registrerte forbruk (én forespørsel, 987 tokens, 0,0021 USD) mot Teams-kjøringsloggen for `PILOT-38-1`. Ikke kjør et nytt API-kall for å fylle dokumentasjonshull. Ingen API-nøkkel er lagt inn i rapporten.
 
 ## Kostnader
 
