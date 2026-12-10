@@ -114,7 +114,7 @@ De øvrige [testscenarioene](tests/testgrunnlag/README.md) ligger i **`tests/tes
 
 Slik bruker du et testpar i appen:
 
-1. Velg testpar i tabellen over. Åpne CV-en fra kolonnen **CV (TXT)**, **kopier hele teksten** og lim den inn i CV-feltet i steg 1. Alternativt kan du velge PDF-en i kolonnen **CV (PDF)**, laste den opp via CV-feltet og trykke «Les inn filen». Kontroller at teksten vises i CV-feltet.
+1. Velg testpar i tabellen over. Åpne CV-en fra kolonnen **CV (TXT)**, **kopier hele teksten** og lim den inn i CV-feltet i steg 1. Alternativt kan du bruke PDF-en i kolonnen **CV (PDF)**: trykk «Last opp fil» i CV-kortet, velg fila og trykk «Les inn filen». Kontroller at teksten vises i CV-feltet.
 2. Åpne annonsen i kolonnen **Annonse (TXT)** på **samme tabellrad som CV-en**, **kopier hele teksten** og lim den inn i annonsefeltet. For **T-8/T-9** velger du i stedet `cv.txt` og `annonse.txt` i den aktuelle mappen under `tests/testgrunnlag/scenarioer/`, slik stiene i T-8-/T-9-avsnittet over viser.
 3. Trykk «Analyser kravene», kontroller stilling og arbeidsgiver, og fyll inn feltene appen ber om før du trykker igjen.
 
