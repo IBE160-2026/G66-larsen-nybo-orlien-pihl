@@ -136,7 +136,7 @@ Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under 
 
 ## Installasjonstest
 
-Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
+Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). A2, M1 og M2 ble rettet i README i PR #159 og kontrollert av Helle 10.12.2026. Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
 
 ### Testplan
 
@@ -307,15 +307,16 @@ Ingen feil i appen ble funnet.
 
 - [x] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter. Runde 1: tidene ble ikke notert. Runde 2: appen kjørte etter ca. 3 min, med installasjon av uv. Grensen gjelder tiden til appen kjører. De valgfrie testene kommer i tillegg.
 - [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
-- [ ] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: ikke rettet ennå.
+- [x] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: rettet i PR #159 (#158).
 - [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
-- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket
+- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026. Begge lukkes når PR-en med denne oppdateringen er merget.
 
 **Gjentak etter retting**
 
 | Dato | Commit | Steg som ble gjentatt | Resultat |
 |---|---|---|---|
 | 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2, M1 og M2 nye (se Runde 2) |
+| 10.12.2026 | `c1bace5` | README kontrollert mot A2, M1 og M2 etter PR #159: PDF-ene står i tabellen over testparene med sti og lenke, setningen om T-8/T-9 er tydelig, og «Installasjon og oppstart» sier at mock-modus starter uten `.env`. Kjerneflyten ble ikke kjørt på nytt, siden bare README er endret. | A2, M1 og M2 lukket |
 
 ## Kostnader
 
