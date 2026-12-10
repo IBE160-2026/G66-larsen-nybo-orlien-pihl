@@ -160,7 +160,7 @@ Kjør `uv run --locked python -m app.models.simuler_budsjett` fra en interaktiv 
 
 I vanlig API-modus vises «API-modus er ikke åpnet for betalte kall ennå». Webrutene skiller mellom manglende verifisert kostnadsdekning og et bekreftet restbudsjett som er for lite. Den separate terminaløvelsen oppgir bare at simulert tildeling eller reservasjon ble avvist. Se [AD-6 og planen for #38](_bmad-output/implementation-artifacts/spec-gh-36-api.md#oppfølging-av-pr-78).
 
-Mock er standard, og ingenting sendes ut av maskinen uten `SUPERSOKER_MODE=api`. Heller ikke `api`-modus gjør betalte kall: vanlig oppstart har ingen betalt transport, og budsjettsperren avviser kall uten verifisert kostnadsdekning. Det eneste ekte kallet i v1 kjøres utenom appen med `app/ett_ekte_kall_cli.py` (vedtak 20), innenfor høyst 100 kr til sammen (AD-6 i [arkitekturen](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md)). Bare én i gruppa har nøkkelen, og den ligger bare i en lokal `.env`.
+Mock er standard, og ingenting sendes ut av maskinen uten `SUPERSOKER_MODE=api`. Heller ikke `api`-modus gjør betalte kall: vanlig oppstart har ingen betalt transport, og budsjettsperren avviser kall uten verifisert kostnadsdekning. Et eventuelt ekte kall i v1 skal kjøres utenom appen med `app/ett_ekte_kall_cli.py` (vedtak 20), innenfor høyst 100 kr til sammen (AD-6 i [arkitekturen](_bmad-output/planning-artifacts/architecture/supersoker-v1/ARCHITECTURE-SPINE.md)). Dersom et ekte kall gjennomføres, skal bare ansvarlig nøkkelholder opprette/bruke en API-nøkkel i lokal, Git-ignorert `.env`; ingen nøkkel deles eller legges i repoet.
 
 ## Tester og kodestil
 
