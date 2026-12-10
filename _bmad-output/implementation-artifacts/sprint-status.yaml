@@ -1,0 +1,127 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+# OM DENNE FILA (Supersøker, G66):
+# Laget 3.12.2026 med bmad-sprint-planning, sent i implementeringen. Den var planlagt etter at
+# epics ble merget (PR #45, 26.11), men ble ikke laget. Fram til 3.12 ble arbeidet styrt med
+# GitHub-issuene #21–#42, spec-filene i denne mappa og arbeidsfordeling-2026-12-03.md.
+# Statusene er satt etter det som faktisk er merget på GitHub 3.12, med PR-nummer som kommentar.
+# Ansvar: bmad-build oppdaterer fila selv. Den som merger en story uten bmad-build, oppdaterer
+# statusen i samme PR. Rollefordeling: denne fila = status per story, arbeidsfordelingen = hvem
+# og når, issuene = diskusjon og lukking.
+
+# KOBLING STORY -> PR (per 3.12.2026; oppdateres for hånd når en story merges):
+#   1-1-appen-starter-i-mock-modus: PR #44
+#   1-2-felles-sideramme-og-designtokens: PR #52
+#   1-3-opprette-konto: PR #53, #58
+#   1-4-logge-inn-og-ut: PR #53, #63, #68
+#   1-5-testbruker-for-sensor: PR #53, #58
+#   1-6-arbeidsområde-i-økten-bare-for-eieren: PR #62, #67
+#   1-7-utløp-etter-30-minutter-uten-aktivitet: PR #62, #67, #75
+#   1-8-redigeringer-overlever-sideoppdatering: PR #72 (steg 2), #77 (steg 3)
+#   1-9-ingen-dupliserte-kall-og-ingen-sene-svar: PR #64, #69
+#   2-1-modellgrensesnitt-og-mock-adapter: PR #47, #48
+#   2-2-legge-inn-cv-som-tekst-eller-fil: PR #66, #70, #71
+#   2-3-legge-inn-annonse-og-kontroll-før-analyse: PR #66, #70, #71
+#   2-4-bekrefte-stillingstittel-og-arbeidsgiver: PR #66
+#   2-5-laste-inn-eksempel-og-egen-tekst-i-mock: PR #66
+#   2-6-kjøre-analysen-med-sitatkontroll: PR #51, #59
+#   2-7-vise-gap-analysen: PR #51, #59; T-8/T-9 i PR #84 (merget 04.12.2026)
+#   2-8-svare-på-krav-som-mangler-dokumentasjon: PR #51, #59, #72
+#   3-1-velge-teksttype-og-lage-tekst: PR #74
+#   3-2-teksten-bygger-på-og-veiledning: PR #74
+#   3-3-redigere-og-kopiere-teksten: PR #77
+#   3-4-endre-svar-eller-teksttype: midlertidig spørsmål i siden i PR #77; dialogen og «Eldre tekst» i PR #97
+#   3-5-endre-cv-eller-annonse-etter-analysen: lås og dialog i PR #102
+#   4-1-api-adapter-bak-samme-grensesnitt: PR #78 + #82 (merget 03.–04.12.2026)
+#   4-2-varsel-før-data-sendes-til-leverandøren: PR #78 + #82 (merget 03.–04.12.2026)
+#   4-3-feil-fra-språkmodellen: PR #78 + #82 (merget 03.–04.12.2026)
+#   4-4-budsjettsperre-før-hvert-betalt-kall: PR #78 + #82 (merget 03.–04.12.2026), verifisert med simulert leverandør; sperretestene utvidet i #99 og #122
+#   4-5-ekte-modell-mot-fasit-med-testrapport: #38, planlagt 8.–11.12; sperret CLI for ett kontrollert kall i PR #160 (ingen ekte kall ennå)
+#   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
+#   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
+#   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: M-1–M-19 i PR #114; funn F-1–F-4 rettet i #118, #134 og #135
+#   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103 (merget 06.12.2026)
+#   5-5-installasjonstest-på-en-annen-pc: runde 1 i PR #150 (avvik A1, rettet i #154); runde 2 09.12.2026 på bebdbb9, bestått med avvik A2 og merknadene M1 og M2 (PR #157); A2/M1/M2 rettet i PR #159 og kontrollert av Helle 10.12.2026
+
+generated: 12-03-2026 11:49
+last_updated: 12-10-2026 12:30
+project: Supersøker
+project_key: NOKEY
+tracking_system: file-system
+story_location: '{project-root}/_bmad-output/implementation-artifacts'
+development_status:
+  epic-1: done
+  1-1-appen-starter-i-mock-modus: done
+  1-2-felles-sideramme-og-designtokens: done
+  1-3-opprette-konto: done
+  1-4-logge-inn-og-ut: done
+  1-5-testbruker-for-sensor: done
+  1-6-arbeidsområde-i-økten-bare-for-eieren: done
+  1-7-utløp-etter-30-minutter-uten-aktivitet: done
+  1-8-redigeringer-overlever-sideoppdatering: done
+  1-9-ingen-dupliserte-kall-og-ingen-sene-svar: done
+  epic-1-retrospective: optional
+
+  epic-2: done
+  2-1-modellgrensesnitt-og-mock-adapter: done
+  2-2-legge-inn-cv-som-tekst-eller-fil: done
+  2-3-legge-inn-annonse-og-kontroll-før-analyse: done
+  2-4-bekrefte-stillingstittel-og-arbeidsgiver: done
+  2-5-laste-inn-eksempel-og-egen-tekst-i-mock: done
+  2-6-kjøre-analysen-med-sitatkontroll: done
+  2-7-vise-gap-analysen: done
+  2-8-svare-på-krav-som-mangler-dokumentasjon: done
+  epic-2-retrospective: optional
+
+  epic-3: done
+  3-1-velge-teksttype-og-lage-tekst: done
+  3-2-teksten-bygger-på-og-veiledning: done
+  3-3-redigere-og-kopiere-teksten: done
+  3-4-endre-svar-eller-teksttype: done
+  3-5-endre-cv-eller-annonse-etter-analysen: done
+  epic-3-retrospective: optional
+
+  epic-4: in-progress
+  4-1-api-adapter-bak-samme-grensesnitt: done
+  4-2-varsel-før-data-sendes-til-leverandøren: done
+  4-3-feil-fra-språkmodellen: done
+  4-4-budsjettsperre-før-hvert-betalt-kall: done
+  4-5-ekte-modell-mot-fasit-med-testrapport: backlog
+  epic-4-retrospective: optional
+
+  epic-5: in-progress
+  5-1-automatiske-tester-av-kjerneflyten-i-mock: done
+  5-2-nettlesertest-av-kjerneflyten: done
+  5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: review
+  5-4-komplett-readme: done
+  5-5-installasjonstest-på-en-annen-pc: done
+  5-6-sluttsjekk-mot-sensorveiledningen: backlog
+  epic-5-retrospective: optional

@@ -2,7 +2,7 @@
 title: "PRD: Supersøker - AI CV & Job Application Assistant"
 status: final
 created: 2026-11-03
-updated: 2026-11-25
+updated: 2026-12-06
 ---
 
 # PRD: Supersøker - AI CV & Job Application Assistant
@@ -200,7 +200,7 @@ Supersøker trekker ut kravene i annonsen. Kompetansekrav, ønsker og «vi ser e
 - For hvert testpar finner gap-analysen alle kravene i fasiten, og ingen krav som ikke står i annonsen.
 - Ansettelsesvilkår vises uten kompetansestatus, uten svarfelt og utenfor opptellingen.
 - Uten tydelige krav eller vilkår vises «Vi fant ingen tydelige krav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt.» Brukeren kan lage begge resultattyper etter FR-9 og FR-18, uten oppdiktede krav og uten påstand om at alle krav er dokumentert.
-- Finnes bare ansettelsesvilkår, vises de og meldingen «Vi fant ingen tydelige kompetansekrav i annonsen.» Brukeren kan rette annonsen eller lage tekst etter samme regler.
+- Finnes bare ansettelsesvilkår, vises de og meldingen «Vi fant ingen tydelige kompetansekrav i annonsen. Du kan rette annonsen eller lage tekst basert på CV-en og opplysningene du har gitt.» Brukeren kan lage tekst etter samme regler.
 
 #### FR-11: Vise dokumenterte krav med kilde
 
@@ -239,7 +239,7 @@ Under hvert krav som mangler dokumentasjon, kan brukeren skrive et kort, valgfri
 Når alle kompetansekravene er dokumentert, sier Supersøker det og lar brukeren gå rett til omskrivingsvalget.
 
 **Konsekvenser (testbare):**
-- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en.» og ingen svarfelt.
+- Testpar 4 gir «Alle kompetansekrav i annonsen er dokumentert i CV-en. Velg hva slags tekst du vil ha, og trykk «Lag tekst».» og ingen svarfelt.
 - Meldingen krever minst ett kompetansekrav. Ansettelsesvilkår omfattes ikke.
 
 ### 4.4 Teksten
@@ -516,7 +516,7 @@ T-6 har et simulert analysesvar med gyldige sitater og ett ugyldig: hele analyse
 
 **Reserveregel:** Er målet ikke nådd etter tre serier, godtas to påfølgende beståtte runder. Avvikene beskrives i testrapporten. Feilaktige kvalifikasjonspåstander godtas fortsatt ikke.
 
-**Kostnadsoverslag:** En serie er 4 testpar × 3 runder × (1 analyse + 2 genereringer) = 36 kall. Med ca. 6 000 inndata- og 2 000 utdata-tokens per kall og listepris for `gpt-5-mini` (ca. 0,25 og 2 USD per million tokens) koster en serie rundt 2 kr, og under 10 kr selv med fem ganger så mye utdata. [ASSUMPTION: pris, tokenbruk og valutakurs, se §10] Tre serier koster høyst ca. 30 kr; resten av de 100 kronene er til utvikling og feilsøking.
+**Kostnadsoverslag (oppdatert 09.12.2026):** En serie er 4 testpar × 3 runder × (1 analyse + 2 genereringer) = **36 kall**. Den opprinnelige beregningen for `gpt-5-mini` er erstattet etter gruppas Terra-vedtak 27.11 og meldingen om at `gpt-5-mini` stenges 11.12. For **`gpt-6.1-terra`**, Standard tekstpris **1,00 USD/million inputtokens og 5,00 USD/million outputtokens**, gir et *eksempel* med 6 000 inndata- og 2 000 utdata-tokens per kall: **0,576 USD ≈ 6,34 kr per serie før eventuell avgift** ved 11 kr/USD. Tre slike serier gir omtrent **19,01 kr før eventuell avgift**. Dette er **ikke et makstak eller et prisgodkjent budsjett**: reell tokenbruk og eventuelle andre fakturerbare kategorier varierer. Sikkerhetssperren kan, med konservative testforutsetninger på 256 000 inndatatokens, 2 000 utdatatokens, 11 kr/USD og avgiftsfaktor 1,25, **reservere opptil 366 øre per kall** (36 × 366 øre = **131,76 kr**). Reservasjoner beholdes ved uavklart oppgjør; full serie kan derfor **ikke forhåndsgodkjennes ut fra 6,34-kronersanslaget**. Kontrollér faktisk prosjektmodell, leverandørpriser, Teams-regnskap og tilgjengelig ramme **før hvert autorisert kall**; ved usikkerhet stoppes kjøringen. Betalt API-kreditt og bankutlegg holdes adskilt fra faktisk modellforbruk. Kilder: [OpenAI-priser](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [deprecations](https://developers.openai.com/api/docs/deprecations), [modellvedtak](../../../../_bmad-output/implementation-artifacts/modellvalg-terra-2026-11-27.md).
 
 **Primære**
 - **SM-3: Gap-analysen er riktig.** For hvert testpar finnes alle manglende krav i fasiten, og ingen dokumenterte krav merkes som manglende. Hvert dokumentert krav vises med sitat, og ansettelsesvilkår holdes utenfor opptellingen. Validerer FR-10–FR-12.
@@ -557,8 +557,10 @@ Vedtakene er innarbeidet i kravene. Begrunnelse og hvem som besluttet står i [.
 | 15 | Appen er laget for datamaskin; ingen mobil- eller nettbrettvisning i v1 | v1 | NFR-2, §6, §7.3 |
 | 16 | Bør-punktene fra vedtak 10 avgjøres: 25-minuttersvarselet utsettes, serverens avvisning av duplikater og ignorering av sene svar blir del av v1. Betalte modellkall styres av én ansvarlig med automatisk reservasjon og sperre før hvert kall; ukjent restbudsjett sperrer betalt modus. Den felles kostnadsoversikten føres i et Teams-dokument utenfor appen, så bare brukerkontoen lagres permanent | v1 | FR-22, FR-23, FR-30, NFR-6, §7.2, §7.3, T-6, T-10 |
 | 17 | Passord har minst 8 og høyst 256 tegn, og ingen andre regler. Taket hindrer at Argon2id-hashing av svært lange passord binder opp serveren. Dette presiserer FR-1, som tidligere bare satte en nedre grense | v1 | FR-1, FR-2 |
+| 18 | Meldingene for «bare vilkår» og «alle krav dokumentert» sier også hva brukeren kan gjøre videre (NFR-3). Funnet i den manuelle kontrollen i story 5.3 (F-4) | v1 | FR-10, FR-14, NFR-3, T-8 |
+| 19 | Før CV-en sendes til språkmodellen i API-modus, fjernes alle linjer som kan være en postadresse, uansett overskrift og postnummer. Bare tydelig datert teknologierfaring (som `Python 3, 2020 Oslo kommune`) beholdes. Personvern går foran å bevare alle erfaringslinjer; kjent begrensning: andre erfaringslinjer kan forsvinne fra modellgrunnlaget | v1 | FR-11, FR-16, FR-25, NFR-5 |
 
-Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en.
+Vedtak 1–9 ble godkjent av gruppa 2026-11-07. Vedtak 10–14 ble tatt 2026-11-12 etter faglærers tilbakemelding. Vedtak 10, 12 og 13 endrer eller avgjør spørsmål gruppa selv skulle bestemme, og godkjennes av gruppa i pull requesten. Vedtak 15 ble tatt av hele gruppa 2026-11-23 etter sammenligningen av UX-konseptene. Vedtak 16 ble tatt av hele gruppa 2026-11-24 og står i [PR #17](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/17#issuecomment-7131315232); plasseringen av kostnadsoversikten i Teams ble avtalt samme dag. Vedtak 17 ble foreslått av Elisabeth 2026-11-30 etter kryssgjennomgangen av [PR #53](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/53#issuecomment-7277730341) og støttet av Miranda samme dag. Helle bekrefter i PR-en. Vedtak 18 ble foreslått av Elisabeth 2026-12-06 etter funn F-4 i den manuelle kontrollen (story 5.3), og godkjennes av gruppa i pull requesten. Vedtak 19 ble foreslått av Elisabeth i [PR #125](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/125) som svar på forslag B1 i reviewen av PR #124, implementert av Miranda og støttet av Helle i [PR #124](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/124) 2026-12-07.
 
 ## 10. Antakelser
 
@@ -567,4 +569,4 @@ Startverdiene gir stories og tester konkrete tall. Arkitekturen kan justere dem,
 - **FR-4, FR-7:** Filer er høyst 2 MB. CV-tekst og annonse er høyst 10 000 tegn hver.
 - **FR-13:** Hvert svar er høyst 1 000 tegn.
 - **FR-30:** Tidsavbruddet er 30 sekunder. Arkitekturen måler svartiden med testparene og fastsetter endelig grense, eventuelt med en lengre grense for tekstgenerering enn for analyse.
-- **§8:** Kostnadsoverslaget bygger på listepris for `gpt-5-mini`, anslått tokenbruk og ca. 11 kr per USD. Pris og modell kontrolleres ved integrasjon.
+- **§8 (revidert 09.12):** Kostnadsoverslaget bygger nå på gruppas vedtatte `gpt-6.1-terra` og dens offentlig oppgitte Standard-tekstpris, anslått tokenbruk og 11 kr per USD som **illustrasjon**. Dette er ikke faktisk prisgodkjenning eller en maksimal reservering. Modell, priser, avgifter, kontotilgang, fakturastatus og restbudsjett må kontrolleres manuelt før ekte kall.

@@ -1,13 +1,9 @@
-"""Steg 2: gap-analysen (story 2.6–2.8) og mottak av skjemaet derfra."""
+"""Steg 2: gap-analysen (story 2.6–2.8, 3.4) og mottak av skjemaet derfra."""
 
-import asyncio
-import json
 from collections.abc import Mapping
-from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-from starlette.requests import ClientDisconnect
 
 from app import application
 from app.gap_analyse import (
@@ -19,13 +15,14 @@ from app.gap_analyse import (
     normaliser_svarlinjer,
     valider_svar,
 )
+from app.routes import lagring
 from app.routes.auth import avvis_csrf
 from app.routes.pages import til_innlogging
 from app.sessions import (
     CSRF_COOKIE,
     Okt,
     Okter,
-    Svarlagring,
+    Sekvenslagring,
     csrf_gyldig,
     csrf_token,
     finn_okt,
@@ -38,20 +35,12 @@ router = APIRouter()
 SVAR_URL = "/gap-analyse/svar"
 TEKST_URL = "/tekst"  # «Lag tekst» og steg 3
 VENTER_COOKIE = "steg2_venter"
-VENTETID = 3.0
-LAGRINGSFEIL = (
-    "Endringen er ikke lagret ennå. Vent litt før du går videre eller laster siden på nytt."
-)
 _UTDATERT = "Siden er utdatert. Oppdater siden før du lagrer svarene igjen."  # JSON-svaret
 # HTML-svaret viser allerede gjeldende tilstand, og en oppdatering ville sendt det samme skjemaet
 _UTDATERT_SIDE = (
     "Siden er utdatert. Her ser du det som er lagret. Kontroller svarene og valget før du "
     "fortsetter."
 )
-
-
-class UtdatertSkjema(Exception):
-    """Skjemaet stammer fra en eldre visning eller innsending, eller har et ukjent tekstvalg."""
 
 
 def vis_steg_2(
@@ -67,11 +56,16 @@ def vis_steg_2(
     eksempelmerknad: str | None = None,
     svarfeil: UgyldigSvar | None = None,
     fokuser_overskrift: bool = False,
-    svarlagring: Svarlagring | None = None,
+    svarlagring: Sekvenslagring | None = None,
     neste_sekvens: int = 1,
     lagringsfeil: str = "",
     modellfeil: str = "",
     forsok_id: str | None = None,
+    erstatt: str = "",
+    bekreftet_erstatning: str = "",
+    endre: bool = False,
+    bekreft_visning: str = "",
+    bekreft_sekvens: int = 0,
     status: int | None = None,
 ) -> HTMLResponse:
     """Vis bare en godkjent analyse. Handlingsadresser kommer fra søknadsflyten."""
@@ -92,7 +86,7 @@ def vis_steg_2(
             "svar": normaliserte_svar,
             "demosvar": demosvar or {},
             "fokuser_overskrift": fokuser_overskrift
-            and not (svarfeil or har_feltfeil or modellfeil),
+            and not (svarfeil or har_feltfeil or modellfeil or erstatt or endre or lagringsfeil),
             "svargrense": SVARGRENSE,
             "svargrense_visning": SVARGRENSE_VISNING,
             "varselgrense": (SVARGRENSE * 9 + 9) // 10,
@@ -103,14 +97,20 @@ def vis_steg_2(
             "tekstvalg": tekstvalg,
             "eksempelmerknad": eksempelmerknad,
             "svarfeil": svarfeil,
-            # Uten manglende krav finnes det ingen svar å lagre underveis
-            "svar_url": SVAR_URL if svarlagring is not None and analyse.mangler else None,
+            "har_feltfeil": har_feltfeil,
+            # Autolagringen gjelder også tekstvalget, så den er på uten svarfelt (story 3.4)
+            "svar_url": SVAR_URL if svarlagring is not None else None,
             "svar_visning": svarlagring.visning if svarlagring is not None else None,
             "svar_sekvens": neste_sekvens,
             "lagringsfeil": lagringsfeil,
-            "lagringsmelding": LAGRINGSFEIL,
+            "lagringsmelding": lagring.LAGRINGSFEIL,
             "modellfeil": modellfeil,
             "forsok_id": forsok_id,
+            "erstatt": erstatt,
+            "bekreftet_erstatning": bekreftet_erstatning,
+            "endre": endre,
+            "bekreft_visning": bekreft_visning,
+            "bekreft_sekvens": bekreft_sekvens,
         },
         status_code=status or (422 if svarfeil else 200),
     )
@@ -129,9 +129,14 @@ def vis_okt(
     tekstvalg: str | None = None,
     modellfeil: str = "",
     forsok_id: str | None = None,
+    erstatt: str = "",
+    bekreftet_erstatning: str = "",
+    endre: bool = False,
     status: int | None = None,
 ) -> Response:
-    """Steg 2 slik økten er nå. Kalles med øktlåsen holdt."""
+    """Steg 2 slik økten er nå. Kalles med øktlåsen holdt. `endre` viser dialogen «Endre CV eller
+    annonse», bundet til svarvisningen og sekvensen som er lagret nå.
+    """
     analysert = okt.arbeid.analysert
     if analysert is None:
         return RedirectResponse("/", status_code=303)
@@ -154,6 +159,11 @@ def vis_okt(
         svarfeil=svarfeil,
         modellfeil=modellfeil,
         forsok_id=forsok_id,
+        erstatt=erstatt,
+        bekreftet_erstatning=bekreftet_erstatning,
+        endre=endre,
+        bekreft_visning=okt.arbeid.svarlagring.visning,
+        bekreft_sekvens=okt.arbeid.svarlagring.sist_lagret,
         status=status,
     )
 
@@ -170,119 +180,68 @@ def vis_ugyldig_svar(request: Request, okt: Okt, data: dict, feil: UgyldigSvar) 
     )
 
 
-def _sekvens(verdi: object) -> int:
-    if isinstance(verdi, str) and len(verdi) <= 12 and verdi.isascii() and verdi.isdecimal():
-        return int(verdi)
-    return 0
-
-
 @router.get("/gap-analyse", response_class=HTMLResponse)
 async def gap_analyse_side(request: Request) -> Response:
     """Vent kort på en innsending som nettleseren markerte før reload."""
-    okter = request.app.state.okter
-    visning, _, tall = request.cookies.get(VENTER_COOKIE, "").partition(".")
-    ventet_sekvens = _sekvens(tall)
-    loop = asyncio.get_running_loop()
-    frist = loop.time() + VENTETID
-    while True:
-        with okter.las:
-            okt = finn_okt(request)
-            if okt is None:
-                return til_innlogging()
-            if okt.arbeid.analysert is None:
-                return RedirectResponse("/", status_code=303)
-            lagring = okt.arbeid.svarlagring
-            gjenstar = frist - loop.time()
-            venter = visning == lagring.visning and ventet_sekvens > lagring.sist_mottatt
-            if not venter or gjenstar <= 0:
-                uavklart = visning == lagring.visning and ventet_sekvens > lagring.sist_lagret
-                svar = vis_okt(
-                    request,
-                    okt,
-                    neste_sekvens=max(lagring.sist_mottatt, ventet_sekvens if venter else 0) + 1,
-                    lagringsfeil=LAGRINGSFEIL if uavklart else "",
-                )
-                if not venter:
-                    svar.delete_cookie(VENTER_COOKIE, path="/gap-analyse")
-                return svar
-            endret = lagring.endret
-        try:
-            await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(endret)), gjenstar)
-        except TimeoutError:
-            pass
 
+    def hent(okt: Okt) -> Sekvenslagring | Response:
+        if okt.arbeid.analysert is None:
+            return RedirectResponse("/", status_code=303)
+        return okt.arbeid.svarlagring
 
-async def les_svar(request: Request, som_json: bool) -> dict:
-    """Motta et begrenset svarsett som JSON, eller som ordinært HTML-skjema."""
-    kropp = bytearray()
-    async for delkropp in request.stream():
-        kropp.extend(delkropp)
-        if len(kropp) > 200_000:
-            raise ValueError
-    if som_json:
-        data = json.loads(kropp)
-        if not isinstance(data, dict):
-            raise ValueError
-        return data
-    felter = dict(parse_qsl(kropp.decode(), keep_blank_values=True, max_num_fields=512))
-    return {
-        **felter,
-        "svar": {
-            navn[5:-1]: verdi
-            for navn, verdi in felter.items()
-            if navn.startswith("svar[") and navn.endswith("]")
-        },
-    }
+    return await lagring.vis_etter_lagring(
+        request,
+        cookie=VENTER_COOKIE,
+        sti="/gap-analyse",
+        hent=hent,
+        vis=lambda okt, neste_sekvens, feil: vis_okt(
+            request,
+            okt,
+            neste_sekvens=neste_sekvens,
+            lagringsfeil=feil,
+            endre="endre" in request.query_params,
+        ),
+    )
 
 
 def motta_svar(okter: Okter, okt: Okt, data: dict) -> None:
     """Sekvens- og svarkontrollen for skjemaet i steg 2. Kalles med øktlåsen holdt.
 
-    Gyldige svar og tekstvalg lagres. Samme sekvens med likt innhold er et duplikat, f.eks. et
-    dobbeltklikk uten JavaScript: det endrer ingenting og teller ikke som aktivitet.
+    Gyldige svar og tekstvalg lagres. Uten tekstvalg i innsendingen beholdes det lagrede valget.
     """
     arbeid = okt.arbeid
-    lagring = arbeid.svarlagring
-    sekvens = _sekvens(data.get("sekvens"))
-    # Uten tekstvalg i innsendingen beholdes det lagrede valget
     tekstvalg = data.get("tekstvalg", arbeid.tekstvalg)
-    innhold = (data.get("svar"), data.get("tekstvalg"))
-    duplikat = sekvens == lagring.sist_mottatt and innhold == lagring.sist_innhold
-    if (
-        arbeid.analysert is None
-        or data.get("visning") != lagring.visning
-        or tekstvalg not in TEKSTVALG
-        or not (duplikat or sekvens > lagring.sist_mottatt)
-    ):
-        raise UtdatertSkjema()
 
-    lagring.sist_mottatt = sekvens
-    lagring.sist_innhold = innhold
-    try:
-        svar = valider_svar(arbeid.analysert.analyse, data.get("svar"))
-    except UgyldigSvar:
-        lagring.varsle()
-        raise
-    if duplikat:
-        return
-    arbeid.svar = svar
-    arbeid.tekstvalg = tekstvalg
-    okter.registrer_aktivitet(okt)
-    lagring.sist_lagret = sekvens
-    lagring.varsle()
+    def bruk(svar: dict[str, str]) -> None:
+        arbeid.svar = svar
+        arbeid.tekstvalg = tekstvalg
+
+    lagring.motta(
+        okter,
+        okt,
+        arbeid.svarlagring,
+        data,
+        (data.get("svar"), data.get("tekstvalg")),
+        gyldig_naa=arbeid.analysert is not None and tekstvalg in TEKSTVALG,
+        valider=lambda: valider_svar(arbeid.analysert.analyse, data.get("svar")),
+        bruk=bruk,
+    )
 
 
 @router.post(SVAR_URL)
 async def lagre_svar(request: Request) -> Response:
     okter = request.app.state.okter
-    som_json = request.headers.get("content-type", "").split(";")[0] == "application/json"
+    som_json = lagring.er_json(request)
     okt = finn_okt(request)
     if okt is None:
         return JSONResponse({}, status_code=401) if som_json else til_innlogging()
     try:
-        data = await les_svar(request, som_json)
-    except (ValueError, RecursionError, ClientDisconnect):
-        return JSONResponse({"melding": LAGRINGSFEIL}, status_code=400)
+        data = await lagring.les_innsending(request, som_json)
+    except lagring.LESEFEIL:
+        if som_json:
+            return JSONResponse({"melding": lagring.LAGRINGSFEIL}, status_code=400)
+        # For stort eller uleselig, så CSRF-tokenet kan ikke kontrolleres
+        return avvis_csrf(request)
 
     with okter.las:
         if finn_okt(request) is not okt:
@@ -290,13 +249,13 @@ async def lagre_svar(request: Request) -> Response:
         token = data.get("csrf")
         if not isinstance(token, str) or not csrf_gyldig(request, token):
             return (
-                JSONResponse({"melding": LAGRINGSFEIL}, status_code=403)
+                JSONResponse({"melding": lagring.LAGRINGSFEIL}, status_code=403)
                 if som_json
                 else avvis_csrf(request)
             )
         try:
             motta_svar(okter, okt, data)
-        except UtdatertSkjema:
+        except lagring.UtdatertSkjema:
             if som_json:
                 return JSONResponse({"melding": _UTDATERT}, status_code=409)
             return vis_utdatert(request, okt)

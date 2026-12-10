@@ -228,6 +228,7 @@ components:
     open-mark: '{colors.mangler-merke}'
   brev-ark:
     background: '{colors.kort}'
+    border: '1.5px solid {colors.feltkant}'
     radius: '{rounded.lg}'
     typography: '{typography.brev}'
     shadow: '0 6px 18px rgba(30,26,36,.08)'
@@ -269,7 +270,7 @@ Ingen lilla og ingen grønn. Gruppa avviste begge 2026-11-23.
 
 - **Grunnflater:** `{colors.papir}` er sidebakgrunn, `{colors.kort}` er kort, bokser, handlingslinje og brevark, og `{colors.hvit}` er skrivefelt.
 - **Tekst:** `{colors.blekk}` til brødtekst og overskrifter, `{colors.dempet}` til hjelpetekst og overtitler.
-- **Skillelinjer:** `{colors.linje}` er pynt og bærer aldri informasjon alene. `{colors.feltkant}` brukes der kanten viser at noe kan fylles ut, og på vilkårsboksen.
+- **Skillelinjer:** `{colors.linje}` er pynt og bærer aldri informasjon alene. `{colors.feltkant}` brukes der kanten viser at noe kan fylles ut (også brevarket), og på vilkårsboksen.
 - **Aksent (terrakotta):** `{colors.aksent}` brukes på kursiv aksent i sideoverskriften, prikken i logoen, lenker, aktivt steg, «Du er her», valgt veksler og «Valgt». **Aldri på primær- eller sekundærknapper** (endring fra forslaget, se under).
 - **Mangler dokumentasjon:** `{colors.mangler-band}` er båndet øverst på kortet, `{colors.mangler-flate}` er svarflaten, og `{colors.mangler-merke}` er det åpne merket i huskelisten.
 - **Dokumentert:** `{colors.dok-flate}` er flisen, `{colors.dok}` er merke, hake og chip-kant.
@@ -395,7 +396,7 @@ Oppførselen står i [EXPERIENCE.md → Component Patterns](EXPERIENCE.md#compon
 | `valgkort` | To kort med **synlig radioknapp**, navn og én linje forklaring. Valgt: 3 px aksentkant, fylt radio og merket «Valgt». |
 | `sideboks` | Kortflate med tynn linje og overtittel. |
 | `huskeliste` | Punkter med skillelinjer. Gjort: fylt blå sirkel med hvit hake. Åpent: stiplet sirkel i `{colors.mangler-merke}` med `?` for krav, tom ellers. Råd: ren tekst uten sirkel. |
-| `brev-ark` | Stort redigerbart ark i kortflate med serif og rolig linjeavstand. Skiller brukerens tekst fra grensesnittet. |
+| `brev-ark` | Stort redigerbart ark i kortflate med serif, rolig linjeavstand og 1,5 px `{colors.feltkant}` (kanten viser at teksten kan redigeres; vedtatt av Helle 2026-12-01). Skiller brukerens tekst fra grensesnittet. |
 | `kildeliste` | Liste i `sideboks`: liten dempet merkelapp over hver oppføring, selve teksten i sans. |
 | `lagringsstatus` | Liten dempet tekst under feltet den gjelder. |
 | `dialog` | Midtstilt kort over mørklagt bakgrunn: tittel i sans, forklaring, `knapp-sekundar` og `knapp-primar`. |

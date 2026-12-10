@@ -3,7 +3,7 @@
 - [x] 2026-10-26 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — gruppa må bekrefte avkrysningslisten i brief.md (særlig svarfelt og tone/språk i v1) før PRD (løst 2026-10-30: alle punktene bekreftet, commit 03ef13d)
 - [x] 2026-10-18 [product-brief-oppdatering](998-2026-10-18-19-32-00-product-brief-oppdatering.md) — malen for refleksjonsnotater ligger bare i chatten fra 18.10; lagre den der du skriver notater (løst 2026-10-26: ligger i eget Word-dokument utenfor repoet)
 - [x] 2026-10-26 [testpar](997-2026-10-26-21-07-32-testpar.md) — gruppa må gå gjennom testparene og avklare politiattest-kategori og gråsoner (løst 2026-10-30: testparene godkjent av gruppa; politiattest og gråsoner flyttet til «Innspill til PRD» i addendum.md)
-- [ ] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — Elisabeth setter budsjettgrense på 100 kr i OpenAI-kontoen før betalte kall aktiveres
+- [x] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — Elisabeth setter budsjettgrense på 100 kr i OpenAI-kontoen før betalte kall aktiveres (overført 2026-12-03: vedtatt på møtet at Miranda oppretter OpenAI-kontoen og holder nøkkelen, med høyst 100 kr forhåndsbetalt og automatisk påfylling av. Kostnaden deles på tre)
 - [x] 2026-10-30 [product-brief-sammenslaing](999-2026-10-26-20-27-56-product-brief-sammenslaing.md) — lage PRD basert på den ferdige briefen (et annet gruppemedlem starter; se «Innspill til PRD» i addendum.md) (løst 2026-11-05: samlet PRD-utkast merget til main via PR #9, commit 0e289e2; ferdigstilt 2026-11-12 i PR #11)
 - [x] 2026-11-05 [prd-sammenslaing](993-2026-11-03-17-21-50-prd-sammenslaing.md) — gruppa velger bestått-kriterium mot ekte modell (PRD §9 punkt 4: A = 4/4 i tre runder, B = null oppdiktede påstander + terskel for gap-status) (løst 2026-11-07: vedtak 4, fire av fire testpar i tre runder)
 - [ ] 2026-11-05 [prd-sammenslaing](993-2026-11-03-17-21-50-prd-sammenslaing.md) — oppdatere tests/fixtures/job-applications/README.md om politiattest når PRD §9 punkt 1 er vedtatt
@@ -19,7 +19,7 @@
 - [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — overflyt ved 375 px er ikke målt på nytt for Sjekkliste-variantene (løst 2026-11-23: målt med verktoy/skjermbilder.cjs, ingen overflyt)
 - [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — Elisabeth går gjennom runde 3 (Solnedgang, Elektrisk, Bento) før commit og deling med gruppa (løst 2026-11-23: godkjent, PR #18)
 - [ ] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — Bahnschrift finnes bare på Windows; velges Elektrisk, må en nettskrift vurderes
-- [ ] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — rette `UX/helle/konsept-3/konsept.md` i samlet-forslag/README.md når PR #15 er merget
+- [x] 2026-11-23 [ux-konsepter-elisabeth](991-2026-11-22-09-38-45-ux-konsepter-elisabeth.md) — rette `UX/helle/konsept-3/konsept.md` i samlet-forslag/README.md når PR #15 er merget (rettet i PR #56 (issue #27): lenken peker nå til `../helle/konsept-3/konsept.md`)
 - [x] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa bestemmer seg for NFR-2 (mobil) og dokumenterer begrunnelsen i PRD-en (løst 2026-11-23: vedtak 15, PR #20)
 - [ ] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa vurderer de åpne spørsmålene i samlet-forslag/README.md (lime, serif, klistremerke)
 - [x] 2026-11-23 [ux-samlet-forslag](990-2026-11-23-19-30-44-ux-samlet-forslag.md) — gruppa merger PR #19 og #20 (begrunnelsen for vedtak 15 bekreftet 2026-11-23) (løst 2026-11-23: merget av Helle)
@@ -35,7 +35,7 @@
 - [x] 2026-11-25 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — akseptansekriterium i storyene: brukeren ser hvilke svar mock forstår (gjennomgang av PR #48) (løst 2026-11-26: story 2.1 og 2.8)
 - [ ] 2026-11-25 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — README-ens mappetabell (#39): testparene i `tests/fixtures/` er også appdata (FR-27)
 - [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — gruppa vedtar kuttlinjen (3.12.) og flyttingen av story 3.5 i PR #45
-- [ ] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26)
+- [x] 2026-11-26 [epics-og-stories](987-2026-11-24-13-50-11-epics-og-stories.md) — kjøre `bmad-sprint-planning` etter merge av PR #45 (#26) (løst 2026-12-03: PR #95, laget sent med ærlig merknad)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — PR «Story 1.3–1.5» fra gh-30-konto må opprettes etter push (reviewer Helle) (løst 2026-11-30: PR #53 opprettet)
 - [x] 2026-11-27 [konto-30](986-2026-11-27-12-05-00-konto-30.md) — 19 ruff-feil i Mirandas tests/testgrunnlag/kontroller.py gjør at `ruff check .` feiler på main (løst 2026-11-30: Miranda rettet i PR #57)
 - [x] 2026-11-29 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #51: Miranda løser loggkonflikten (`.logs/miranda-larsen/issues.md`) før merge (løst 2026-11-30: Miranda merget #51)
@@ -52,7 +52,7 @@
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — review og merge av #75 (aktivitet ved stegbytte); tilbakeknappen i steg 3 (#74) må få `?via=steg` (tilbakeknappen løst 2026-12-02 i 88c3c4e; venter på review fra Helle)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — slett `C:\Users\janso\backup-g66-losefiler-2026-12-01` når alt er bekreftet i orden
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — ta stilling til lokale grener `gh-35-arbeidsomrade` og `oppdater-product-brief`
-- [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din
+- [x] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — skriv 7.4 med egne ord (utkast på `refleksjon-7-4-elisabeth`), og vis meg filen din (løst 2026-12-02: alle hakeparenteser fylt inn, 0bbd3bd)
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #76 (del 1 av #39) trenger review; del 2 av #39 (README-status, begrensninger, skjermbilde) etter at #74 og #75 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — #27 lukkes når #56 er merget
 - [ ] 2026-12-01 [status-og-smapunkter-27](985-2026-11-29-21-17-00-status-og-smapunkter-27.md) — sjekk aldri ut `refleksjon-7-4-elisabeth` i OneDrive-mappen (gammel base gir igjenlatte filer); bruk eget arbeidstre utenfor OneDrive
@@ -60,3 +60,45 @@
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — avklar med gruppa hvordan #38 åpner ekte transport når #78 er merget
 - [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — PR #75 har konflikt med main etter steg 3 og må rebases (løst 2026-12-02: merget main inn, 5bdaa41)
 - [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — kjør `git worktree prune` for rest i .git/worktrees/pr78
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — #80 (story 5.1) trenger review fra Helle og merge
+- [ ] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.2 (nettlesertest med kopiering) venter på #77
+- [x] 2026-12-02 [kjerneflyt-tester-37](983-2026-12-02-10-04-56-kjerneflyt-tester-37.md) — story 5.3 (manuell kontroll av tastatur, skjermleser og bredder) gjenstår; avklar fordelingen med Helle (løst 2026-12-06: M-1–M-19 i #114, rettinger i #134 og #135)
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #77: ventLenke i steg_3.js og steg_2-lagring.js må sammenligne stien (?via=steg fra #75), og tilbakelenken i steg 3 kolliderer med #75; review postet 2026-12-02, venter på Helle
+- [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — story 5.3: kontroller manuelt at stegbytte venter på lagring i steg 2 og 3 (løst 2026-12-06: M-18 og M-19 OK)
+- [x] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom utkastene i 2.2–2.4, 3.1 og 3.3 (lokalt på refleksjon-7-4-elisabeth, 6a40d98) (løst 2026-12-06: gjennomgått i #86, liste i 973-loggen)
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — avklar med Miranda å merge #16 som arbeidsutkast, så Elisabeths del kan gå som PR mot main
+- [x] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — les gjennom hele 7.4 (ca. 1350 ord), stryk gjentakelser og fjern UTKAST-merket; avklar sidegrensen (#41) (løst 2026-12-08: grensen er 3 000–5 000 ord, se [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md))
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — lukk #35 når #75 og #77 er merget
+- [x] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — #56: ny ordlyd om T-8 i tests/fixtures/job-applications/README.md etter Mirandas review (løst 2026-12-02: c1b5563, venter på ny review)
+- [ ] 2026-12-02 [review-pr78-api](984-2026-12-02-09-31-32-review-pr78-api.md) — refleksjonsrapporten: se Mirandas #85 og #86 før PR fra refleksjon-7-4-elisabeth
+- [ ] 2026-12-02 [refleksjonsrapport-fellesdeler](982-2026-12-02-10-39-18-refleksjonsrapport-fellesdeler.md) — etter møtet 3.12: legg Elisabeths 7.4 (kortet til avtalt ordgrense) og hullene i 2.2, fase 3, 3.1/3.3 og 3.2 kort oppå Mirandas #86; ikke PR med dagens fellesdeler
+- [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — dokumenter vedtaket om ekte modell i issue #38 og i kuttlinjen i epics.md (løst 2026-12-03: kommentar i #38, PR #92)
+- [x] 2026-12-03 [mote-3-12-ekte-modell](981-2026-12-03-10-27-00-mote-3-12-ekte-modell.md) — før Helles fire småpunkter fra reviewen av #75 inn i deferred-work.md og planen for story 5.3 (løst 2026-12-03: PR #92 og arbeidsfordelingen)
+- [x] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — kopiering og T-10 i steg 3 i nettlesertestene (oppfølgings-PR etter #77) (løst 2026-12-03: PR #100, venter på review fra Helle)
+- [x] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — lukk #35 (#75 og #77 er merget) (løst 2026-12-03)
+- [ ] 2026-12-03 [nettlesertest-5-2](980-2026-12-03-11-42-49-nettlesertest-5-2.md) — avklar eier av story 3.5 (epics: Elisabeth/#35, arbeidsfordeling: Helle)
+- [ ] 2026-12-03 [readme-del-2](979-2026-12-03-15-07-36-readme-del-2.md) — oppdater README med resultatet fra #38 (ekte modell) når kjøringen er gjort
+- [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — løs konfliktene i #100 og #103 når #97 og #102 er merget (løst 2026-12-03: 6d52d31 og 78f83c7)
+- [x] 2026-12-03 [review-pr102](978-2026-12-03-15-16-58-review-pr102.md) — når #100 og #103 er merget: rett «selve kopieringen i nettleseren er manuell» i README (rettet i #103, 14335b9)
+- [x] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — flytt hotmail-adressen fra GitHub-kontoen Elisabethkorlien til Eli1409 (Settings → Emails) og bekreft den, så gamle commits telles riktig (gjort 2026-12-03: Elisabethkorlien er slettet, og stikkprøver fra 18.10 til 3.12 er koblet til Eli1409)
+- [ ] 2026-12-03 [sluttsjekk-runde-1](977-2026-12-03-15-54-42-sluttsjekk-runde-1.md) — gruppa avgjør om de 69 mergede grenene skal slettes (#42)
+- [x] 2026-12-03 [story-5-3-forhandssjekk](976-2026-12-03-16-18-06-story-5-3-forhandssjekk.md) — gjennomfør M-1–M-19 i testrapporten (tastatur, Narrator, bredder), før inn resultatet i #114 og ta PR-en ut av utkast (løst 2026-12-06: f27ee7e i #114)
+- [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — gjenta M-1–M-4 i Edge eller Chrome (ikke i nettleserpanelet i Claude-appen), og fullfør M-5–M-19 i #114 (løst 2026-12-06: OK i Edge 157)
+- [ ] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — F-1: følg opp review av #118 (epics 4.4, komponentside, NFR-3), og marker F-1 som rettet i #114 etter merge
+- [x] 2026-12-04 [merge-readme-og-5-3](975-2026-12-04-22-03-18-merge-readme-og-5-3.md) — ny review av #99 når testene sjekker vert, TLS og frist (godkjent 2026-12-06)
+- [x] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — sett 5.4 til done i sprint-status.yaml (#39 er lukket) (i PR #131)
+- [ ] 2026-12-06 [merge-og-review-pr99](974-2026-12-06-08-22-39-merge-og-review-pr99.md) — få gruppa til å bekrefte personvernvalget for #124 (tre [Decision]-punkter i #125), og før det inn som beslutning
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — før F-2/F-3 (etter #134), F-4 (etter #135) og F-1 (etter #118) som rettet i testrapporten, og ta #114 ut av utkast
+- [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — løs konflikten i deferred-work.md mellom #134 og #135 (løst 2026-12-06)
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kryss av kildekontroll-punktet i deferred-work.md når #136 er merget
+- [ ] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — kontroller med Skjermleser at meldingen om utløpt økt leses opp på innloggingssiden
+- [x] 2026-12-06 [story-5-3-manuell-kontroll-og-rettinger](973-2026-12-06-10-57-15-story-5-3-manuell-kontroll-og-rettinger.md) — refleksjonsrapporten: eget designbidrag i 2.2, ny 3.2 (samarbeid), og eksemplene F-2–F-4 i 3.3/4.2 (etter merge av #86) (løst 2026-12-08: 2.2 og 3.3 i `3bc6cac`; 3.2 er ført som nytt punkt, se [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md))
+- [x] 2026-12-08 [review-pr137](971-2026-12-08-18-14-56-review-pr137.md) — #134 og #136 har ventet på Miranda siden 6.12; vurder å be Helle ta #134 (løst 2026-12-09: Miranda godkjente begge; #136 og #143 merget av Miranda, #134 merget i cf932c1)
+- [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — gruppa avgjør hvordan rapporten kortes ned til 5 000 ord (beregnet ca. 5 800)
+- [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — skriv 2–3 setninger i 3.2 (arbeidsfordeling, review-regelen og ventetid på review)
+- [ ] 2026-12-08 [sprint-status-og-refleksjon](970-2026-12-08-18-42-59-sprint-status-og-refleksjon.md) — sett Elisabeths deler inn i fellesfilen etter sammenligningen når #86 er merget
+- [ ] 2026-12-09 [review-pr154](969-2026-12-09-10-26-24-review-pr154.md) — Helles installasjonstest runde 2 (#40) må bekrefte at README holder etter #154
+- [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — ny review av #118 (F-1) (løst 2026-12-09: godkjent)
+- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — når #118 er merget: før F-1 som rettet i testrapporten og ta #114 ut av utkast
+- [x] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — review av #138, #147, #152 og #153 (#38) før `gpt-5-mini` stenges 11.12.; kan fordeles med Helle (løst 2026-12-09: #147 endringer bedt om; #138, #152 og #153 godkjent)
+- [ ] 2026-12-09 [merge-og-ventende-reviews](967-2026-12-09-10-39-29-merge-og-ventende-reviews.md) — gruppa bestemmer om #38 kjøres før 11.12.; hvis ikke, må PRD §8 (vedtak 4) få et dokumentert avvik, og PRD og README må si at modulene for ekte kjøring er forberedelse til senere (ellers død kode, kriterium 5)

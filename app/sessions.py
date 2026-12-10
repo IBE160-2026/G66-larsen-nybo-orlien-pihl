@@ -52,8 +52,10 @@ class LagetTekst:
 
 
 @dataclass(repr=False)
-class Svarlagring:
-    """Ordner komplette svarsett i én visning. Endres bare under øktlåsen."""
+class Sekvenslagring:
+    """Ordner komplette innsendinger i én visning, for svarene og for teksten. Endres bare under
+    øktlåsen.
+    """
 
     visning: str = field(default_factory=lambda: secrets.token_urlsafe(16))
     sist_mottatt: int = 0
@@ -80,10 +82,15 @@ class Arbeidsomrade:
     eksempelstatus: Literal["", "spor", "lagt-inn"] = ""
     fokus: str = ""  # det som får fokus ved neste visning, én gang: et felt eller overskriften
     analysert: Analysert | None = None
+    # Grunnlaget analysen ble forkastet fra. Uendret grunnlag gir ikke ny analyse (FR-21).
+    forkastet_grunnlag: Modellgrunnlag | None = None
     svar: dict[str, str] = field(default_factory=dict)
-    svarlagring: Svarlagring = field(default_factory=Svarlagring)
+    svarlagring: Sekvenslagring = field(default_factory=Sekvenslagring)
     tekstvalg: Tekstvalg = STANDARDVALG
     tekst: LagetTekst | None = None
+    # Brukerens redigering av `tekst.resultat.tekst`, ellers None. Den genererte teksten er urørt.
+    redigert: str | None = None
+    tekstlagring: Sekvenslagring = field(default_factory=Sekvenslagring)  # ny for hver ny tekst
 
 
 @dataclass(repr=False)
@@ -93,6 +100,8 @@ class Okt:
     sist_aktiv: float
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     arbeid: Arbeidsomrade = field(default_factory=Arbeidsomrade)
+    leverandor_bekreftet: bool = False
+    leverandorgrunnlag: tuple[int, bytes] | None = None
     revisjon: int = 0  # øker når inndata endres og bekreftes
     mottatte_steg_1_post: int = 0
     siste_gyldige_steg_1_post: int = 0
@@ -176,6 +185,7 @@ class Okter:
             operasjon.ugyldiggjor()  # et senere svar publiseres ikke
         okt.operasjoner.clear()
         okt.arbeid.svarlagring.varsle()
+        okt.arbeid.tekstlagring.varsle()
         okt.arbeid = Arbeidsomrade()  # slipp referansene til dataene
         if utlopt:
             self._utlopte[okt_id] = None

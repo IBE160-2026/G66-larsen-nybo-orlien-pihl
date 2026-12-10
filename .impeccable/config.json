@@ -1,0 +1,89 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/color-themes-1-feilfarge.html"
+        ],
+        "createdAt": "2026-11-25T18:18:55.062Z",
+        "reason": "user confirmed: the group chose the combined design proposal with the paper background #F6F1E8"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/design-directions-2-overskrifter.html"
+        ],
+        "createdAt": "2026-11-25T18:37:15.976Z",
+        "reason": "user confirmed: the group chose the combined design proposal with the paper background #F6F1E8"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/design-directions-3-klistremerke.html"
+        ],
+        "createdAt": "2026-11-25T18:42:00.254Z",
+        "reason": "user confirmed: the group chose the combined design proposal with the paper background #F6F1E8"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui\",system-ui,sans-serif",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/color-themes-1-feilfarge.html"
+        ],
+        "createdAt": "2026-11-25T19:14:21.289Z",
+        "reason": "Claude: false positive, shorter form of the documented stack \"Segoe UI\", system-ui, sans-serif in a pre-decision comparison page"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui\",system-ui,sans-serif",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/design-directions-2-overskrifter.html"
+        ],
+        "createdAt": "2026-11-25T19:14:21.604Z",
+        "reason": "Claude: false positive, shorter form of the documented stack \"Segoe UI\", system-ui, sans-serif in a pre-decision comparison page"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui\",system-ui,sans-serif",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/.working/design-directions-3-klistremerke.html"
+        ],
+        "createdAt": "2026-11-25T19:14:21.926Z",
+        "reason": "Claude: false positive, shorter form of the documented stack \"Segoe UI\", system-ui, sans-serif in a pre-decision comparison page"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/mockups/steg-2-1024.html"
+        ],
+        "createdAt": "2026-11-25T19:14:22.242Z",
+        "reason": "user confirmed: the group chose the combined design proposal with the paper background #F6F1E8"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "_bmad-output/planning-artifacts/ux-designs/ux-supersoker-2026-11-25/mockups/steg-2-1024.html"
+        ],
+        "createdAt": "2026-11-25T19:14:22.549Z",
+        "reason": "Claude: false positive, page heading is 46px in a span inside h1, above requirement title 26px, section 24px, tile title 18px and body 16px; checked on screenshot"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "app/templates/base.html"
+        ],
+        "createdAt": "2026-11-26T12:31:30.355Z",
+        "reason": "user confirmed: the group chose the combined design proposal with the paper background #F6F1E8; DESIGN.md governs, as stated in the approved spec for #28"
+      }
+    ]
+  }
+}
