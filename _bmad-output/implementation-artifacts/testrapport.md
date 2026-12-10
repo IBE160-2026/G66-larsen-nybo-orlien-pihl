@@ -321,8 +321,12 @@ Ingen feil i appen ble funnet.
 
 Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekall av testpar 1 mot `gpt-6.1-terra`, kjørt med `app/ett_ekte_kall_cli.py` utenom appen. Fristen er 11.12.2026 kl. 20.
 
-**Resultat:** fylles inn av Miranda etter kallet, eller etter fristen dersom kallet ikke er kjørt. Ved kall: dato, modell-ID, app- og testparversjon, vurdering mot fasiten (T-2) og avvik, uten CV-tekst eller modellsvar ut over det som trengs for å vise avvik.
+**Status 10.12.2026: Ikke kjørt.** Dette er dokumentasjon av forberedelser, **ikke** et godkjent ekte modellsvar. Helle og Elisabeth har godkjent høyst ett kontrollert kall i #38. Den separate CLI-en i #160 er godkjent og merget; Miranda kjørte lokale offline-tester på `main` `c1bace5`: **1005 bestått, 9 forventede Windows-hopp, 0 feil**, Ruff check/format bestått. Begge fiktive testfiler er manuelt gjennomgått, lokal privat kontrollfil er opprettet, `.env` er Git-ignorert, og sperret `--sjekk` er demonstrert. Modell `gpt-6.1-terra` (Standard) er synlig i Playground, men et ekte kall er ennå ikke verifisert.
+
+**Resultat etter eventuelt kall – skal utfylles med faktisk bevis:** tidspunkt, modell-ID, app-/prompt-/testparversjon, T-2-fasitvurdering (krav-ID, status, sitatens relevans), avvik og OpenAI-/Teams-avstemt faktisk forbruk. Ikke legg inn CV, nøkkel eller leverandørens råsvar. Dersom kallet ikke er kjørt og dokumentert innen fredag 11.12 kl. 20, dokumenteres alternativ B (ingen ekte kjøring).
 
 ## Kostnader
 
-Ingen betalte kall er gjort. Oppsummeringen fra Teams-oversikten føres her etter story 4.5.
+**Avstemt forhåndskjøp (10.12.2026):** 5,00 USD API-kreditt + 1,25 USD norsk mva. = **6,25 USD betalt** 04.12.2026 til OpenAI OpCo, faktura `5QHDQJP5-0001`, samme transaksjon som **63,40 NOK** på Nordea og i Teams-fanen «Utlegg». Ikke før beløpet dobbelt ved senere forbruk av allerede betalt kreditt.
+
+**Leverandørvisning per kontrollen 10.12:** Supersøker hadde **0,00 USD registrert API-modellforbruk** i perioden 4.–10.12, **5,00 USD tilgjengelig forhåndsbetalt saldo**, automatisk påfylling OFF. `PILOT-38-1` er foreløpig en **planlagt og ikke gjennomført** kjøring i Teams; ingen dokumentert live-reservasjon er brukt. Lokal, konservativ beregning for høyst ett kall er **366 øre (3,66 kr)** basert på foreløpig kurs/avgiftsfaktor, **ikke** faktisk belastning eller leverandørbekreftet sluttkostnad. Endelig priskontroll, eventuell uavklart leverandøreksponering og faktisk forbruk skal avstemmes før/etter live-forsøket. Ingen betalte modellkall er dokumentert per denne oppdateringen.
