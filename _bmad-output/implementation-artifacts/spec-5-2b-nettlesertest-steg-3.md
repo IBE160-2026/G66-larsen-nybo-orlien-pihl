@@ -31,7 +31,7 @@ Utvid `HoldLagring` i `tests_nettleser/conftest.py` så den kan holde `POST /tek
 - Kopiering sperret: `navigator.clipboard.writeText` erstattes med en som avvises (`NotAllowedError`) via et init-skript. Det er deterministisk, i motsetning til å stole på nettleserens standardtillatelser.
 - Mutasjoner (hver tilbakestilt, `app/` uendret): uten `hakAv(true)` feiler kopieringstesten, uten `felt.select()` feiler testen for sperret kopiering, og uten cookien `steg3_venter` i `lagring.js` feiler T-10 i steg 3.
 - README, testrapporten og `deferred-work.md` (statuslinje på oppføringen fra 5.2) er oppdatert.
-- Etter gjennomgangen: mutasjonen for T-10 i steg 3 er byttet til et feil cookienavn i `steg_3.js`, så den treffer bare steg 3. Testen for sperret kopiering dekker Ctrl+C, og kopieringstesten dekker at en endring åpner punktet igjen. Hver av de tre mutasjonene slår nå ut nøyaktig én test. 7 av 7 nettlesertester består.
+- Etter gjennomgangen: mutasjonen for T-10 i steg 3 er byttet til et feil cookienavn i `steg_3.js`, så den treffer bare steg 3. Testen for sperret kopiering dekker Ctrl+C, og kopieringstesten dekker at en endring åpner punktet igjen. Hver av de tre mutasjonene slår nå ut nøyaktig én test. 9 av 9 nettlesertester består (medregnet de to dialogtestene fra story 3.4, #34).
 
 ## Review Triage Log
 
