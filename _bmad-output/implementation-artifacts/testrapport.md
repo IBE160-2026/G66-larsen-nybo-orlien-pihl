@@ -306,10 +306,10 @@ Ingen feil i appen ble funnet.
 ### Etter testen
 
 - [x] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter. Runde 1: tidene ble ikke notert. Runde 2: appen kjørte etter ca. 3 min, med installasjon av uv. Grensen gjelder tiden til appen kjører. De valgfrie testene kommer i tillegg.
-- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
+- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest. Merknad 10.12.2026: laveste versjoner av uv og Node er ikke prøvd. README sier «prøvd med», ikke «krever», og det stemmer med det som er testet (uv 0.8.23 og 0.13.13, Node 22 og v26.7.0).
 - [x] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: rettet i PR #159 (#158).
 - [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
-- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026. Begge lukkes når PR-en med denne oppdateringen er merget.
+- [x] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026, og begge ble lukket samme dag da PR #162 ble merget.
 
 **Gjentak etter retting**
 

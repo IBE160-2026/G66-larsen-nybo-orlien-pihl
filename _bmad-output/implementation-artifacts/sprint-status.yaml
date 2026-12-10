@@ -67,12 +67,12 @@
 #   4-5-ekte-modell-mot-fasit-med-testrapport: #38, planlagt 8.–11.12; sperret CLI for ett kontrollert kall i PR #160 (ingen ekte kall ennå)
 #   5-1-automatiske-tester-av-kjerneflyten-i-mock: PR #80
 #   5-2-nettlesertest-av-kjerneflyten: PR #94; kopiering og T-10 i steg 3 i PR #100
-#   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: M-1–M-19 i PR #114; funn F-1–F-4 rettet i #118, #134 og #135
+#   5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: M-1–M-19 i PR #114; funn F-1–F-4 rettet i #118, #134 og #135; satt til done 10.12.2026
 #   5-4-komplett-readme: del 1 i PR #76; del 2 i PR #103 (merget 06.12.2026)
 #   5-5-installasjonstest-på-en-annen-pc: runde 1 i PR #150 (avvik A1, rettet i #154); runde 2 09.12.2026 på bebdbb9, bestått med avvik A2 og merknadene M1 og M2 (PR #157); A2/M1/M2 rettet i PR #159 og kontrollert av Helle 10.12.2026
 
 generated: 12-03-2026 11:49
-last_updated: 12-10-2026 12:30
+last_updated: 12-10-2026 19:30
 project: Supersøker
 project_key: NOKEY
 tracking_system: file-system
@@ -120,7 +120,7 @@ development_status:
   epic-5: in-progress
   5-1-automatiske-tester-av-kjerneflyten-i-mock: done
   5-2-nettlesertest-av-kjerneflyten: done
-  5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: review
+  5-3-manuell-kontroll-av-tilgjengelighet-og-bredder: done
   5-4-komplett-readme: done
   5-5-installasjonstest-på-en-annen-pc: done
   5-6-sluttsjekk-mot-sensorveiledningen: backlog
