@@ -100,7 +100,7 @@ Kodegjennomgang av PR #124 (`miranda-38-cv-personvern`, e26ff4d), 2026-12-05. Fi
 - [x] [Review][Defer] Navn med bare telefonlinje og uten CV-tittel blir ikke gjenkjent, og navnet sendes [app/models/api.py:124] — deferred: finnes også på main
 - [x] [Review][Defer] Kontaktformater som ikke fanges: telefonnummer uten etikett, adresse uten komma eller over to linjer, `Tel`, `Mob.`, `Fødselsnummer` uten kolon, `CV – Ola Nordmann`, og navn skrevet med annen kasus i brødteksten [app/models/api.py:47] — deferred: finnes også på main
 - [x] [Review][Defer] Kvadratisk backtracking i `_POSTADRESSE`: omtrent 3,4 s for 10 000 sifre [app/models/api.py:52] — deferred: finnes også på main (målt 3,45 s mot 3,44 s)
-- [x] [Review][Defer] Den tidligere manglende beslutningsbegrunnelsen er nå ført under B1 ovenfor, med referanse til Elisabeths forslag i #125 og Helles review av #124. Følg opp i endelig arkitektur/PRD dersom gruppa krever oppdatert beslutningslogg.
+- [x] [Review][Defer] Den tidligere manglende beslutningsbegrunnelsen er nå ført under B1 ovenfor, med referanse til Elisabeths forslag i #125 og Helles review av #124. Ført som vedtak 19 i PRD §9, med henvisning fra AD-5 og risikotabellen i arkitekturen (2026-12-10).
 
 ### Oppfølging av Helles review 7. desember – nye funn (PR #124)
 
