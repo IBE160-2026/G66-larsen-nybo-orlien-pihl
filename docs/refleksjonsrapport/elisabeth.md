@@ -30,7 +30,7 @@
 - Status ved levering: se beslutningen om ekte modell i #38.
 
 **Skriv her:**
-Vi har utviklet supersøker for studenter og unge jobbsøkere med lite jobberfaring. Den skal hjelpe brukeren med å sammenligne egen erfaring med stillingsannonse og skrive søknadstekst. Det som skiller denne appen fra å spørre ChatGPT er at den peker ut hvilke krav CV-en ikke dokumenterer, og gir søkeren mulighet til å fylle inn manuelt hvis hun likevel har erfaringen. Det var også viktig for oss i utviklingen at appen plukker opp hva som faktisk mangler, sånn at det ikke står at et krav er dekket når det egentlig ikke er det.
+Vi har utviklet supersøker for studenter og unge jobbsøkere med lite jobberfaring. Den skal hjelpe brukeren med å sammenligne egen erfaring med stillingsannonse og skrive søknadstekst. Det som skiller denne appen fra å spørre for eksempel ChatGPT er at den peker ut hvilke krav fra stillingsannonsene CV-en ikke dokumenterer, og gir søkeren mulighet til å fylle inn manuelt hvis hun eller han likevel har erfaringen. Det var også viktig for oss i utviklingen at appen plukker opp hva som faktisk mangler, sånn at det ikke står at et krav er dekket når det egentlig ikke er det.
 
 
 ### 2.2 Arbeidsmetodikk
@@ -51,7 +51,7 @@ Vi startet hver for oss og hadde egentlig ikke blitt enige om noe særlig oppgav
 
 Vi har jobbet i GitHub på egne brancher der alle endringene har gått inn i main gjennom en pull request som en annen i gruppa har gått gjennom. Vi har vært nøye på at branchene får review av et gruppemedlem som ikke har laget den før den kan godkjennes og merges. Dette har fungert som et sikkerhetsnett, men har også til tider ført til litt venting da man ikke kommer så langt på egen hånd uten at noen andre er inne og godkjenner jobben så man kan gå videre.
 
-Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet med product brief, PRD, UX, arkitektur, stories og sprint-status. Det har hjulpet veldig, og vi har brukt f.eks. PRD flere ganger senere i byggingen da det har kommet opp spørsmål om hvordan vi vil ha det for å ta avgjørelser. 
+Vi har også brukt BMAD-rammeverket som har gitt oss rekkefølgen på prosjektet med product brief, PRD, UX, arkitektur, stories og sprint-status. Det har hjulpet veldig, og vi har brukt f.eks. PRD'en flere ganger senere i byggingen da det har kommet opp spørsmål om hvordan vi vil ha det for å ta avgjørelser. 
 
 
 ### 2.3 Teknologi og verktøy
@@ -188,6 +188,8 @@ Alt i alt synes jeg samarbeidet har gått veldig bra. Vi har hatt en god arbeids
 - KI endret anbefaling: i #38 anbefalte KI først B (ingen ekte kjøring). Da du spurte hva som gir best karakter, ble det A med tidsgrense. Du sjekket selv om forslaget brøt med PRD-en (begge gjorde det), og gjorde det til din stemme (kommentar i #38, 9.12.).
 
 **Skriv her:**
+
+En av de KI-spesifikke utfordringene jeg har tenkt mest på, er at spørsmålene jeg stiller, ser ut til å styre svaret jeg får når jeg ber KI-en om hjelp til å ta et valg jeg er usikker på. Et eksempel er da KI-en skiftet anbefaling i #38. Først anbefalte den B, som var minst arbeid. Men da jeg spurte hva den anbefalte hvis jeg ville ha best mulig karakter, svarte den A, som absolutt ga mest arbeid. Jeg er litt redd for at den alltid vil anbefale det alternativet som krever mest arbeid når spørsmålet handler om karakter, fordi den tenker at mer arbeid gir bedre resultat. Derfor spurte jeg også hva som var i tråd med PRD-en, men etter den sjekken anbefalte den fortsatt A. Vi valgte A, og testen med ekte språkmodell ga det resultatet vi håpet på. Likevel har jeg lært å stille flere spørsmål fra ulike vinkler før jeg stoler på en anbefaling, og å la gruppa ta den endelige beslutningen.
 
 
 
