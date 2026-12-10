@@ -2,13 +2,13 @@
 title: Endringsforslag – ekte modell (story 4.5, #38)
 date: 2026-12-10
 author: Elisabeth (med Claude Code, bmad-correct-course)
-status: ført inn 10.12.2026 med tekst som gjelder begge utfall; resultatet i testrapporten fylles inn etter kallet eller stoppen 11.12. kl. 20
+status: alternativ A gjennomført 10.12.2026; faktisk utfall, test og kostnad dokumentert i PR #167
 scope: moderat (vedtak i PRD, story og dokumentasjon; ingen ny kode)
 ---
 
 # Endringsforslag: ekte modell før fristen (story 4.5, #38)
 
-Forslaget er laget **før** utfallet av #38 er kjent. Del 4 viste først tekst for **variant A** (ett kontrollert analysekall er kjørt og dokumentert) og **variant B** (ingen ekte kjøring). Ved innføringen 10.12. ble det valgt tekst som stemmer for begge utfall («høyst ett kontrollert analysekall … utfallet står i testrapporten»), så endringene kunne gjøres med en gang i stedet for å vente til fredag. Bare resultatet i testrapporten avhenger av utfallet. Variantene står under som grunnlag.
+Forslaget ble opprinnelig utformet **før** utfallet av #38 var kjent. Gruppa valgte **variant A**, og Miranda gjennomførte ett kontrollert ekte analysekall av fiktivt testpar P01 den **10.12.2026**. **T-2 ble manuelt vurdert bestått (4/4)** ut fra terminalsvaret; rått modellsvar er ikke lagret som Git-artefakt. OpenAI Analytics viste **1 forespørsel, 987 tokens og 0,0021 USD**. Den interne kjøringsloggen fører **0,03 NOK**, avrundet opp med prosjektets testkurs 11 NOK/USD; den sluttavstemte Excel-kopien ble bekreftet lastet opp i Teams. PR #167 dokumenterer resultatet. Variant B under er beholdt kun som historisk alternativ, **ikke valgt**.
 
 ## 1. Problemet
 
@@ -58,7 +58,7 @@ PRD §8 (vedtak 4) krever at alle fire testparene består mot ekte modell i tre 
 
 Etter tabellen, i avsnittet om hvem som besluttet (begge varianter):
 
-> Vedtak 20 ble tatt av hele gruppa i [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38) 10.12.2026 (alternativ A med stopp 11.12. kl. 20, ellers B), etter forslag fra Elisabeth. Utfallet ble [A/B].
+> Vedtak 20 ble tatt av hele gruppa i [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38) 10.12.2026 (alternativ A med stopp 11.12. kl. 20, ellers B), etter forslag fra Elisabeth. Utfallet ble **A**: ett kontrollert analysekall gjennomført 10.12.2026; T-2 4/4 og registrert modellkostnad 0,0021 USD (0,03 NOK i prosjektets avstemming).
 
 Vedtak 4 i tabellen får tillegget: «Endret ved vedtak 20».
 
@@ -68,9 +68,9 @@ GAMMELT (første setning):
 > **Akseptansekrav for ekte modell:** Fire av fire testpar skal bestås i tre påfølgende runder, med begge omskrivingsvalg per par.
 
 NYTT (setningen beholdes, og et nytt avsnitt legges til):
-> **Status ved innlevering (vedtak 20):** Akseptansekravet er ikke nådd. [A: Ett analysekall av testpar 1 er kjørt og vurdert mot fasiten, se testrapporten.] [B: Ingen ekte modellkall er kjørt.] Kravet står som mål for trinn 2.
+> **Status ved innlevering (vedtak 20):** Akseptansekravet er ikke nådd. Ett analysekall av testpar 1 ble kjørt 10.12.2026 og vurdert mot fasiten (T-2: 4/4), se testrapporten. Kravet står som mål for trinn 2.
 
-Kostnadsoverslaget beholdes, med tillegg: «[A: Faktisk kostnad for det ene kallet: [X] kr, avstemt mot OpenAI [dato].] [B: Ingen kostnad utover API-kreditten på 63,40 kr.]»
+Kostnadsoverslaget beholdes, med tillegg: «OpenAI Analytics viste 0,0021 USD i registrert forbruk 10.12.2026. I kjøringsloggen er dette konservativt omregnet og avrundet til 0,03 kr med prosjektkurs 11 NOK/USD. Dette er forbruk av allerede kjøpt kreditt, ikke en ekstra bankbetaling.»
 
 ### 4.3 PRD NFR-8
 
@@ -82,7 +82,7 @@ NYTT: setningen beholdes, med tillegg: «I v1 er dette avgrenset ved vedtak 20.�
 ### 4.4 PRD FR-29
 
 Tillegg under «Konsekvenser»:
-> - I v1 kan API-modus velges i konfigurasjonen, men den stopper før betalte kall med meldingen «API-modus er ikke åpnet for betalte kall ennå» (vedtak 20). [A: Det ene ekte kallet ble kjørt utenom appen, via CLI-en i `app/ett_ekte_kall_cli.py`.]
+> - I v1 kan API-modus velges i konfigurasjonen, men den stopper før betalte kall med meldingen «API-modus er ikke åpnet for betalte kall ennå» (vedtak 20). Det ene ekte kallet ble kjørt 10.12.2026 utenom appen via CLI-en i `app/ett_ekte_kall_cli.py`.
 
 ### 4.5 PRD §7.3
 
@@ -90,7 +90,7 @@ GAMMELT:
 > - Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr.
 
 NYTT:
-> - Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr. *(Avgrenset i v1 ved vedtak 20: [A: én analyse av testpar 1] [B: ikke kjørt].)*
+> - Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr. *(Avgrenset i v1 ved vedtak 20: én gjennomført analyse av testpar 1, T-2 4/4.)*
 
 ### 4.6 Story 4.5 i `epics.md`
 
@@ -119,26 +119,26 @@ Tittel og brukerhistorie beholdes. Akseptansekriteriene byttes ut. De opprinneli
 > **Så** er avviket beskrevet og begrunnet i vedtak 20
 > **Og** API-modulene er beskrevet som forberedelse, testet med simulert leverandør
 
-`sprint-status.yaml`: 4.5 → `done` med kommentar «avgrenset ved vedtak 20 (PR #[nr])».
+`sprint-status.yaml`: 4.5 → `done` med kommentar «avgrenset ved vedtak 20 (PR #167)».
 
 ### 4.7 Arkitektur (`ARCHITECTURE-SPINE.md`)
 
-AD-6 viser til testing i #36 og #38. Ny setning sist i AD-6: «I v1 er kjøringen mot ekte modell avgrenset ved PRD-vedtak 20: [A: ett analysekall av testpar 1 via CLI-en] [B: ingen ekte kall].» Ny linje i `.memlog.md`.
+AD-6 viser til testing i #36 og #38. Ny setning sist i AD-6: «I v1 er kjøringen mot ekte modell avgrenset ved PRD-vedtak 20: ett analysekall av testpar 1 utført 10.12.2026 via CLI-en.» Ny linje i `.memlog.md`.
 
 ### 4.8 README
 
-- «Status 2026-12-04» → «Status [dato]», uten «planlagt 8.–11.12». [A: «Ett kontrollert analysekall av testpar 1 er kjørt mot ekte modell, se testrapporten.»] [B: «Ingen ekte modellkall er kjørt (vedtak 20).»]
+- «Status 2026-12-04» → «Status 2026-12-10», uten «planlagt 8.–11.12». «Ett kontrollert analysekall av testpar 1 er kjørt mot ekte modell, se testrapporten.»
 - «Modellstatus per 8. desember» og avsnittet om API-modus: samme oppdatering. «Ekte kall åpnes først i kjøringen mot ekte modell (#38)» erstattes med en henvisning til vedtak 20.
 
 ### 4.9 Testrapport
 
-Ny del «Story 4.5: ekte modell» med enten resultatet av kallet (A) eller kort begrunnelse (B), og oppdatert «Kostnader».
+Ny del «Story 4.5: ekte modell» med faktisk resultat av variant A, T-2-fasit og registrert kostnad, og oppdatert «Kostnader».
 
 ## 5. Overlevering
 
 - **Omfang:** moderat. Dokumentasjon i PRD, epics, arkitektur, README og testrapport. Ingen ny kode.
 - **Ansvar:**
-  - **Miranda:** utfallet av kallet, testrapporten og kostnadene (variant A). Lukk eller flytt #147.
+  - **Miranda:** gjennomførte ett kall, dokumenterte T-2, testrapport og økonomi (variant A). Testhjelperen fra #147 ligger i `tests/` etter review og er allerede merget; ingen ny flytting.
   - **Elisabeth:** har ført inn vedtak 20 og endringene i 4.1–4.8 i én PR 10.12., med Helle og Miranda som reviewere. Oppdaterer `sprint-status.yaml` for 4.5 når #162 er merget, siden begge endrer samme linje.
   - **Helle:** review, og kontroll i sluttsjekk runde 2 (lørdag 12.12.).
-- **Ferdig når:** vedtak 20 står i PRD-en med henvisning til #38, story 4.5 og `sprint-status.yaml` stemmer med det som ble gjort, ingen statuslinje i README eller arkitekturen sier «planlagt», og #38 er lukket med lenke til PR-en.
+- **Ferdig når:** vedtak 20 står i PRD-en med henvisning til #38, story 4.5 og `sprint-status.yaml` stemmer med det som ble gjort, ingen statuslinje i README eller arkitekturen sier «planlagt», og #38 lukkes etter PR-review og merge med lenke til PR-en.
