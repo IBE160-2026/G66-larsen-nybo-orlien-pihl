@@ -1,6 +1,6 @@
 # Teststrategi for Supersøker V1
 
-Testplanen følger [PRD §7–8](../../prds/prd-supersoker-2026-11-03/prd.md#8-suksessmål) og [arkitekturreglene](ARCHITECTURE-SPINE.md). Alle kontroller nedenfor har status **planlagt**.
+Testplanen følger [PRD §7–8](../../prds/prd-supersoker-2026-11-03/prd.md#8-suksessmål) og [arkitekturreglene](ARCHITECTURE-SPINE.md). Tabellen beskriver **kontrollene og forventet resultat**, ikke oppdatert gjennomføringsstatus. Faktiske resultater og avvik dokumenteres i [testrapporten](../../../implementation-artifacts/testrapport.md).
 
 | Test | PRD-krav | Kontroll og forventet resultat |
 | --- | --- | --- |
