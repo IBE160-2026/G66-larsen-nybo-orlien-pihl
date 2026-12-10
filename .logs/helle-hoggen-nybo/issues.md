@@ -93,5 +93,7 @@
 - [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: Eli1409 må rette åpen redirect (`//host`) og for vid middleware i `app/stegnavigasjon.py` med tester før merge
 - [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: rette `deferred-work.md` og PR-teksten om tilbakeknappen i steg 3, eller ta endringen ut til #74 er merget
 - [ ] 2026-12-02 [review-pr75](984-2026-12-02-14-50-00-review-pr75.md) — #75: vurdere å sette reviewen som «Request changes» (kommentaren er postet som vanlig kommentar)
-- [ ] 2026-12-03 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — #41: lese utkastet i 7.4 og rette det til egen stemme, særlig de vurderende setningene og om avvisningene var egne vurderinger
+- [x] 2026-12-03 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — #41: lese utkastet i 7.4 og rette det til egen stemme, særlig de vurderende setningene og om avvisningene var egne vurderinger (løst 2026-12-10, skrevet på nytt ut fra Helles egne svar)
 - [ ] 2026-12-03 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — logg 980 sier «8 rettet og 7 avvist» for 3.4, men triageloggen i specen gir 8 og 8 (B3 delvis); rett én av dem
+- [ ] 2026-12-10 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — #41: grenen bygger på en eldre versjon av Mirandas gren (PR #86); avklar om Helles 7.4 skal inn via #86 eller egen PR etter merge, uten å overskrive Mirandas nyere tekst
+- [ ] 2026-12-10 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — #41: bekreft avsnittet om egne oppgaver i 7.4 og at det var Elisabeth som påpekte at PR #74 var for stor
