@@ -103,7 +103,8 @@ Meldinger merket **PRD** er hentet ordrett fra PRD-en og endres bare der. Meldin
 | Arbeidsgiver ikke funnet | Vi fant ikke én tydelig arbeidsgiver i annonsen. Den trengs i overskriften og i teksten. | ny |
 | Egen tekst i mock | **Teksten din er ikke analysert.** Dette er et fast eksempel med fiktivt innhold. | ny |
 | Analyse pågår / tekst pågår | Analyserer … / Lager tekst … | PRD |
-| Tidsavbrudd, midlertidig feil | Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen. | PRD |
+| Tidsavbrudd i mock, midlertidig feil | Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen. | PRD |
+| Tidsavbrudd i API-modus (transportfrist 20 s, sluttfrist 30 s) | Språkmodellen svarte ikke innen tidsfristen. Inndataene dine er beholdt. Du kan prøve igjen. | tilføyd etter review av PR #78 / #36, 10.12.2026 |
 | Ugyldig analyse | Analysen kunne ikke brukes fordi dokumentasjonen ikke kunne bekreftes i CV-teksten. CV og annonse er beholdt. Prøv analysen på nytt. | PRD |
 | Ugyldig tekstsvar | Teksten kunne ikke brukes. Svarene dine er beholdt. Du kan prøve igjen. | ny |
 | Veiledning om ubesvart krav | <krav> er et krav i annonsen. CV-en dokumenterer det ikke. Kravet er utelatt fra teksten. (Ved fast eksempel i mock: «Eksempel-CV-en».) | modellkontrakten |

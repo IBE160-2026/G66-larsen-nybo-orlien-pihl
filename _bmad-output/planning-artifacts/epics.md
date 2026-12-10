@@ -1090,10 +1090,11 @@ slik at jeg vet hva jeg kan gjøre og ikke mister det jeg har skrevet.
 
 **Akseptansekriterier:**
 
-**Gitt** en styrt transport som svarer etter 30 sekunder
+**Gitt** API-modus og en styrt transport som svarer etter 20 sekunder
 **Når** kallet går ut på tid
-**Så** vises «Vi fikk ikke svar. Inndataene dine er beholdt. Du kan prøve igjen.» over handlingslinjen, og fokus går til meldingen
-**Og** et svar like før grensen brukes, mens et svar etter grensen ikke publiseres
+**Så** vises «Språkmodellen svarte ikke innen tidsfristen. Inndataene dine er beholdt. Du kan prøve igjen.» over handlingslinjen, og fokus går til meldingen
+**Og** et svar like før transportfristen på 20 sekunder brukes, mens et svar etter den avvises og ikke publiseres
+**Og** hele operasjonen har en sluttfrist på 30 sekunder, slik at de siste 10 sekundene går til å validere og behandle svaret
 
 **Gitt** en midlertidig feil
 **Når** jeg trykker «Prøv igjen»
