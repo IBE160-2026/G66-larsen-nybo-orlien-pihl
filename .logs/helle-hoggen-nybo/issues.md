@@ -146,7 +146,7 @@
 - [ ] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — `spec-gh-36-api.md`: oppdatere utsagnene om at testene «ikke er kjørt», og legge inn en oppføring for #124
 - [x] 2026-12-05 [review-pr124](973-2026-12-05-10-18-09-review-pr124.md) — PR #124: gruppa tar stilling til forslagene B1–B3 (B1: personvern mot bevaring av erfaringslinjer) (løst 2026-12-07: Eli, Miranda og Helle går for personvern i B1, og B2 og B3 følger forslaget, se [ny-review-pr124](966-2026-12-07-18-22-36-ny-review-pr124.md))
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — PR #86: sjekk at 3.2 er satt inn igjen og at krediteringen av #72 er rettet før fletting
-- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: fylle inn Helles designbidrag (linje 39) og egen 7.4
+- [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: fylle inn Helles designbidrag (linje 39) og egen 7.4 (delvis 2026-12-11: designbidraget i 2.2 og fase 3 er skrevet i PR #171, [refleksjon-designbidrag](940-2026-12-11-17-29-47-refleksjon-designbidrag.md); 7.4 ligger i PR #171)
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: 5.5 skal si at API-nøkler holdes utenfor git og vise til tester av tilgangskontroll og sletting (eller beholde plassholderen)
 - [ ] 2026-12-05 [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) — #41 sluttrunden: tomme linjer rundt overskriftene, og kalle #99 «åpen PR»
 - [x] 2026-12-05 [status-og-lukking-av-34](970-2026-12-05-11-49-10-status-og-lukking-av-34.md) — `epics.md` story 3.1: oppdater merknaden om «Vennlig hilsen [ditt navn]» til løst (#78/#82) (løst 2026-12-05: commit 5231c67 på `epics-signatur-3-1`)
@@ -207,3 +207,5 @@
 - [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169 og #170 setter begge story 5.3 til `done`: avklar med Miranda hvilken PR som skal ha endringen
 - [ ] 2026-12-10 [avkrysning-40-og-5-3](945-2026-12-10-19-25-24-avkrysning-40-og-5-3.md) — PR #169 (Miranda): `last_updated` i `sprint-status.yaml` er ikke oppdatert (står på 12-10-2026 12:30). Nevn det for Miranda
 - [ ] 2026-12-10 [refleksjon-7-4](974-2026-12-03-16-38-19-refleksjon-7-4.md) — PR #171 (7.4 i refleksjonsrapporten): få review og merge
+- [ ] 2026-12-11 [refleksjon-designbidrag](940-2026-12-11-17-29-47-refleksjon-designbidrag.md) — refleksjonsrapporten 3.2 (linje 90): Helles vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering (intervju)
+- [ ] 2026-12-11 [refleksjon-designbidrag](940-2026-12-11-17-29-47-refleksjon-designbidrag.md) — Elisabeth fyller inn sitt eget designbidrag i 2.2 og fase 3
