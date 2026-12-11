@@ -202,3 +202,6 @@
 - [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169: godkjenn etter at #167 er merget og #169 er rebaset (4-5-endringen tatt ut, `last_updated` oppdatert, uv/Node-merknaden i #42 eller egen issue, PR-beskrivelse og commit-melding rettet)
 - [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169 og #170 setter begge story 5.3 til `done`: avklar med Miranda hvilken PR som skal ha endringen
 - [ ] 2026-12-10 [avkrysning-40-og-5-3](945-2026-12-10-19-25-24-avkrysning-40-og-5-3.md) — PR #169 (Miranda): `last_updated` i `sprint-status.yaml` er ikke oppdatert (står på 12-10-2026 12:30). Nevn det for Miranda
+- [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — Få Elisabeth til å rette avkrysningen om installasjonstesten i sluttsjekken 10.12 i #42 (bedt om i [kommentaren 11.12](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/42#issuecomment-7635930387))
+- [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — PR #173: gruppa godkjenner vedtak 21 i PR-en, deretter merge
+- [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — `refleksjonsrapport.md:166` sier fortsatt «ren installasjon på en annen PC»; må samsvare med vedtak 21
