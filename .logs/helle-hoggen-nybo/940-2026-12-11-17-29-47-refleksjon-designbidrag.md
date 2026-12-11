@@ -15,6 +15,7 @@ Helle ville fylle inn sitt eget designbidrag der refleksjonsrapporten hadde `[FY
 - Plassholderen i 2.2 (linje 37) er erstattet med én setning om Helles tre konsepter. Elisabeths del står igjen som `[FYLL INN SENERE]`.
 - Plassholderen i fase 3 (linje 62) er erstattet med teksten om de ni konseptene, vurderingen på Teams, de tre favorittene og det felles konseptet (PR #19 → DESIGN.md/EXPERIENCE.md). Elisabeths egne kommentarer står igjen som `[FYLL INN SENERE]`.
 - Teksten ble først committet på en egen gren, `helle-refleksjon-designbidrag`, laget fra `origin/main` (`dac0124`, pushet). Helle mente det var bedre å samle den i PR #171, siden den gjelder samme rapport og issue #41. Commiten ble derfor cherry-picket til `helle-issue41-refleksjon-7-4` som `ffc3fba` og pushet. Den egne grenen ble slettet lokalt og på GitHub.
+- Beskrivelsen av PR #171 er oppdatert med et avsnitt om designbidraget (`ffc3fba`) og et nytt reviewpunkt om fase 3.
 - Feil underveis: økten startet på `helle-issue41-refleksjon-7-4` (PR #171), ikke på `main` slik som startstatusen viste. Den første grenen ble derfor laget derfra. Den ble slettet før noe var committet, og laget på nytt fra `origin/main`.
 - Python fantes ikke i PATH, så tekstene ble satt inn med Edit.
 - Punktet i `issues.md` fra [review-pr86](972-2026-12-05-11-04-10-review-pr86.md) er merket som delvis løst.
