@@ -34,7 +34,7 @@ Prosjektet er avgrenset som et studentprosjekt med en førsteversjon (V1). Funks
 
 Vi har samarbeidet i Teams, Git og GitHub med separate branches, Pull Requests og gjennomgang før fletting til `main`. BMAD strukturerte krav og beslutninger. ChatGPT, Codex og Claude Code bidro med utkast, kode og testforslag, mens gruppa hadde ansvar for prioriteringer og godkjenninger.
 
-Helle laget første PRD-utkast; Miranda konkretiserte testbarhet, feilhåndtering og ni åpne beslutningsspørsmål. Elisabeth utviklet en tidlig UX-prototype og bidro med testpar og PRD-samordning. Faglærers tilbakemelding førte til et enklere omfang. Miranda laget dessuten tre visuelle konsepter og supplerende fiktive PDF-testdata. [FYLL INN SENERE: Helles og Elisabeths tilsvarende designbidrag og endelig arbeidsfordeling.]
+Helle laget første PRD-utkast; Miranda konkretiserte testbarhet, feilhåndtering og ni åpne beslutningsspørsmål. Elisabeth utviklet en tidlig UX-prototype og bidro med testpar og PRD-samordning. Faglærers tilbakemelding førte til et enklere omfang. Miranda laget dessuten tre visuelle konsepter og supplerende fiktive PDF-testdata. Helle laget også tre designkonsepter, med hjelp av Impeccable-skillen i Claude Code. [FYLL INN SENERE: Elisabeths designbidrag og endelig arbeidsfordeling.]
 
 Da Helle og Miranda opprettet samme PRD-filstier på ulike grener, krevde sammenslåingen manuell kontroll. Vi beholdt begge bidrag og Git-historikken. Senere ble issues, kontrakter, regresjonstester og uavhengig review knyttet til små PR-er. Miranda la rettelser til andres funksjoner i egne PR-er (#58, #67–71) i stedet for å skrive på andres grener. Separate worktrees gjorde det mulig å prøve integrasjoner uten å forstyrre pågående arbeid. Vi lærte å skille mellom en grønn test på en arbeidsgren og verifisert kode på `main`.
 
@@ -59,7 +59,7 @@ Mock-adapteren er lokal og deterministisk og gjør ikke betalte kall. Responses-
 
 **Fase 2 – Revisjon.** Faglærer mente den første PRD-en var for omfattende. Gruppa forenklet håndteringen av endret CV/annonse og skilte mellom nødvendig og ønskelig funksjonalitet. Rammen for ekte KI-testing ble presisert.
 
-**Fase 3 – UI/UX.** Miranda laget først en for avansert klikkbar prototype. Etter å ha vurdert forelesningens mål endret hun Codex-bestillingen og laget to tydeligere, hovedsakelig visuelle alternativer. Konseptene ble sammenlignet side ved side. [FYLL INN SENERE: Gruppas endelige designvalg og Helles/Elisabeths bidrag.]
+**Fase 3 – UI/UX.** Miranda laget først en for avansert klikkbar prototype. Etter å ha vurdert forelesningens mål endret hun Codex-bestillingen og laget to tydeligere, hovedsakelig visuelle alternativer. Konseptene ble sammenlignet side ved side. Helle og Elisabeth laget også tre konsepter hver, slik at gruppa hadde ni i alt. Vi vurderte hverandres konsepter sammen på Teams. Ut fra brukervennlighet og visuelt design gikk vi videre med tre favoritter: Mirandas «Editorial», Helles «Kort og mot» og Elisabeths «Bento». De ble utgangspunktet for et felles konsept (PR #19), som ble brukt videre i UX-designet (`DESIGN.md` og `EXPERIENCE.md`). [FYLL INN SENERE: Elisabeths egne kommentarer til designbidraget.]
 
 **Fase 4 – Testgrunnlag.** Miranda leverte fire tekstbaserte PDF-er, to T-8-scenarioer, seks T-9-varianter, fasiter, kildehasher og sporbarhetsmatrise. Kontrollskript verifiserte kildedata og PDF-tekst, ikke hele appen.
 
