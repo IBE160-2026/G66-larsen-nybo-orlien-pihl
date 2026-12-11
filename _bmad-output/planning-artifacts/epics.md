@@ -1166,28 +1166,27 @@ Som gruppe,
 vil vi kjøre testparene mot den ekte modellen og registrere resultatene,
 slik at vi kan vise at analysen og teksten holder mål, og hva det kostet.
 
-**Krav:** NFR-6, NFR-8, FR-10–FR-18 · AR-16 · T-2, T-3 · **Issue:** #38 (Miranda)
+**Krav:** NFR-6, NFR-8, FR-10–FR-18, FR-29 · AR-16 · T-2, T-3 · **Issue:** #38 (Miranda) · **Avgrenset ved PRD-vedtak 20** (10.12.2026). De opprinnelige kriteriene (fire testpar i tre runder med begge teksttyper) står i historikken til denne fila.
 
 **Akseptansekriterier:**
 
-**Gitt** at story 4.4 er verifisert med simulert leverandør
-**Når** testparene kjøres mot ekte modell
-**Så** kontrolleres hver runde mot fasiten og brevsjekklisten i PRD §8, med analyse og begge teksttyper per par
-**Og** målet er fire av fire testpar i tre påfølgende runder, med reserveregelen etter tre serier
+**Gitt** at story 4.4 er verifisert med simulert leverandør, og hele gruppa har godkjent kallet skriftlig i #38
+**Når** én analyse av testpar 1 kjøres mot `gpt-6.1-terra` med `app/ett_ekte_kall_cli.py` innen 11.12.2026 kl. 20
+**Så** vurderes analysen mot fasiten (T-2): krav og status, ordrette og relevante sitater, og ingen oppdiktede krav
+**Og** dato, modell-ID, app- og testparversjon, resultat og avvik står i testrapporten
 
-**Gitt** en runde
-**Når** den registreres
-**Så** står dato, modell-ID, app-, prompt- og testparversjon, resultat og avvik i testrapporten
-**Og** en endret prompt starter en ny serie
+**Gitt** kallet
+**Når** det er avstemt mot OpenAI
+**Så** står faktisk kostnad i testrapporten, og samlet forbruk er høyst 100 kr
+**Og** rapporten inneholder ingen CV-tekst eller modellsvar ut over det som trengs for å vise avvik
 
-**Gitt** et ordrett, men irrelevant sitat, eller en feilaktig kvalifikasjonspåstand
-**Når** runden vurderes
-**Så** feiler runden, og feilaktige påstander godtas aldri
+**Gitt** at kallet ikke er kjørt og dokumentert innen 11.12.2026 kl. 20
+**Når** fristen er passert
+**Så** står det i testrapporten at ingen ekte modellkall er kjørt, og API-modulene er beskrevet som forberedelse, testet med simulert leverandør
 
-**Gitt** de betalte kjøringene
-**Når** testrapporten er ferdig
-**Så** oppsummerer den avstemte kostnader med dato, antall kall og beløp i NOK fra Teams-oversikten, og samlet forbruk er høyst 100 kr
-**Og** rapporten inneholder ingen CV-tekst, svar eller modellsvar ut over det som trengs for å vise avvik med fiktive data
+**Gitt** at akseptansekravet i PRD §8 ikke er nådd
+**Når** sensor leser PRD-en, README og testrapporten
+**Så** er avviket beskrevet og begrunnet i vedtak 20
 
 ## Epic 5: Klar for sensor
 

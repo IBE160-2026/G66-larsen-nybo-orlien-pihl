@@ -1,13 +1,13 @@
 # Testjournal for ekte modell – Supersøker, #38
 
 **Opprettet:** 9. desember 2026  
-**Status: KLAR SOM MAL – INGEN EKTE KALL UTFØRT.**  
+**Oppdatert 10. desember 2026:** Én kontrollert ekte pilotanalyse av P01 er rapportert utført og T-2-vurdert bestått (4/4). Opprinnelig 36-operasjonsserie er **ikke** gjennomført. Se PRD-vedtak 20 og §4–§6 nedenfor; økonomisk sluttavstemming i Teams gjenstår.  
 **Kildekrav:** PRD §8 (T-2, T-3, SM-3, SM-5, reserveregelen), NFR-6/NFR-8; [fiktive testpar](../../tests/fixtures/job-applications/README.md); [teststrategi](../planning-artifacts/architecture/supersoker-v1/teststrategi.md).  
 **Dokumentasjonsregel:** Testloggen inneholder **bare test-ID, vurderinger, versjons- og kostnadsmetadata**. Ikke lim inn rå CV-er, modellpayload, brukersvar eller API-nøkler i rapport, Git, Teams eller terminalutskrifter.
 
-## 1. Før første betalte kall – faktisk dokumentasjon må fylles ut
+## 1. Før første betalte kall – historisk forhåndskontroll
 
-De fleste tekniske sikkerhetstestene er utført **offline**. Ingen av følgende felt skal automatisk krysses av fordi pytest eller et testskript er grønt.
+Tabellen nedenfor er opprettet **før** forsøket og viser hovedsakelig hva som manglet 9.12. Oppdatert faktisk resultat for pilotkallet 10.12 finnes i §4–§6 og i [testrapporten](testrapport.md); ikke bruk historiske «ikke bekreftet»-felter som gjeldende sluttstatus. Før forsøket ble `--sjekk` bestått, og den lokale kontrollfilen bekreftet seks manuelle kontrollpunkter. Et kontrollpunkt i JSON er ikke i seg selv uavhengig økonomisk attestasjon.
 
 | Kontroll / beslutning | Dokumentert verdi eller referanse |
 |---|---|
@@ -121,22 +121,21 @@ Før et tekstkall: Noter **kode for svarscenario** sammen med operasjons-ID, pro
 
 ## 4. Første pilot – eget stoppunkt
 
-**Status: IKKE KJØRT.** For pilot registreres bare nødvendige metadata, ikke råmodellinnhold.
+**Status 10.12.2026: GJENNOMFØRT – én analyse av P01; T-2 bestått (4/4).** Dette er et separat pilotkall etter vedtak 20, ikke første runde i 36-operasjonsserien. Ingen nye kall er autorisert. Her registreres bare metadata, ikke rå CV eller API-svar.
 
 | Felt | Registrert resultat |
 |---|---|
-| Dato og ansvarlig | — |
-| Faktisk modell, prosjekt og API-/promptversjon | — |
-| Git-commit og uavhengig godkjent live-oppstart | — |
-| Fiktivt testpar og operasjon | — |
-| Forhåndsgodkjent tildeling og **maksimal reservasjon** (øre) | — |
-| Antall transportforsøk (forventning: nøyaktig 1) | — |
-| Responskode/status og T-2/T-3-vurdering | — |
-| Sluttkostnad verifisert hos OpenAI og avstemt i Teams (øre) | — |
-| Eventuell uavklart eksponering etter forsøk (øre) | — |
-| Beslutning: STOPP / godkjenn videre | **STOPP – ingen pilot gjennomført** |
-
-**Stopp umiddelbart** ved ukjent saldo, pris, modelladgang, nøkkelstatus, personvern, uavklart fakturering eller mer enn ett transportforsøk. Slett aldri en kostnadsreservasjon bare fordi et kall feilet, timet ut eller ga en HTTP-feil. Først uavhengig dokumentert oppgjør kan avklare eksponering.
+| Dato og ansvarlig | 10.12.2026, Miranda; nøyaktig klokkeslett ikke registrert |
+| Modell, prosjekt og API-/promptversjon | `gpt-6.1-terra` (Standard), Supersøker; promptversjon må verifiseres mot kjøre-commit |
+| Git-commit og gjennomgang | CLI fra merget PR #160 og tidligere dokumentert uavhengig review; `c1bace5` (kort SHA, bekreftet med `git rev-parse --short HEAD` i `G66-pr160-offline-1012`); full SHA og eksakt klokkeslett ikke registrert |
+| Fiktivt testpar og operasjon | P01 `01-mangler-sertifikat`, bare gap-analyse (T-2) |
+| Tildeling / maksimal reservasjon | 366 / 366 øre ifølge lokal `--sjekk` før sending |
+| Antall transportforsøk | Én registrert forespørsel i OpenAI Analytics, for perioden 4.–10.12; ingen gjentakelse rapportert |
+| Respons/status og T-2/T-3-vurdering | JSON-analyse mottatt; **T-2 4/4 riktig**: K1 førerkort B mangler, K2 norsk dekket, K3 menneskearbeid dekket, K4 samarbeid dekket; kildene for K2–K4 er relevante og finnes i fiktiv CV. T-3 og tekstvalg ikke kjørt |
+| Registrert leverandørforbruk | OpenAI Analytics viste **987 tokens, 0,0021 USD** etter kallet; ved budsjettkurs 11 NOK/USD er dette 0,0231 NOK (ca. 2,31 øre). Dette er ikke endelig avstemt NOK-belastning |
+| Sluttkostnad avstemt med Teams | **Avstemt i lokal oppdatert Excel-kopi 10.12**: `PILOT-38-1` satt `Avstemt`, H10=0,03 NOK (0,0021 USD × budsjettkurs 11, avrundet opp), G10=3,66 NOK. Miranda bekreftet opplasting av siste avstemte fil til Teams 10.12.2026; direkte tilbake-lesing fra Teams ikke utført. 63,40 NOK gjelder kredittkjøpet, ikke ny betaling |
+| Eventuell uavklart eksponering | **0 NOK åpen binding i den oppdaterte lokale Excel-kopien** etter matching av 1 forespørsel/987 tokens/0,0021 USD. Opplasting til Teams bekreftet av Miranda; innholdet i Teams ikke lest tilbake |
+| Beslutning | **STOPP for flere kall.** Piloten er fullført; lokal kostnadsavstemming utført. Publisering av oppdatert Teams-ark er bekreftet av Miranda. Eksakt klokkeslett og uavhengig sluttgjennomgang gjenstår før #38 avsluttes |
 
 ## 5. Kostnadsoversikt – før/etter hver operasjon
 
@@ -145,7 +144,7 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 | Dato / operasjons-ID | Utlegg betalt NOK totalt | Tilgjengelig forhåndsbetalt USD-kreditt | Verifisert faktisk modellforbruk / USD eller øre | Uavklart belastning (øre) | Nye kjøp innen 100 NOK? | Kontrollert av |
 |---|---|---|---|---|---|---|
 | Før første pilot (bankbelastning kontrollert 9.12; Teams/API ikke avstemt) | 63,40 NOK visuelt bankkontrollert | 5,00 USD vist 8.12 | 0,00 USD vist i desember 8.12 | Ukjent før aktuell avstemming | Ikke besluttet | — |
-| Etter pilot | — | — | — | — | — | — |
+| 10.12.2026 / PILOT-38-1 | 63,40 NOK (tidligere forhåndskjøp, ikke ny betaling) | Ikke kontrollert etter kallet | 0,0021 USD i Analytics / 987 tokens; 0,03 NOK ført i lokal kjøringslogg (avrundet opp med budsjettkurs 11) | 0 NOK etter lokal avstemming; oppdatert Excel-kopi lastet opp til Teams (brukerbekreftet) | Ingen nytt kjøp rapportert | Miranda (OpenAI-skjermbilde), lokal avstemmingsfil |
 | Etter R1 | — | — | — | — | — | — |
 | Etter R2 | — | — | — | — | — | — |
 | Etter R3 | — | — | — | — | — | — |
@@ -156,11 +155,12 @@ Regnskapsoversikten i Teams er primær oversikt for prosjektets utlegg. Denne ta
 
 | Konklusjon | Verdi |
 |---|---|
-| Ekte modelltest gjennomført? | **Nei** |
-| Antall faktisk utførte operasjoner i denne journalen | **0 / 36** |
-| Antall beståtte runder | **0 – ikke vurdert** |
-| Nye, verifiserte betalte modellkostnader ført | **Ingen** |
-| Avvik / uløste krav | Live-kjørevei, særskilt godkjenning, faktisk pris/konto/budsjettavstemming; manuell T-2/T-3-fasitvurdering |
-| Hva rapporteres dersom testen ikke blir godkjent innen fristen? | Stabil mock-versjon leveres; ekte modelltest merkes **ikke utført** med årsak, ikke «bestått» |
+| Ekte modelltest gjennomført? | **Ja, én separat pilotanalyse (P01) etter vedtak 20** |
+| Antall faktisk utførte operasjoner | **1 pilot / 0 av 36 opprinnelige serieoperasjoner** |
+| Analyse opp mot fasit | **T-2 for P01 bestått, 4/4**, ingen påvist oppdiktet kvalifikasjon; relevante CV-kilder, ansettelsesvilkår separat |
+| Antall beståtte fulle runder | **0 – ingen 36-operasjonsserie startet** |
+| Modellkostnad registrert hos OpenAI | **0,0021 USD og 987 tokens** fra én forespørsel på Analytics 10.12.2026; 0,03 NOK omregnet og satt `Avstemt` i lokal Excel-kopi; siste versjon er bekreftet lastet opp til Teams |
+| Restoppgaver | Dokumenter eksakt klokkeslett for live-kallet dersom kjent, og gjennomfør uavhengig sluttgjennomgang (lokal kjøre-commit `c1bace5` er bekreftet); gruppa vurderer endelig leveranse |
+| Kravavvik ved levering | Det opprinnelige 36-kallkravet og vanlig live-API-modus er **ikke oppfylt**, dokumentert i PRD-vedtak 20; mock-kjerneflyten beholdes |
 
-**Bruk:** Når autorisert modellkjøring faktisk begynner, fyll journalen fortløpende. Oppsummer deretter **kun verifiserte** resultater i [testrapport.md](testrapport.md) og oppgave [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38). Ingen 36-kallsserie er autorisert av opprettelsen av dette dokumentet.
+**Bruk:** Denne journalen dokumenterer én faktisk pilot uten å påstå at hele §8-serien ble gjennomført. Se [testrapport.md](testrapport.md) og [#38](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/38). Ikke utfør flere kall for å fylle dokumentasjonshull.
