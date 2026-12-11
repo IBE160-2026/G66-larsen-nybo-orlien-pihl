@@ -306,10 +306,10 @@ Ingen feil i appen ble funnet.
 ### Etter testen
 
 - [x] Tidsbruken er sammenlignet med sensors grense på 15–20 minutter. Runde 1: tidene ble ikke notert. Runde 2: appen kjørte etter ca. 3 min, med installasjon av uv. Grensen gjelder tiden til appen kjører. De valgfrie testene kommer i tillegg.
-- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest.
+- [ ] README oppgir uv 0.8.23 og Node 22 som prøvd. Laveste versjoner som virket, er notert (fra reviewen av #103). Runde 2 viser bare at nyere versjoner også virker (uv 0.13.13, Node v26.7.0), ikke hvilke som er lavest. Merknad 10.12.2026: laveste versjoner av uv og Node er ikke prøvd. README sier «prøvd med», ikke «krever», og det stemmer med det som er testet (uv 0.8.23 og 0.13.13, Node 22 og v26.7.0).
 - [x] Hvert avvik er rettet i README på egen branch med PR. A1: rettet i PR #154. A2, M1 og M2: rettet i PR #159 (#158).
 - [x] De berørte stegene er gjentatt etter rettingen, og gjentaket er registrert under
-- [ ] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026. Begge lukkes når PR-en med denne oppdateringen er merget.
+- [x] Sjekklisten i #40 er krysset av, og #40 er lukket. Sjekklistene i #40 og #158 ble krysset av 10.12.2026, og begge ble lukket samme dag da PR #162 ble merget.
 
 **Gjentak etter retting**
 
@@ -318,6 +318,30 @@ Ingen feil i appen ble funnet.
 | 09.12.2026 | `bebdbb9` | Hele testen (runde 2), også del 3 og 4, som ikke ble kjørt i runde 1 | Bestått. A1 lukket, A2, M1 og M2 nye (se Runde 2) |
 | 10.12.2026 | `c1bace5` | README kontrollert mot A2, M1 og M2 etter PR #159: PDF-ene står i tabellen over testparene med sti og lenke, setningen om T-8/T-9 er tydelig, og «Installasjon og oppstart» sier at mock-modus starter uten `.env`. Kjerneflyten ble ikke kjørt på nytt, siden bare README er endret. | A2, M1 og M2 lukket |
 
+## Story 4.5: ekte modell
+
+Avgrenset ved PRD-vedtak 20 (10.12.2026, #38): høyst ett kontrollert analysekall av testpar 1 mot `gpt-6.1-terra`, via `app/ett_ekte_kall_cli.py` utenom appen. Fristen er 11.12.2026 kl. 20.
+
+**Resultat, 10.12.2026: ett ekte analysekall er gjennomført og har returnert JSON i terminalen.**
+
+**Kjøreversjon (bekreftet av Miranda med `git rev-parse --short HEAD`):** `c1bace5`, lokal worktree `G66-pr160-offline-1012`. Nøyaktig klokkeslett er ikke dokumentert.
+ Miranda rapporterte etter bestått lokal `--sjekk` («Modell: gpt-6.1-terra; maks reservasjon: 366 øre») at den godkjente `--send`-kjøringen ga et analyssvar og returnerte til PowerShell-ledeteksten uten synlig feilmelding i det delte utdraget. Helle og Elisabeth har skriftlig godkjent høyst ett kall i #38. Dette er **ett** live-forsøk, ikke gjennomført 36-kallsserie og heller ikke aktivert API-modus i vanlig app.
+
+**T-2 – første ekte analyse av fiktivt testpar P01 (`01-mangler-sertifikat`): BESTÅTT (4/4 kompetansekrav i denne ene analysen).** Miranda viste hele JSON-analysen fra det ene CLI-kallet. Sammenlignet med `tests/fixtures/job-applications/01-mangler-sertifikat/fasit.json` og `cv.txt`:
+
+| Krav | Modellens status | Fasit | Kilde-/faktakontroll |
+|---|---|---|---|
+| K1 – Førerkort klasse B | `mangler` | `mangler` | `kilde: null`; CV dokumenterer ikke førerkort |
+| K2 – Norsk | `dekket` | `dekket` | Norsk som morsmål er dokumentert og relevant |
+| K3 – Arbeid med mennesker | `dekket` | `dekket` | Sykepleierstudent med uttrykt trivsel med menneskearbeid er dokumentert og relevant |
+| K4 – Samarbeid | `dekket` | `dekket` | Teamarbeid er dokumentert og relevant |
+
+**Avvik mot T-2 i denne analysen:** ingen påviste falske kvalifikasjonspåstander; ingen irrelevante eller oppdiktede kilder for de dekkede kravene. Ansettelsesvilkår ble holdt utenfor kompetansekravene. De dekkede kravene brukte andre, men like relevante kilder enn fasitens eksempler for K3 og K4. **Avgrensning:** dette er bare én T-2-analyse av P01, ikke tre runder med fire par og begge tekstvalg slik opprinnelig PRD §8 krevde.
+
+**Ikke dokumentert:** nøyaktig klokkeslett. Prompten og testparet er versjonen i kjøre-commiten `c1bace5`. Teams-kopien for `PILOT-38-1` (0,03 NOK, 0 åpne reservasjoner) er bekreftet lastet opp av Miranda. Det kjøres ikke nye API-kall for å fylle dokumentasjonshull. Ingen API-nøkkel er lagt inn i rapporten.
+
 ## Kostnader
 
-Ingen betalte kall er gjort. Oppsummeringen fra Teams-oversikten føres her etter story 4.5.
+**Avstemt forhåndskjøp (10.12.2026):** **6,25 USD** (5,00 USD API-kreditt + 1,25 USD norsk mva.) betalt 04.12.2026, avstemt mot Teams-fanen «Utlegg» (**63,40 NOK**). Fakturareferanse og banknavn oppbevares kun i den interne kostnadsdokumentasjonen. Ikke før beløpet dobbelt ved senere forbruk av allerede betalt kreditt.
+
+**Før kallet, kontrollert 10.12:** Supersøker viste **0,00 USD registrert API-modellforbruk** i perioden 4.–10.12, **5,00 USD tilgjengelig forhåndsbetalt saldo**, automatisk påfylling OFF. Dette er en *før*-visning, ikke forbruket etter kjøringen. **Etter kallet 10.12:** `PILOT-38-1` er rapportert gjennomført med et analyssvar. Maksimal forhåndsreservasjon var **366 øre (3,66 kr)**, utregnet fra dokumenterte forutsetninger; dette er **ikke** den faktiske leverandørkostnaden. **OpenAI Analytics etter kallet (skjermbilde 10.12, filter 4.–10.12): én registrert forespørsel, totalt 987 tokens og totalt 0,0021 USD i kostnader.** Med prosjektets kalkylekurs 11 NOK/USD tilsvarer dette ca. **0,0231 NOK (2,31 øre)**; dette er omregnet visningsforbruk, ikke en egen kortbelastning eller endelig avregnet NOK-beløp. Bildet viser samtidig prosjektlinjen «Supersoker: 0,00 USD brukt», som kan være avrundet eller gjelde en annen budsjettvisning; denne linjen er derfor ikke brukt til å overstyre totalen på 0,0021 USD. **Kostnadsavstemming i lokal oppdatert Excel-kopi (10.12):** `PILOT-38-1` er satt til `Avstemt` etter kontroll mot OpenAI Analytics (1 forespørsel, 987 tokens, 0,0021 USD). Beløpet er omregnet konservativt med prosjektets testkurs 11 NOK/USD til **0,03 NOK (avrundet opp til hele øre)** i `Avstemt (kr)`; den tidligere reservasjonen på 3,66 NOK er frigitt i loggens beregning, og åpen binding er **0 NOK**. Originalt kredittkjøp **63,40 NOK** ligger bare i fanen «Utlegg», med **36,60 NOK igjen til eventuelle nye kontantkjøp**. Beløpet 0,03 NOK er ikke en ny kortbetaling og heller ikke bankens dokumenterte faktisk vekslingskurs. **Miranda har nå bekreftet at den siste avstemte Excel-kopien er lastet opp til Teams 10.12.2026.** Den publiserte Teams-filen er ikke lest tilbake via integrasjon; sluttkontrollen bygger på den lokale avstemte Excel-kopien, OpenAI Analytics og brukerens opplastingsbekreftelse. Ingen ytterligere modellkall er autorisert. Det forhåndsbetalte kredittkjøpet på 63,40 kr er allerede ført som utlegg og skal ikke telles dobbelt.
