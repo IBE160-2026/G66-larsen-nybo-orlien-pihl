@@ -34,7 +34,7 @@ Prosjektet er avgrenset som et studentprosjekt med en førsteversjon (V1). Funks
 
 Vi har samarbeidet i Teams, Git og GitHub med separate branches, Pull Requests og gjennomgang før fletting til `main`. BMAD strukturerte krav og beslutninger. ChatGPT, Codex og Claude Code bidro med utkast, kode og testforslag, mens gruppa hadde ansvar for prioriteringer og godkjenninger.
 
-Helle laget første PRD-utkast; Miranda konkretiserte testbarhet, feilhåndtering og ni åpne beslutningsspørsmål. Elisabeth utviklet en tidlig UX-prototype og bidro med testpar og PRD-samordning. Faglærers tilbakemelding førte til et enklere omfang. Miranda laget dessuten tre visuelle konsepter og supplerende fiktive PDF-testdata. [FYLL INN SENERE: Helles og Elisabeths tilsvarende designbidrag og endelig arbeidsfordeling.]
+Helle laget første PRD-utkast; Miranda konkretiserte testbarhet, feilhåndtering og ni åpne beslutningsspørsmål. Elisabeth utviklet en tidlig UX-prototype og bidro med testpar og PRD-samordning. Faglærers tilbakemelding førte til et enklere omfang. Miranda laget dessuten tre visuelle konsepter og supplerende fiktive PDF-testdata. Helle laget også tre designkonsepter, med hjelp av Impeccable-skillen i Claude Code. [FYLL INN SENERE: Elisabeths designbidrag og endelig arbeidsfordeling.]
 
 Da Helle og Miranda opprettet samme PRD-filstier på ulike grener, krevde sammenslåingen manuell kontroll. Vi beholdt begge bidrag og Git-historikken. Senere ble issues, kontrakter, regresjonstester og uavhengig review knyttet til små PR-er. Miranda la rettelser til andres funksjoner i egne PR-er (#58, #67–71) i stedet for å skrive på andres grener. Separate worktrees gjorde det mulig å prøve integrasjoner uten å forstyrre pågående arbeid. Vi lærte å skille mellom en grønn test på en arbeidsgren og verifisert kode på `main`.
 
@@ -59,7 +59,7 @@ Mock-adapteren er lokal og deterministisk og gjør ikke betalte kall. Responses-
 
 **Fase 2 – Revisjon.** Faglærer mente den første PRD-en var for omfattende. Gruppa forenklet håndteringen av endret CV/annonse og skilte mellom nødvendig og ønskelig funksjonalitet. Rammen for ekte KI-testing ble presisert.
 
-**Fase 3 – UI/UX.** Miranda laget først en for avansert klikkbar prototype. Etter å ha vurdert forelesningens mål endret hun Codex-bestillingen og laget to tydeligere, hovedsakelig visuelle alternativer. Konseptene ble sammenlignet side ved side. [FYLL INN SENERE: Gruppas endelige designvalg og Helles/Elisabeths bidrag.]
+**Fase 3 – UI/UX.** Miranda laget først en for avansert klikkbar prototype. Etter å ha vurdert forelesningens mål endret hun Codex-bestillingen og laget to tydeligere, hovedsakelig visuelle alternativer. Konseptene ble sammenlignet side ved side. Helle og Elisabeth laget også tre konsepter hver, slik at gruppa hadde ni i alt. Vi vurderte hverandres konsepter sammen på Teams. Ut fra brukervennlighet og visuelt design gikk vi videre med tre favoritter: Mirandas «Editorial», Helles «Kort og mot» og Elisabeths «Bento». De ble utgangspunktet for et felles konsept (PR #19), som ble brukt videre i UX-designet (`DESIGN.md` og `EXPERIENCE.md`). [FYLL INN SENERE: Elisabeths egne kommentarer til designbidraget.]
 
 **Fase 4 – Testgrunnlag.** Miranda leverte fire tekstbaserte PDF-er, to T-8-scenarioer, seks T-9-varianter, fasiter, kildehasher og sporbarhetsmatrise. Kontrollskript verifiserte kildedata og PDF-tekst, ikke hele appen.
 
@@ -87,7 +87,15 @@ Mock-adapteren er lokal og deterministisk og gjør ikke betalte kall. Responses-
 
 ### 3.2 Samarbeidsutfordringer
 
-Parallelt KI-assistert arbeid gjorde versjonsstyring og tydelige ansvarsgrenser viktigere. Helle, Elisabeth og Miranda leverte funksjoner i ulike rekkefølger, noen ganger med PR-er som bygget på hverandres grener. Reviewene av #53, #62–64 og #66 førte til separate rettelses-PR-er fremfor direkte endring av en annens historikk. Vi brukte worktrees for å kontrollere konflikter og simulere sammenslåinger mot oppdatert `main` uten å forstyrre pågående utvikling. Det var spesielt nyttig der innlogging, øktregister, CSRF og steg-ruter møttes. Samtidig måtte vi beskrive tydelig hvilke testresultater som tilhørte hvilken commit, og om en rettelse var på en undergren eller faktisk på `main`. [FYLL INN SENERE: Helles og Elisabeths vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering.]
+Parallelt KI-assistert arbeid gjorde versjonsstyring og tydelige ansvarsgrenser viktigere. Helle, Elisabeth og Miranda leverte funksjoner i ulike rekkefølger, noen ganger med PR-er som bygget på hverandres grener. Reviewene av #53, #62–64 og #66 førte til separate rettelses-PR-er fremfor direkte endring av en annens historikk. Vi brukte worktrees for å kontrollere konflikter og simulere sammenslåinger mot oppdatert `main` uten å forstyrre pågående utvikling. Det var spesielt nyttig der innlogging, øktregister, CSRF og steg-ruter møttes. Samtidig måtte vi beskrive tydelig hvilke testresultater som tilhørte hvilken commit, og om en rettelse var på en undergren eller faktisk på `main`.
+
+**Helles vurdering.** I starten fordelte vi oppgavene mellom oss på Teams. Da oppgavene ble flere, lot vi KI fordele dem innad i gruppa, og enkelte steg ble delt opp i flere mindre oppgaver. Denne fordelingen var kanskje ikke den mest effektive, men den ga et tettere samarbeid og involverte alle i gruppa mer enn i starten av prosjektet. Fordi alt arbeid skulle gjennom review, var vi svært avhengige av hverandre for å komme videre.
+
+Vi kommuniserte først gjennom GitHub og tok det over på Teams når noen ventet på review for å komme videre. GitHub fungerte godt for tekniske oppgaver og kode, mens vi brukte Teams når vi sto fast eller var usikre på fremgangsmåten. En oppgave falt likevel mellom to stoler: ingen hadde fått ansvaret for sprint-statusfilen, og den ble først opprettet etter at vi hadde begynt å bygge. Vi oppdaget det gjennom `/bmad-help`.
+
+Vi hadde få uenigheter. Som hovedregel ble vi enige om å følge anbefalingene fra KI når vi var usikre, og om designet var vi også enige. Neste gang ville jeg latt KI fordele oppgavene helt fra start, og sett om vi kunne fordelt dem mer effektivt, slik at vi ventet mindre på hverandre.
+
+[FYLL INN SENERE: Elisabeths vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering.]
 
 ### 3.3 KI-spesifikke utfordringer
 
@@ -203,7 +211,19 @@ Den viktigste lærdommen min er derfor at KI er en god læringspartner, men ikke
 
 **Helle Hoggen Nybø**
 
-[FYLLES INN AV HELLE: egne oppgaver, læring, kritiske erfaringer med KI, utfordringer og hva hun ville gjort annerledes.]
+Da jeg begynte på årsstudiet i IT, hadde jeg ingen erfaring med programmering. KI hadde jeg brukt som en søkemotor og til enkle oppgaver, som å forbedre tekst eller lage maler. Jeg så for meg at KI skulle skrive koden i Supersøker, og at min oppgave var å kvalitetssikre den. Samtidig var jeg redd for nettopp det. Jeg hadde ikke forutsetninger for å vurdere om det jeg gjorde var riktig, og jeg fryktet at manglende forståelse ville gi et produkt av lav kvalitet. Det jeg ønsket å lære i dette emnet, var å få en økt forståelse av ulike oppgaver KI kan brukes til.
+
+Mine oppgaver har gått fra PRD-en og UX-spesifikasjonen, via den felles malen og CSS-en, til steg 1 og storyene i steg 3. I tillegg har jeg gått gjennom flere av Mirandas og Elisabeths PR-er og gjennomført installasjonstesten.
+
+Kvalitetssikrerrollen ble ikke helt slik jeg hadde sett for meg. I koden oppdaget jeg ikke feil selv. Det var gjennomgangene, utført av KI, som fant dem, og flere av dem ville jeg ikke sett på egen hånd. Når gjennomgangene fant noe, fulgte jeg stort sett KI-ens anbefaling om hva som skulle rettes og hva som kunne avvises. I ettertid tror jeg at jeg gjorde meg litt for avhengig av KI for å kontrollere KI. Grunnen var manglende egen forståelse. For å vurdere mer selv måtte jeg enten forstått koden bedre eller bedt KI forklare hvert funn, og det siste ville tatt mye tid i et prosjekt som allerede var tidkrevende. Likevel ser jeg en forskjell på da og nå. Hvis jeg startet på nytt i dag, ville jeg vært i stand til å ta flere av beslutningene selv. Det har tatt tid å komme dit.
+
+Det samme gjaldt reviewene av Mirandas og Elisabeths PR-er, der jeg også brukte KI i stor grad. Før PR #74 gikk til review, fikk jeg beskjed fra KI om at den var stor, men KI anbefalte å beholde den slik, slik at all nødvendig informasjon var samlet og KI ikke måtte gjette. Elisabeth påpekte deretter at den var vanskelig å gå grundig gjennom. I ettertid ser jeg at rådet passet KI bedre enn menneskene som skulle lese den.
+
+I designarbeidet og installasjonstesten var det annerledes. I designet vurderte vi produktet slik en bruker møter det, og tok valgene selv i gruppa, ut fra forslagene alle hadde kommet med. I installasjonstesten fulgte jeg README slik en sensor ville gjort, og oppdaget selv at beskrivelsen av testing med mock var utydelig og viste til mapper uten å lenke til dem. Der jeg kunne se produktet som en bruker, vurderte jeg selv. Der jeg måtte vurdere koden, lente jeg meg på KI.
+
+Prosjektet har også endret hvordan jeg ser på KI. Jeg trodde KI først og fremst skulle skrive kode, men underveis lærte jeg at den var minst like nyttig til å planlegge, prioritere og fordele oppgaver. Jeg er fornøyd med at vi klarte å fullføre, men først og fremst med at jeg har lært så mye.
+
+Hvis jeg skulle gjort prosjektet på nytt, ville jeg i større grad gjort egne vurderinger, fortsatt med KI som hjelp. Til andre i samme situasjon vil jeg si at det er en fordel å kunne noe programmering fra før. Men hvis målet er å lære, og ikke å lage et perfekt produkt i første runde, vil jeg anbefale å gå i gang likevel.
 
 **Elisabeth Kirkeland Orlien**
 
