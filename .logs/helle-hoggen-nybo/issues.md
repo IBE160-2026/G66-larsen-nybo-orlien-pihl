@@ -202,5 +202,5 @@
 - [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169: godkjenn etter at #167 er merget og #169 er rebaset (4-5-endringen tatt ut, `last_updated` oppdatert, uv/Node-merknaden i #42 eller egen issue, PR-beskrivelse og commit-melding rettet)
 - [ ] 2026-12-10 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — PR #169 og #170 setter begge story 5.3 til `done`: avklar med Miranda hvilken PR som skal ha endringen
 - [ ] 2026-12-10 [avkrysning-40-og-5-3](945-2026-12-10-19-25-24-avkrysning-40-og-5-3.md) — PR #169 (Miranda): `last_updated` i `sprint-status.yaml` er ikke oppdatert (står på 12-10-2026 12:30). Nevn det for Miranda
-- [ ] 2026-12-11 [review-pr167-oppfolging](942-2026-12-11-07-31-50-review-pr167-oppfolging.md) — si fra til Elisabeth i PR #167 at hun kan merge
+- [x] 2026-12-11 [review-pr167-oppfolging](942-2026-12-11-07-31-50-review-pr167-oppfolging.md) — si fra til Elisabeth i PR #167 at hun kan merge (løst 2026-12-11: kommentar postet)
 - [ ] 2026-12-11 [review-pr167-oppfolging](942-2026-12-11-07-31-50-review-pr167-oppfolging.md) — oppfølger: rydd testjournalen (overskrift og promptversjon i §4), fjern banknavnet i testjournalen og preflight-dokumentet, og fjern den doble tomme linjen i `prd.md`
