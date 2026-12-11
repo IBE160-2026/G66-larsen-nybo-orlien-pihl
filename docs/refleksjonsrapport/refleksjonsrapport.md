@@ -87,7 +87,15 @@ Mock-adapteren er lokal og deterministisk og gjør ikke betalte kall. Responses-
 
 ### 3.2 Samarbeidsutfordringer
 
-Parallelt KI-assistert arbeid gjorde versjonsstyring og tydelige ansvarsgrenser viktigere. Helle, Elisabeth og Miranda leverte funksjoner i ulike rekkefølger, noen ganger med PR-er som bygget på hverandres grener. Reviewene av #53, #62–64 og #66 førte til separate rettelses-PR-er fremfor direkte endring av en annens historikk. Vi brukte worktrees for å kontrollere konflikter og simulere sammenslåinger mot oppdatert `main` uten å forstyrre pågående utvikling. Det var spesielt nyttig der innlogging, øktregister, CSRF og steg-ruter møttes. Samtidig måtte vi beskrive tydelig hvilke testresultater som tilhørte hvilken commit, og om en rettelse var på en undergren eller faktisk på `main`. [FYLL INN SENERE: Helles og Elisabeths vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering.]
+Parallelt KI-assistert arbeid gjorde versjonsstyring og tydelige ansvarsgrenser viktigere. Helle, Elisabeth og Miranda leverte funksjoner i ulike rekkefølger, noen ganger med PR-er som bygget på hverandres grener. Reviewene av #53, #62–64 og #66 førte til separate rettelses-PR-er fremfor direkte endring av en annens historikk. Vi brukte worktrees for å kontrollere konflikter og simulere sammenslåinger mot oppdatert `main` uten å forstyrre pågående utvikling. Det var spesielt nyttig der innlogging, øktregister, CSRF og steg-ruter møttes. Samtidig måtte vi beskrive tydelig hvilke testresultater som tilhørte hvilken commit, og om en rettelse var på en undergren eller faktisk på `main`.
+
+**Helles vurdering.** I starten fordelte vi oppgavene mellom oss på Teams. Da oppgavene ble flere, lot vi KI fordele dem innad i gruppa, og enkelte steg ble delt opp i flere mindre oppgaver. Denne fordelingen var kanskje ikke den mest effektive, men den ga et tettere samarbeid og involverte alle i gruppa mer enn i starten av prosjektet. Fordi alt arbeid skulle gjennom review, var vi svært avhengige av hverandre for å komme videre.
+
+Vi kommuniserte først gjennom GitHub og tok det over på Teams når noen ventet på review for å komme videre. GitHub fungerte godt for tekniske oppgaver og kode, mens vi brukte Teams når vi sto fast eller var usikre på fremgangsmåten. En oppgave falt likevel mellom to stoler: ingen hadde fått ansvaret for sprint-statusfilen, og den ble først opprettet etter at vi hadde begynt å bygge. Vi oppdaget det gjennom `/bmad-help`.
+
+Vi hadde få uenigheter. Som hovedregel ble vi enige om å følge anbefalingene fra KI når vi var usikre, og om designet var vi også enige. Neste gang ville jeg latt KI fordele oppgavene helt fra start, og sett om vi kunne fordelt dem mer effektivt, slik at vi ventet mindre på hverandre.
+
+[FYLL INN SENERE: Elisabeths vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering.]
 
 ### 3.3 KI-spesifikke utfordringer
 
