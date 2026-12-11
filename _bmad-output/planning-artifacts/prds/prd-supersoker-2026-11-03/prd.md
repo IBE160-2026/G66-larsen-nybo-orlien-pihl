@@ -432,7 +432,7 @@ Når språkmodellen ikke svarer, svarer med feil, eller svaret ikke kan brukes, 
 
 ### 5.4 Kjørbarhet og testbarhet
 
-- **NFR-7: Kjørbar etter README.** En person som ikke kjenner prosjektet, kan installere og starte Supersøker på en ren maskin i mock-modus etter README, og prøve hele kjerneflyten med testbrukeren og testparene. *Akseptansetest:* En annen person installerer på en annen PC uten utviklerens oppsett, API-nøkkel eller udokumentert hjelp. Dato, testansvarlig, operativsystem, versjoner, commit, kommandoer, tidsbruk, avvik og resultat registreres i en testrapport. Ved avvik rettes README, og berørte steg gjentas.
+- **NFR-7: Kjørbar etter README.** En person som ikke kjenner prosjektet, kan installere og starte Supersøker på en ren maskin i mock-modus etter README, og prøve hele kjerneflyten med testbrukeren og testparene. *Akseptansetest:* En annen person installerer på en annen PC uten utviklerens oppsett, API-nøkkel eller udokumentert hjelp. Dato, testansvarlig, operativsystem, versjoner, commit, kommandoer, tidsbruk, avvik og resultat registreres i en testrapport. Ved avvik rettes README, og berørte steg gjentas. I v1 er akseptansetesten avgrenset ved vedtak 21.
 - **NFR-8: Testbar uten språkmodell.** Kjerneflyten kan testes automatisk i mock-modus. Testparene kjøres også mot ekte modell etter akseptansekravet og reserveregelen i §8, og alle forsøk og avvik beholdes. I v1 er kjøringen mot ekte modell avgrenset ved vedtak 20.
 
 ## 6. Ikke-mål
@@ -485,7 +485,7 @@ Listen beskriver hva som må være oppfylt, ikke utførte tester.
 - Ekte modell er vurdert mot fasit, ærlighetsregelen og brevsjekklisten etter §8, innenfor 100 kr. *(Avgrenset i v1 ved vedtak 20: høyst ett analysekall av testpar 1. Utfallet står i testrapporten.)*
 - Feiltilfeller, kildekontroll, endrede inndata, øktdata og A/B-tilgang er testet. Ingen kjente feil som gir falske kvalifikasjonspåstander, uvedkommende tilgang eller stopper kjerneflyten står åpne.
 - Kjerneflyten er kontrollert med tastatur og i nettleservinduer på 1024 og 1440 px, med meldinger, tomtilstander og kopiering kontrollert mot NFR-1 til NFR-3.
-- Installasjonstesten på annen PC er dokumentert (NFR-7). README beskriver oppstart, testbruker, testscenarioer og testkommandoer.
+- Installasjonstesten på annen PC er dokumentert (NFR-7). *(Avgrenset i v1 ved vedtak 21: ny Windows-bruker på utviklerens PC. Utfallet står i testrapporten.)* README beskriver oppstart, testbruker, testscenarioer og testkommandoer.
 - Startverdiene i §10 er bekreftet eller justert. Mindre restfeil har dokumentert konsekvens. Krav, stories, tester og rettinger av KI-generert kode kan spores i repoet.
 
 ## 8. Suksessmål
@@ -504,7 +504,7 @@ Testene er planlagt kvalitetssikring, ikke utførte tester.
 | T-4 | Endret svar eller omskrivingsvalg gir ny tekst bare ved «Lag tekst», med varsel før egenredigert tekst erstattes. «Endre CV eller annonse»: avbryt endrer ingenting, bekreft forkaster svar, analyse og tekst, også om ny analyse feiler. Ny analyse uten endring er ikke mulig. Navigasjon starter ingen kall. | FR-13, FR-21–FR-22; SM-1, SM-4 |
 | T-5 | Tom/blank tekst, feil format, korrupt eller passordbeskyttet PDF, PDF uten tekst, og verdier ved og over grensene i FR-4, FR-7 og FR-13. Ingen analyse med tom CV, og gyldig tekst beholdes ved filfeil. | FR-4–FR-9, FR-13, FR-29; SM-2, SM-7 |
 | T-6 | Konto og innlogging, A/B-tilgang via direkte forespørsler, utlogging, leverandørvarsel, manglende nøkkel, ugyldig svar eller sitat, API-feil, tidsavbrudd og dobbeltklikk. Ingen datalekkasje eller dupliserte kall. | FR-1–FR-3, FR-11, FR-23–FR-25, FR-29–FR-30, NFR-4–NFR-6; SM-7 |
-| T-7 | Manuell tilgjengelighetskontroll og installasjonstest på annen PC, med registrert miljø og resultat. | NFR-1–NFR-3, NFR-7; SM-8 |
+| T-7 | Manuell tilgjengelighetskontroll og installasjonstest på annen PC, med registrert miljø og resultat. Avgrenset i v1 ved vedtak 21. | NFR-1–NFR-3, NFR-7; SM-8 |
 | T-8 | Annonse med kompetansekrav og politiattest, og annonse med bare ansettelsesvilkår. Vilkår vises separat uten status, svarfelt eller opptelling, og teksten påstår ikke at vilkåret er oppfylt. Krever nye supplerende fasiter. | FR-10–FR-14; SM-3 |
 | T-9 | Annonse uten tydelige krav gir tomtilstand med retting eller begge resultattyper, uten oppdiktede krav. Manglende eller tvetydig tittel og arbeidsgiver etterspørres, og blanke svar avvises. Eget scenario; de fire fasitene endres ikke. | FR-9–FR-10, FR-14, FR-18; SM-3, SM-5 |
 | T-10 | Sideoppdatering i aktiv økt beholder data uten modellkall og uten å nullstille tiden. Etter utløp eller utlogging og ny innlogging er data borte, og et sent svar gjenoppretter dem ikke. | FR-20, FR-22–FR-23, FR-30; SM-1, SM-7 |
