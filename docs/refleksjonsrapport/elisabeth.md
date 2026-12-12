@@ -30,7 +30,7 @@
 - Status ved levering: se beslutningen om ekte modell i #38.
 
 **Skriv her:**
-Vi har utviklet supersøker for studenter og unge jobbsøkere med lite jobberfaring. Den skal hjelpe brukeren med å sammenligne egen erfaring med stillingsannonse og skrive søknadstekst. Det som skiller denne appen fra å spørre for eksempel ChatGPT er at den peker ut hvilke krav fra stillingsannonsene CV-en ikke dokumenterer, og gir søkeren mulighet til å fylle inn manuelt hvis hun eller han likevel har erfaringen. Det var også viktig for oss i utviklingen at appen plukker opp hva som faktisk mangler, sånn at det ikke står at et krav er dekket når det egentlig ikke er det.
+Vi har utviklet Supersøker for studenter og unge jobbsøkere med lite jobberfaring. Den skal hjelpe brukeren med å sammenligne egen erfaring med stillingsannonse og skrive søknadstekst. Det som skiller denne appen fra å spørre for eksempel ChatGPT er at den peker ut hvilke krav fra stillingsannonsene CV-en ikke dokumenterer, og gir søkeren mulighet til å fylle inn manuelt hvis hun eller han likevel har erfaringen. Det var også viktig for oss i utviklingen at appen plukker opp hva som faktisk mangler, sånn at det ikke står at et krav er dekket når det egentlig ikke er det.
 
 
 ### 2.2 Arbeidsmetodikk
@@ -116,15 +116,15 @@ Før vi fordelte oppgavene, lagde vi for eksempel flere utkast til PRD og fikk K
 
 **Fase 2: Utvikling**
 
-Det var bra og lærerikt at Mirandas KI fant feilen som både jeg og Helle hadde oversett. Jeg og Helle brukte Claude Code, mens Miranda brukte Codex. Før vi begynte på prosjektet, snakket vi om å bruke forskjellige KI-er, slik at de kunne sjekke hverandre og vi fikk et best mulig resultat. I akkurat dette eksempelet ser det ut som vi greide å dra nytte av det.
+Det var bra og lærerikt at Mirandas KI fant feilen som både Elisabeth og Helle hadde oversett. Elisabeth og Helle brukte Claude Code, mens Miranda brukte Codex. Før vi begynte på prosjektet, snakket vi om å bruke forskjellige KI-er, slik at de kunne sjekke hverandre og vi fikk et best mulig resultat. I akkurat dette eksempelet ser det ut som vi greide å dra nytte av det.
 
-Jeg ble også ganske overrasket over hvor lett det var å lage kode med Claude Code. Det vil si: jeg synes det er lett fordi KI-en på en måte drar meg gjennom det. Samtidig kan det være utfordrende å ta seg tid til å lese gjennom absolutt alt og spørre når noe er uklart, når jeg føler at KI-en har så mye bedre peiling enn meg. Et eksempel er passordregelen i kontokoden min. KI-en la inn at passord kan ha høyst 256 tegn, selv om PRD-en ikke sa noe om det. Det oppdaget vi først i kryssgjennomgangen, og vi gjorde det til et eget vedtak i PRD-en. Selve det å lage koden var lettere enn jeg hadde trodd, men det var også veldig lærerikt å følge hele prosessen.
+Vi ble også ganske overrasket over hvor lett det var å lage kode med KI. Det vil si: det føles lett fordi KI-en på en måte drar oss gjennom det. Samtidig kan det være utfordrende å ta seg tid til å lese gjennom absolutt alt og spørre når noe er uklart, når det føles som at KI-en har så mye bedre peiling enn oss. Et eksempel er passordregelen i kontokoden Elisabeth laget. KI-en la inn at passord kan ha høyst 256 tegn, selv om PRD-en ikke sa noe om det. Det oppdaget vi først i kryssgjennomgangen, og vi gjorde det til et eget vedtak i PRD-en. Selve det å lage koden var lettere enn vi hadde trodd, men det var også veldig lærerikt å følge hele prosessen.
 
 **Fase 3: Testing og ferdigstilling**
 
-Jeg ble veldig overrasket over hvor lang tid den manuelle kontrollen med tastatur og Skjermleser tok. Det ble mye knoting i starten før jeg fikk ting til å virke. Det viste seg etter hvert at jeg hadde kjørt appen inne i Claude Code i stedet for i nettleseren, slik jeg skulle. Jeg fant fire feil som ble rettet. Det synes jeg var lærerikt, fordi det ble enda tydeligere for meg at KI-en fortsatt gjør feil, selv om arbeidet er kryssjekket før testen. Det var også veldig gøy å teste appen selv og se hvor godt nesten alt fungerte.
+Vi ble veldig overrasket over hvor lang tid den manuelle kontrollen med tastatur og Skjermleser tok. Det ble mye knoting i starten før Elisabeth fikk ting til å virke. Det viste seg etter hvert at appen var kjørt inne i Claude Code i stedet for i nettleseren, slik den skulle. Kontrollen fant fire feil som ble rettet. Det var lærerikt, fordi det ble enda tydeligere for oss at KI-en fortsatt gjør feil, selv om arbeidet er kryssjekket før testen. Det var også veldig gøy å teste appen selv og se hvor godt nesten alt fungerte.
 
-Vi hadde også en plan om å teste med ekte språkmodell, men det rakk vi ikke. Jeg la derfor fram to alternativer, og gruppa vedtok å avgrense det til ett kontrollert kall (vedtak 20).
+Vi hadde også en plan om å teste med ekte språkmodell, men det rakk vi ikke. Elisabeth la derfor fram to alternativer, og gruppa vedtok å avgrense det til ett kontrollert kall (vedtak 20).
 
 
 
@@ -147,7 +147,7 @@ Vi hadde også en plan om å teste med ekte språkmodell, men det rakk vi ikke. 
 
 **Skjermleseren leste ikke opp feilmeldinger**
 
-Den første tekniske utfordringen jeg kommer på, er fra den manuelle testen med Skjermleser. Skjermleseren leste ikke opp feilmeldinger når man la inn feil informasjon. Siden ble lastet på nytt etter innsending, og skjermleseren leser bare opp varsler som dukker opp mens man er på siden, ikke varsler som står der fra start. Løsningen ble at «Feil:» ble lagt først i sidetittelen, som skjermleseren alltid leser. Det var KI-en som hjalp meg med å komme fram til forslaget. Den første rettingen virket bare i steg 2, men en egen KI-gjennomgang oppdaget det før vi merget. Da løsningen var lagt inn, testet jeg på nytt og hørte tydelig at skjermleseren sa «Feil» der den skulle.
+Den første tekniske utfordringen vi vil trekke fram, er fra den manuelle testen med Skjermleser. Skjermleseren leste ikke opp feilmeldinger når man la inn feil informasjon. Siden ble lastet på nytt etter innsending, og skjermleseren leser bare opp varsler som dukker opp mens man er på siden, ikke varsler som står der fra start. Løsningen ble at «Feil:» ble lagt først i sidetittelen, som skjermleseren alltid leser. Det var KI-en som hjalp oss med å komme fram til forslaget. Den første rettingen virket bare i steg 2, men en egen KI-gjennomgang oppdaget det før vi merget. Da løsningen var lagt inn, testet Elisabeth på nytt og hørte tydelig at skjermleseren sa «Feil» der den skulle.
 
 *(Budsjettgrensa for ekte modell tas fra Mirandas versjon ved sammenslåingen.)*
 
@@ -167,11 +167,11 @@ Den første tekniske utfordringen jeg kommer på, er fra den manuelle testen med
 
 **Skriv her:**
 
-Den største utfordringen med samarbeidet, som jeg har vært litt inne på før, var at det kunne ta tid å vente på review fra hverandre før vi kunne gå videre. I begynnelsen trodde jeg at KI-en ville si fra om reviews som ventet på oss når vi logget på og kjørte `git pull` eller `/bmad-help`. Etter hvert lærte jeg at det var lurt å skrive i Teams-chatten til de andre hva som trengte gjennomgang. Det har vist seg å være nødvendig: jeg vet ikke hvor mange ganger KI-en har beklaget at den ikke så at noe ventet på meg.
+Den største utfordringen med samarbeidet, som vi har vært litt inne på før, var at det kunne ta tid å vente på review fra hverandre før vi kunne gå videre. I begynnelsen trodde vi at KI-en ville si fra om reviews som ventet på oss når vi logget på og kjørte `git pull` eller `/bmad-help`. Etter hvert lærte vi at det var lurt å skrive i Teams-chatten til de andre hva som trengte gjennomgang. Det har vist seg å være nødvendig: KI-en har mange ganger beklaget at den ikke så at noe ventet på oss.
 
 Vi gikk også fra at alle tre reviewet noen av PR-ene, til å bli enige om at det holdt at én av de andre gikk gjennom en PR. Da slapp vi å vente på alle for hvert steg, og det gikk fortere.
 
-Alt i alt synes jeg samarbeidet har gått veldig bra. Vi har hatt en god arbeidsflyt og vært fleksible alle sammen.
+Alt i alt synes vi samarbeidet har gått veldig bra. Vi har hatt en god arbeidsflyt og vært fleksible alle sammen.
 
 
 
@@ -189,9 +189,9 @@ Alt i alt synes jeg samarbeidet har gått veldig bra. Vi har hatt en god arbeids
 
 **Skriv her:**
 
-En av de KI-spesifikke utfordringene jeg har tenkt mest på, er at spørsmålene jeg stiller, ser ut til å styre svaret jeg får når jeg ber KI-en om hjelp til å ta et valg jeg er usikker på. Et eksempel er da KI-en skiftet anbefaling i #38. Først anbefalte den B, som var minst arbeid. Men da jeg spurte hva den anbefalte hvis jeg ville ha best mulig karakter, svarte den A, som absolutt ga mest arbeid. Jeg er litt redd for at den alltid vil anbefale det alternativet som krever mest arbeid når spørsmålet handler om karakter, fordi den tenker at mer arbeid gir bedre resultat. Derfor spurte jeg også hva som var i tråd med PRD-en, men etter den sjekken anbefalte den fortsatt A. Vi valgte A, og testen med ekte språkmodell ga det resultatet vi håpet på. Likevel har jeg lært å stille flere spørsmål fra ulike vinkler før jeg stoler på en anbefaling, og å la gruppa ta den endelige beslutningen.
+En av de KI-spesifikke utfordringene vi har tenkt mest på, er at spørsmålene vi stiller, ser ut til å styre svaret vi får når vi ber KI-en om hjelp til å ta et valg vi er usikre på. Et eksempel er da KI-en skiftet anbefaling i #38. Først anbefalte den B, som var minst arbeid. Men da Elisabeth spurte hva den anbefalte hvis vi ville ha best mulig karakter, svarte den A, som absolutt ga mest arbeid. Vi er litt redde for at den alltid vil anbefale det alternativet som krever mest arbeid når spørsmålet handler om karakter, fordi den tenker at mer arbeid gir bedre resultat. Derfor spurte vi også hva som var i tråd med PRD-en, men etter den sjekken anbefalte den fortsatt A. Vi valgte A, og testen med ekte språkmodell ga det resultatet vi håpet på. Likevel har vi lært å stille flere spørsmål fra ulike vinkler før vi stoler på en anbefaling, og å la gruppa ta den endelige beslutningen.
 
-En annen KI-spesifikk utfordring oppdaget jeg under den manuelle kontrollen. Før kontrollen hadde KI-en laget mange automatiske tester, og alle var grønne. Likevel fant jeg fire feil som KI-en ikke hadde fanget opp, da jeg testet med tastatur og Skjermleser. I ettertid har jeg lært at det kommer av at det er KI-en selv som bestemmer hva den skal teste. Har den for eksempel ikke tenkt på hvordan en skjermleser faktisk oppfører seg, klarer den ikke å teste det ordentlig. KI-en sjekker altså bare det den selv tror er riktig.
+En annen KI-spesifikk utfordring oppdaget vi under den manuelle kontrollen. Før kontrollen hadde KI-en laget mange automatiske tester, og alle var grønne. Likevel fant den manuelle testen med tastatur og Skjermleser fire feil som KI-en ikke hadde fanget opp. I ettertid har vi lært at det kommer av at det er KI-en selv som bestemmer hva den skal teste. Har den for eksempel ikke tenkt på hvordan en skjermleser faktisk oppfører seg, klarer den ikke å teste det ordentlig. KI-en sjekker altså bare det den selv tror er riktig.
 
 
 
