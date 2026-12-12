@@ -213,6 +213,8 @@ En annen KI-spesifikk utfordring oppdaget jeg under den manuelle kontrollen. Fø
 **Skriv her:**
 Den største fordelen med KI-assistansen var at vi kunne lage en mye større app enn vi ellers ville klart. Ingen av oss er erfarne programmerere, så det ville vært svært utfordrende å lage en app med innlogging, PDF-lesing, gap-analyse og over 1000 automatiske tester uten KI. Da hadde vi måttet velge et mye mindre prosjekt, og vi hadde ikke fått like godt innblikk i alle sidene ved apputvikling.
 
+KI hjalp oss med å lære om sikkerhet, særlig om hvordan API-nøkler skal håndteres. En API-nøkkel skal aldri legges inn i repoet, fordi andre da kan få tak i den. Det finnes automatiske programmer som leter etter nøkler i offentlige repoer, og en nøkkel som er lagt inn, ligger igjen i historikken selv om fila slettes senere. Den som har nøkkelen, kan bruke den på vår regning. Derfor lå nøkkelen bare i en lokal `.env`-fil som Git ignorerer, og repoet har en `.env.example` uten ekte verdier. Dette mener vi er veldig viktig læring også til senere, fordi vi i arbeidslivet kan komme til å jobbe med systemer der en lekket nøkkel kan gi tilgang til kundedata eller koste mye penger.
+
 
 
 ### 4.2 Begrensninger og ulemper
