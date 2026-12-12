@@ -231,6 +231,7 @@ KI-assistanse var også viktig for kvaliteten på koden. For eksempel rettet vi 
 - Kreativitet: KI trekker mot vanlige mønstre (UX-konseptene), og du måtte styre bestillingen.
 
 **Skriv her:**
+Vi har lært at KI også har begrensninger. En av dem er at feilene KI gjør, noen ganger ser helt riktige ut. Et eksempel er sluttsjekken, der KI-en hjalp Elisabeth og krysset av for at installasjonstesten på en annen PC var bestått. Testen var bestått, men den var gjort som ny bruker på Helles egen PC. Det er ikke det samme, fordi programmer som Git allerede var installert på PC-en, og Helle kjenner appen. Testen kunne derfor ikke vise at sensor får appen til å kjøre på en helt ren maskin bare ved å følge README. KI-en sjekket at testen var bestått, men ikke hvordan den var gjort. Miranda fant feilen, og avviket ble ført som et eget vedtak (vedtak 21). Slike feil er svært vanskelige å oppdage, men ved å bruke flere KI-er og review fra hverandre klarte vi å finne og rette dem.
 
 
 
