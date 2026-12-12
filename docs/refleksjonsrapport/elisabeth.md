@@ -247,6 +247,7 @@ En annen begrensning vi har sett, er at det fort kan bli lett å godkjenne noe K
 - Men: mer kode enn appen trenger, og mer tid på kontroll og review.
 
 **Skriv her:**
+Det er vanskelig for oss å sammenligne, siden ingen av oss har laget en app uten KI før. Det vi ser for oss ville vært vanskeligere, er å skrive koden, og som nevnt tidligere å finne feil i både egen og hverandres kode. Samtidig tror vi at noen deler kunne vært lettere uten KI. Hadde vi ikke brukt KI hele veien, hadde vi forstått koden linje for linje gjennom hele prosjektet, og passordregelen som slapp gjennom uten at Elisabeth fikk det med seg, hadde aldri dukket opp. Det er derfor vanskelig å si hva som er best. Med KI får vi til større prosjekter, men med mindre forståelse for hver linje i koden. Uten KI blir prosjektene mye mindre, men forståelsen større. Vi tror det er to ulike ferdigheter, som passer til ulike oppgaver i arbeidslivet.
 
 
 
