@@ -257,6 +257,7 @@ Det er vanskelig for oss å sammenligne, siden ingen av oss har laget en app ute
 > **Budsjett:** ca. 120 ord
 
 **Skriv her:**
+Totalt sett har KI vært en stor fordel for oss. Ingen av oss er erfarne programmerere, og uten KI hadde vi måttet velge et mye mindre prosjekt. Samtidig har vi sett at feilene KI gjør, noen ganger ser helt riktige ut, og at det fort kan bli lett å godkjenne noe vi ikke har helt kontroll på. Det som har gjort at det likevel har fungert, er at vi har sjekket hverandres arbeid, både med flere KI-er og med review fra hverandre. Det viktigste vi har lært, er at KI er et godt verktøy, men at det er vi som har ansvaret for det den lager.
 
 
 
