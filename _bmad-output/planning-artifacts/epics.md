@@ -1307,7 +1307,7 @@ Som gruppe,
 vil vi at en annen person installerer appen på en annen PC bare med README,
 slik at vi vet at sensor får den til å kjøre.
 
-**Krav:** NFR-7 · T-7 · **Issue:** #40 (Helle)
+**Krav:** NFR-7 · T-7 · **Issue:** #40 (Helle) · **Avgrenset ved PRD-vedtak 21** (11.12.2026)
 
 **Akseptansekriterier:**
 
@@ -1322,6 +1322,10 @@ slik at vi vet at sensor får den til å kjøre.
 **Gitt** et avvik
 **Når** det er funnet
 **Så** rettes README, og de berørte stegene gjentas og registreres
+
+**Gitt** at testen ikke ble gjort av en annen person på en annen PC
+**Når** sensor leser PRD-en og testrapporten
+**Så** er avviket beskrevet og begrunnet i vedtak 21
 
 ### Story 5.6: Sluttsjekk mot sensorveiledningen
 

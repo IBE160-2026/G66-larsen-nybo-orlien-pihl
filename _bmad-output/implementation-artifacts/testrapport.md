@@ -136,7 +136,7 @@ Fylles ut under kontrollen. Kolonnen «Resultat» er OK, Funn (med nummer under 
 
 ## Installasjonstest
 
-Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). A2, M1 og M2 ble rettet i README i PR #159 og kontrollert av Helle 10.12.2026. Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Hver runde har egne tabeller under.
+Runde 1 ble gjennomført 08.12.2026 og stoppet på avvik A1. Runde 2 ble gjennomført 09.12.2026 på commit `bebdbb9`, etter rettingen av README (#149, PR #154), og besto med ett nytt, mindre avvik (A2) og to merknader (M1, M2) (story 5.5, #40). A2, M1 og M2 ble rettet i README i PR #159 og kontrollert av Helle 10.12.2026. Planen under gjelder T-7 og NFR-7. Helle skulle teste 8.12 på en annen PC, med versjonen som lå på `main` 7.12 ([arbeidsfordelingen](arbeidsfordeling-2026-12-03.md)). Avviket fra planen er ført som vedtak 21 i [PRD §9](../planning-artifacts/prds/prd-supersoker-2026-11-03/prd.md#9-vedtak). Hver runde har egne tabeller under.
 
 ### Testplan
 
