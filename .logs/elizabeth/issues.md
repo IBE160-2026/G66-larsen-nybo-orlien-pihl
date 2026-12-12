@@ -108,12 +108,14 @@
 - [ ] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — push eller forkast `3bc6cac` på `refleksjon-7-4-elisabeth` (ikke pushet)
 - [x] 2026-12-09 [refleksjonsrapport-egen-versjon](965-2026-12-09-21-59-21-refleksjonsrapport-egen-versjon.md) — review av #160 (inngang for ett ekte modellkall, 434 linjer) 10.12.; stoppdato for A er 11.12. kl. 20 (løst 2026-12-09: godkjent med krav om ruff format før merge)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett story 5.3 til `done` i sprint-status.yaml hvis Helle ikke tar det med i #162 (løst 2026-12-10, Miranda i #169)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — oppdater «Status 2026-12-04» øverst i README når #38 er avklart
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — oppdater «Status 2026-12-04» øverst i README når #38 er avklart (løst 2026-12-12, README sier «Status 2026-12-10»)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta #164 (rå JSON i steg 2 ved lesefeil), si fra i issuen først (løst 2026-12-10, PR #166)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — lukk #37 (alle stories under er ferdige) (løst 2026-12-10)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sluttsjekk runde 2 lørdag 12.12. etter #38 (#42)
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sluttsjekk runde 2 lørdag 12.12. etter #38 (#42) (løst 2026-12-12, postet i #42 og rettet i PR #175)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 4.5 til `done` i sprint-status.yaml i #167 når #162 er merget (løst 2026-12-10)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — merg #167 når Helle har sett over Mirandas oppfølging og rettingene i `04aee6b` (resultatet er ført inn 10.12.); løs konflikten med #169 i sprint-status og behold linja for 4.5 fra #167 (løst 2026-12-11, merget av Miranda)
 - [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — ta opp fakturanummer og bank i testrapporten i #167 med Miranda (betalingsdetaljer i repoet) (tatt opp i #167 10.12., venter på Miranda) (løst 2026-12-10, fjernet av Miranda)
-- [ ] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — refleksjonsrapporten: skriv 4.1–4.4, 5, 6 og 7.1–7.3 (2.1–3.3 og 7.4 er skrevet, 3.3 ferdig 10.12.)
+- [x] 2026-12-10 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — refleksjonsrapporten: skriv 4.1–4.4, 5, 6 og 7.1–7.3 (2.1–3.3 og 7.4 er skrevet, 3.3 ferdig 10.12.) (løst 2026-12-12 for 4.1–4.4; 3.1, 5, 6 og 7.1–7.3 fordeles i gruppa)
 - [ ] 2026-12-12 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sett 5.6 og epic-5 til done og lukk #42 etter felles sluttgodkjenning (#173 og #175 merget 12.12)
+
+- [ ] 2026-12-12 [godkjenning-ekte-kall-38](964-2026-12-10-17-20-40-godkjenning-ekte-kall-38.md) — sjekk i Canvas om HiMoldes KI-erklæring skal leveres, og om den skal fylles ut per person eller for gruppa
