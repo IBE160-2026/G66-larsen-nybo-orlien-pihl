@@ -118,7 +118,7 @@ Før vi fordelte oppgavene, lagde vi for eksempel flere utkast til PRD og fikk K
 
 Det var bra og lærerikt at Mirandas KI fant feilen som både Elisabeth og Helle hadde oversett. Elisabeth og Helle brukte Claude Code, mens Miranda brukte Codex. Før vi begynte på prosjektet, snakket vi om å bruke forskjellige KI-er, slik at de kunne sjekke hverandre og vi fikk et best mulig resultat. I akkurat dette eksempelet ser det ut som vi greide å dra nytte av det.
 
-Vi ble også ganske overrasket over hvor lett det var å lage kode med KI. Det vil si: det føles lett fordi KI-en på en måte drar oss gjennom det. Samtidig kan det være utfordrende å ta seg tid til å lese gjennom absolutt alt og spørre når noe er uklart, når det føles som at KI-en har så mye bedre peiling enn oss. Et eksempel er passordregelen i kontokoden Elisabeth laget. KI-en la inn at passord kan ha høyst 256 tegn, selv om PRD-en ikke sa noe om det. Det oppdaget vi først i kryssgjennomgangen, og vi gjorde det til et eget vedtak i PRD-en. Selve det å lage koden var lettere enn vi hadde trodd, men det var også veldig lærerikt å følge hele prosessen.
+Vi ble også ganske overrasket over hvor lett det var å lage kode med KI. Det vil si: det føles lett fordi KI-en på en måte drar oss gjennom det. Samtidig kan det være utfordrende å ta seg tid til å lese gjennom absolutt alt og spørre når noe er uklart, når det føles som at KI-en har så mye bedre peiling enn oss. Selve det å lage koden var lettere enn vi hadde trodd, men det var også veldig lærerikt å følge hele prosessen.
 
 **Fase 3: Testing og ferdigstilling**
 
