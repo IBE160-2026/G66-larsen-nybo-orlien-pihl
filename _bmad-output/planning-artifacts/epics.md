@@ -576,7 +576,7 @@ Som utvikler,
 vil jeg ha ett grensesnitt for analyse og tekst med en mock-adapter som gir faste resultater for testparene,
 slik at hele flyten kan bygges og testes uten språkmodell.
 
-**Krav:** FR-26, FR-27, FR-28, NFR-8 · AR-12, AR-14 · T-1, T-3 · **Issue:** #32 (Miranda) · **Status:** i PR #48
+**Krav:** FR-26, FR-27, FR-28, NFR-8 · AR-12, AR-14 · T-1, T-3 · **Issue:** #32 (Miranda) · **Status:** ferdig (PR #48)
 
 **Akseptansekriterier:**
 
@@ -729,7 +729,7 @@ Som bruker,
 vil jeg at analysen bare vises når hvert dokumentert krav har et ekte sitat fra CV-en min,
 slik at jeg kan stole på resultatet.
 
-**Krav:** FR-10, FR-11, FR-30 (delene som gjelder mock) · AR-9, AR-10, AR-12, AR-13 · UX-DR8, UX-DR18 · T-6 · **Issue:** #33 (Miranda) · **Status:** i PR #51
+**Krav:** FR-10, FR-11, FR-30 (delene som gjelder mock) · AR-9, AR-10, AR-12, AR-13 · UX-DR8, UX-DR18 · T-6 · **Issue:** #33 (Miranda) · **Status:** ferdig (PR #51)
 
 **Akseptansekriterier:**
 
