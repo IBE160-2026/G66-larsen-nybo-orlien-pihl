@@ -211,6 +211,7 @@ En annen KI-spesifikk utfordring oppdaget jeg under den manuelle kontrollen. Fø
 - Hva lærte du selv? For eksempel om tilgjengelighet (skjermleser, `aria-hidden`), Git, sikkerhet og kostnadskontroll.
 
 **Skriv her:**
+Den største fordelen med KI-assistansen var at vi kunne lage en mye større app enn vi ellers ville klart. Ingen av oss er erfarne programmerere, så det ville vært svært utfordrende å lage en app med innlogging, PDF-lesing, gap-analyse og over 1000 automatiske tester uten KI. Da hadde vi måttet velge et mye mindre prosjekt, og vi hadde ikke fått like godt innblikk i alle sidene ved apputvikling.
 
 
 
