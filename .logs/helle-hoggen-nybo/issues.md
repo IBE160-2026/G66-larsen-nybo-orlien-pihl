@@ -210,4 +210,4 @@
 - [x] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — PR #173: gruppa godkjenner vedtak 21 i PR-en, deretter merge (løst 2026-12-13: merget i `18a96d1`)
 - [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — `refleksjonsrapport.md:166` sier fortsatt «ren installasjon på en annen PC»; må samsvare med vedtak 21
 - [ ] 2026-12-11 [opprydding-logger](939-2026-12-11-22-56-47-opprydding-logger.md) — avgjør om loggen `998-…-bmad-output-paths.md` (29.10, grenen `logg/bmad-output-paths`) skal inn på main med nytt nummer
-- [ ] 2026-12-13 [review-pr177](937-2026-12-13-16-14-21-review-pr177.md) — PR #177: få avklart punktene i 3.1, 4.2, fase 3/3.3, 5.2 og student-ID/e-post med Miranda før godkjenning
+- [ ] 2026-12-13 [review-pr177](937-2026-12-13-16-14-21-review-pr177.md) — PR #177: følge opp at Miranda tar inn presiseringene (3.1, fase 3/3.3, 5.2, student-ID/e-post) og at Elisabeth svarer om 4.2
