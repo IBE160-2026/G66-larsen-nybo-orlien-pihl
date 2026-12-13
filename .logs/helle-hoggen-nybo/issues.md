@@ -207,6 +207,7 @@
 - [x] 2026-12-11 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — Når #169 er merget: lukk punktet om at story 5.3 står i `review` (løst 2026-12-11: #169 merget i 9045ea6, 5.3 er `done`)
 - [x] 2026-12-11 [review-pr169](944-2026-12-10-19-46-25-review-pr169.md) — #42: uv-/Node-punktet bør inn i sjekklista, ikke bare stå i en kommentar (foreslått til Miranda) (løst 2026-12-11: avkrysset i sjekklista i #42)
 - [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — Få Elisabeth til å rette avkrysningen om installasjonstesten i sluttsjekken 10.12 i #42 (bedt om i [kommentaren 11.12](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/42#issuecomment-7635930387))
-- [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — PR #173: gruppa godkjenner vedtak 21 i PR-en, deretter merge
+- [x] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — PR #173: gruppa godkjenner vedtak 21 i PR-en, deretter merge (løst 2026-12-13: merget i `18a96d1`)
 - [ ] 2026-12-11 [vedtak-21-installasjonstest](940-2026-12-11-22-43-28-vedtak-21-installasjonstest.md) — `refleksjonsrapport.md:166` sier fortsatt «ren installasjon på en annen PC»; må samsvare med vedtak 21
 - [ ] 2026-12-11 [opprydding-logger](939-2026-12-11-22-56-47-opprydding-logger.md) — avgjør om loggen `998-…-bmad-output-paths.md` (29.10, grenen `logg/bmad-output-paths`) skal inn på main med nytt nummer
+- [ ] 2026-12-13 [review-pr177](937-2026-12-13-16-14-21-review-pr177.md) — PR #177: få avklart punktene i 3.1, 4.2, fase 3/3.3, 5.2 og student-ID/e-post med Miranda før godkjenning
