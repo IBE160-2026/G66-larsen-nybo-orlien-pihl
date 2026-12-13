@@ -53,3 +53,29 @@
 - [ ] 2026-12-07 [Sluttkontroll og refleksjonsrapport](986-2026-12-07-14-58-14-main-sluttkontroll-og-refleksjonsrapport.md) — #40/#37: Uavhengig ren installasjon etter README og manuell tilgjengelighet/skjermleser må dokumenteres. Pytest på `main` alene oppfyller ikke disse punktene.
 
 - [ ] 2026-12-08 [GitHub-review og HTTPS-prosess](988-2026-12-03-14-28-28-github-review-og-https-prosess.md) — #38/#138: Elisabeth er forespurt om gjennomgang av oppdatert preflight. Fullfør manuell Teams/OpenAI-avstemming (inkl. oppgitt **63,40 kr** kortbelastning), modell- og makspriskontroll, personvern, autorisert OS-låst énprosessoppstart og uavhengig review **før** noe ekte betalt kall. Ingen live-test utført.
+
+
+## Statusavstemming 13.12.2026 (bevarer eldre punkter og ordlyd)
+
+Dette avsnittet er en **etterført statusavstemming**, ikke en original sesjonslogg fra hendelsestidspunktene. De eldre åpne avkrysningene ovenfor er beholdt som historisk arbeidsliste og må leses sammen med den nyere statusen under. Kildene er repoets `main`, `sprint-status.yaml`, testrapport og PR-/issue-historikk. Ikke alle opprinnelige underpunkter har egen, separat sluttverifikasjon.
+
+### Dokumentert fullført eller avgrenset etter de eldre notatene
+
+- **Mock og modellflyt (#47/#48/#51/#59/#74/#78/#82):** Arkitektur og sentrale brukerflyter er integrert. `sprint-status.yaml` per 12.12 markerer epics 1–4 og deres stories som `done`. Ordinær API-modus er **fortsatt sperret for betalte kall**; et testbart mock-system må ikke omtales som en åpen betalt løsning.
+- **Tilgjengelighet (#37, #114, #118, #134, #135):** Manuell kontroll M-1–M-19 og retting av F-1–F-4 er dokumentert. Issue #37 er lukket. Dette betyr ikke at enhver tidligere ønsket fysisk mobil-/skjermleservariant ble kontrollert separat.
+- **Ekte modell (#38/#167):** Gruppa avgrenset etter vedtak 20 den planlagte 36-operasjonsserien til **ett kontrollert analysekall** mot fiktivt testpar P01, gjennomført 10.12 med `gpt-6.1-terra` i separat CLI, ikke gjennom ordinær webapp. Rapportert T-2-resultat var **4/4**, 987 tokens og 0,0021 USD. Den fulle testserien ble **ikke** utført; andre testpar og tekstkall mot ekte modell står ikke som verifisert. Se `_bmad-output/implementation-artifacts/testrapport.md` og PR #167.
+- **Budsjett og nøkkelbruk:** Én avgrenset godkjenning og lokal avstemming er dokumentert for pilotkallet. Den opprinnelige åpne oppgaven om budsjett som fungerer på tvers av omstarter/maskiner er **ikke** dermed dokumentert ferdig for generell betalt drift. Ingen API-nøkkel skal lagres i repoet.
+- **Installasjon (#40/#173):** Helle gjennomførte to runder som ny Windows-bruker på sin **egen utvikler-PC**. Ikke på annen, helt ren PC. Avviket er begrunnet og registrert som **vedtak 21**. Originalkravet må ikke framstilles som fullt verifisert.
+- **Tester og sluttkontroll (#42/#175):** På `main` `2669c89` 12.12 rapporterte Elisabeth **1016 beståtte pytest-tester, ni forventede hopp**, Ruff uten feil og **9/9 nettlesertester**. PR #175 rettet statusdokumentasjon; dette er dokumenterte testresultater, ikke nye kjøringer i denne loggoppdateringen. Story 5.6 og epic 5 venter på felles godkjenning.
+- **Refleksjonsrapport (#41):** Helles egen 7.4 er lagt fram i PR #171, Elisabeth har egen utkastfil på `refleksjon-elisabeth-egen-versjon`, og nytt separat samlet **forslag** ligger i draft PR #177. Ingen av disse er automatisk fellesgodkjent eller innlevert. Den eldre tekstlinjen ovenfor om at Helles og Elisabeths refleksjoner mangler, er derfor foreldet.
+
+### Åpent eller ikke dokumentert ferdig per 13.12
+
+- Felles kriterium-for-kriterium-godkjenning av sensorveiledningen og lukking av #42 (story 5.6 står `review`).
+- Felles gjennomgang, eventuelle rettelser og godkjenning av endelig refleksjonsrapport (#41/#177), inkludert ordtelling og fjerning av utkastmerknad.
+- PR #171, #176 og #177 må samordnes uten å miste andres bidrag; eksisterende separate rapportutkast beholdes til gruppa velger sluttversjon.
+- Særskilte gamle kontrollønsker som fysisk mobil, alle spesifikke skjermleserannonseringer, PDF-fasitens individuelle visuelle kontroll og generell betalt API-drift er ikke dokumentert som fullført bare fordi de overordnede storyene har status `done`. Avklar om de er bevisst avgrenset eller skal følges opp; ikke kryss av uten grunnlag.
+
+### Sporbarhet og loggføring
+
+Denne statusen er ført i ny PR for review, uten omskriving av opprinnelige loggoppføringer. Ny arbeidsøkt og kilder: [statusnotat 13.12](985-2026-12-13-13-00-00-statusavstemming-foer-innlevering.md). Loggmappen er synlig på GitHub under `.logs/miranda-larsen/`. Se også [felles sluttkontroll #42](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/issues/42) og [rapport #177](https://github.com/IBE160-2026/G66-larsen-nybo-orlien-pihl/pull/177).
