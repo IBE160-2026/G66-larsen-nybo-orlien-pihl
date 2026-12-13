@@ -222,3 +222,5 @@
 - [x] 2026-12-11 [refleksjon-designbidrag](933-2026-12-11-17-29-47-refleksjon-designbidrag.md) — refleksjonsrapporten 3.2: Helles vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering (intervju) (løst 2026-12-11: [refleksjon-3-2](932-2026-12-11-18-05-00-refleksjon-3-2.md))
 - [ ] 2026-12-11 [refleksjon-designbidrag](933-2026-12-11-17-29-47-refleksjon-designbidrag.md) — Elisabeth fyller inn sitt eget designbidrag i 2.2 og fase 3 (sjekk i PR #177)
 - [ ] 2026-12-11 [refleksjon-3-2](932-2026-12-11-18-05-00-refleksjon-3-2.md) — Elisabeth fyller inn sin vurdering av arbeidsfordeling, kommunikasjon og konflikthåndtering i 3.2 (sjekk i PR #177)
+- [ ] 2026-12-13 [lukke-pr171](931-2026-12-13-19-37-48-lukke-pr171.md) — PR #177 må faktisk erstatte `refleksjonsrapport.md` (innholdet inn i fila, PR-beskrivelsen rettet) og fjerne «MERKNAD TIL GRUPPA» før levering
+- [ ] 2026-12-13 [lukke-pr171](931-2026-12-13-19-37-48-lukke-pr171.md) — når #177 er merget: kryss av punktene om 5.5 (API-nøkler, review av #86) og `refleksjonsrapport.md:166` (vedtak 21)
